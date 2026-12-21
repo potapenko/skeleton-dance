@@ -74,6 +74,11 @@ as the private directory with the studies, baselines and takes, `PACKETS`
 as the reference directory and `P` as the private Python executable.
 Use `SERIAL="$PWD/serial.py"` for the calibration commands. The workflow
 already locks the same CPU lane. Run its commands directly.
+For an isolated check, `timeout 315 "$P" -B "$SERIAL" --wait 145 150 COMMAND`
+waits up to 145 seconds for that lane, then allows 150 seconds for the job.
+Without `--wait` a busy lane returns `waiting_resource` immediately. Finish
+the running job before retrying on this machine, including in another copy.
+Never run the workflow itself inside the guard.
 
 The production dog and the first cat encounter use two additional private
 inputs. The w06 measurements build `$WORK/w06-study/include/w06-curves.hpp`.
