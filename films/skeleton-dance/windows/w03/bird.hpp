@@ -1,5 +1,6 @@
 #pragma once
 #include "plumage.hpp"
+#include "../../units/owl/feather-light.hpp"
 #include "../../units/owl/perch.hpp"
 
 namespace playphraseme::gust {
@@ -272,10 +273,15 @@ struct Plumage : Brush {
         wash.at(.39,style.flat?pigment:0x121027);
         wash.at(.88,pigment);
         wash.at(1,style.flat?pigment:0x17132f);
+        // Keep the shared key exactly as it left the preceding camera.
+        // Once the face turns, round the shallow wash in fixed print
+        // coordinates, inside the original mask and before the rim.
+        const bool shared=p.a==Release && p.u==0.;
+        if(!shared && !style.flat) owl::featherLight::expose(c,wash,.85);
         silhouette([&]{
             // Pin the undisturbed outer contour to its shared key. The
             // moving strokes continue from the same released stations.
-            if(p.a==Release && p.u==0.) base.outline();
+            if(shared) base.outline();
             else {edge(-1);edge(1);head();}
         },wash,{.63,.86},0xffdeb8,style.flat?0.:.66);
     }

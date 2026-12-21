@@ -26,7 +26,9 @@
     {"id": "raised-gaze", "part": "owl eye line", "frame": 558, "neighbours": [538, 541, 543, 546, 548, 551, 553, 556, 558, 559, 560], "box": [209, 126, 293, 204], "material": "light", "levels": [95, 115]},
     {"id": "release", "part": "outgoing branch and bird", "frame": 560, "neighbours": [551, 553, 556, 557, 558, 559, 560], "box": [134, 28, 327, 286], "material": "linework", "levels": [61, 64]},
     {"id": "finger-slits", "part": "hand-shaped twig", "frame": 558, "neighbours": [526, 528, 531, 533, 536, 538, 541, 546, 548, 551, 558, 560], "box": [204, 42, 261, 111], "material": "light", "levels": [44, 52]},
-    {"id": "finger-roll", "part": "hand-shaped twig", "frame": 539, "neighbours": [537, 538, 539, 540, 541, 548, 549, 550, 551, 558, 559, 560], "box": [211, 52, 255, 105], "material": "light", "levels": [48, 60]}
+    {"id": "finger-roll", "part": "hand-shaped twig", "frame": 539, "neighbours": [537, 538, 539, 540, 541, 548, 549, 550, 551, 558, 559, 560], "box": [211, 52, 255, 105], "material": "light", "levels": [48, 60]},
+    {"id": "forehead-light", "part": "light above the eyes", "frame": 24, "neighbours": [0, 1, 2, 3, 8, 13, 23, 24, 25, 90, 91, 93], "box": [214, 143, 283, 196], "material": "dark", "levels": [95, 105]},
+    {"id": "breast-light", "part": "light across the breast", "frame": 100, "neighbours": [89, 90, 91, 92, 93, 95, 98, 99, 100, 101, 102, 103], "box": [198, 194, 299, 286], "material": "dark", "levels": [95, 105]}
   ],
   "tracks": [
     {"id": "owl", "slots": [0, 561], "case": "last-call", "box": [181, 127, 328, 333], "material": "dark", "levels": [95, 105]},
