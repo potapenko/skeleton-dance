@@ -1,11 +1,8 @@
 # The Skeleton Dance · first ten assignments
 
-**Production plan.** Watch one continuous reel from the opening
-title through the skull and mark a moment in plain language. The picture team
-owns investigation, repairs and retests. The owner first authorized w02 and
-w03, then added five chats to compare production experience. The active
-group is w01 through w07. Use persistent reasoning for each. Keep w08,
-w09 and w10 inactive until the next direction.
+The owner first authorized w02 and w03, then added five chats to compare
+production experience. Use persistent reasoning for w01 through w07.
+Keep w08, w09 and w10 inactive until the next direction.
 
 The thirty private reference packets cover all 7,936 source exposures and
 19,861 output frames once. The first ten cover the first three assembly
@@ -79,14 +76,12 @@ explain which decision would change the drawing. Time alone grants no approval.
 
 ## What reaches the director
 
-Show the continuous reel first, then short before/after loops only where
-judgment is needed. Check the five continuing actions at 1604, 2165, 4630,
-5280 and 5761, the four cuts between assignments, and the cuts and joins
-inside them. Keep the final cut to w11 available as reference context.
+Show the reel, then short loops for decisions. For the owl joins run
+`timeout 180 "$P" -B tests/joins.py --source "$SOURCE" --assembly "$SCREEN" --out "$NEW"`.
+Inspect 1604 and 2165 now, then 4630, 5280 and 5761 when both sides exist.
 
-An ordinary note such as “the owl looks like it is smiling” is enough.
-The coordinator finds the take and frame from the screenshot or time,
-locates the responsible drawing and checks the neighbouring action.
+The director can give one screenshot or time. The coordinator finds the
+take and drawing and checks the neighbouring action.
 
 | What to remember | Example from the owl |
 | --- | --- |
@@ -102,5 +97,4 @@ or feather count to a different film. For the next group, track which notes
 recurred, which were caught before screening and which still needed direction.
 Reopen only the affected scenes, their joins and consumers of a changed rule.
 
-Use the [specification index](specs/readme.md), [editorial procedure](editorial.md)
-and [tested commands](../engine/readme.md) from the same handoff revision.
+Follow the [specifications](specs/readme.md) and [tested commands](../engine/readme.md).

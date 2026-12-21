@@ -91,3 +91,10 @@ the one-job CPU limit, current branch and private media rules intact.
   w05 protect the spider, its descent, rebound and recoiling thread.
   Moonlight through the belfry and the dark lower lancets are distinct.
   Recheck other packets for unchanged identity. Preserve earlier controls.
+
+- **W12 · FR-12.4.** Inspect the encoded neighbours of a join, including
+  the first in-between after the shared pose. Isolate the held support,
+  the turning face and moving twig at 1604. The old print must fail at
+  1605 and its repair must pass. Examine actual motion on each side of
+  2165. A moving contact requires its own reading. Never test a cut as
+  a hold or apply owl-specific tolerances to a different scene.

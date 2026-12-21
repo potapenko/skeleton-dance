@@ -62,6 +62,14 @@ after each material repair. Continue until no material issue remains.
 
 ## 4. Return an auditable result
 
+Inspect the first moving frame after every handoff. A shared entry pose
+can hide a switch to different geometry on the very next frame. At 1604
+the owl matched. At 1605 the two creases underneath the branch disappeared.
+Follow the held support and moving eye separately. Check the exit from the
+hold as well. Verify the [assembled film](../tests/joins.py) on the same
+clock. At 2165 inspect the attachment of the fine twig and the colour of
+the lower ends during the live change of pose.
+
 Return paths to the real movie, synchronized comparison and review folder,
 the code revision, checked frame intervals, observations at the joins,
 changes, remaining uncertainty and identity of the actual reviewer.
