@@ -442,8 +442,8 @@
         5343,
         5358
       ],
-      "seen": "Both cats tuck their wrists and lower their hips onto four feet.",
-      "heard": "A low sliding sound gathers strength.",
+      "seen": "Both cats tuck their wrists. The right cat settles its forepaws before the left one.",
+      "heard": "The recording stays very quiet during the tuck. No strong slide is audible yet.",
       "reading": "The quarrel moves from a boast into a physical standoff.",
       "protect": "The elbows unfold before the forepaws reach the stones. The smile must go.",
       "cases": [
@@ -462,7 +462,7 @@
         5478
       ],
       "seen": "The cats arch in parallel. Facing eyes and opposing noses hold their distance.",
-      "heard": "The low rising phrase accelerates.",
+      "heard": "The arch and return play out over faint background sound.",
       "reading": "A repeated dare keeps both actors looking at each other.",
       "protect": "Keep both profiles unmarked, all planted points steady, the pupil against the lid and the far leg visible.",
       "cases": [
@@ -474,6 +474,8 @@
       "checks": [
         "Unmarked cheek",
         "Eye shape at profile",
+        "Left eye continuity",
+        "Right eye continuity",
         "Two forelegs",
         "Tail attachment"
       ]
@@ -485,7 +487,7 @@
         5526
       ],
       "seen": "A pair of hands appears between the rivals. The fingers fan and then grip the cap.",
-      "heard": "A run of rising attacks draws attention to the centre.",
+      "heard": "The rise becomes clear near 3.4 seconds into the study, just after the fingertips first appear.",
       "reading": "The audience sees the new arrival first.",
       "protect": "Leave the side figures in their argument. Show the finger tips arriving before the body.",
       "cases": [
@@ -520,7 +522,7 @@
         5638
       ],
       "seen": "The head passes behind the twig and the knees rise to different heights.",
-      "heard": "A quick accented peak breaks the run.",
+      "heard": "The rising phrase peaks close to the landing and suddenly drops away.",
       "reading": "The sudden bounce changes who commands the scene.",
       "protect": "Keep the branch in front and avoid a mirrored leg pose at the apex.",
       "cases": [
@@ -539,15 +541,17 @@
         5691
       ],
       "seen": "The visitor lands. The cats turn their eyes first and their jaws open next.",
-      "heard": "A higher cry cuts across the low movement.",
+      "heard": "A brief gap separates the landing accent from a new higher cry.",
       "reading": "Only now have the cats registered the interruption.",
-      "protect": "Keep a single material over the articulated jaws. Let the fur lift after the eyes turn.",
+      "protect": "Keep a single material over both tooth rows and jaw. Let the fur lift after the eyes turn.",
       "cases": [
         "ivory",
         "recoil"
       ],
       "checks": [
         "Ivory Rebound",
+        "Ivory across landing left",
+        "Ivory across landing right",
         "Eye centre"
       ]
     },

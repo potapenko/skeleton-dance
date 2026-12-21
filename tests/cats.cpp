@@ -168,6 +168,24 @@ void checkAction(){
         VisitorPose pose(exposure(n));
         expect(pose.wrist.y==194,"Wrist lost contact");
     }
+    for(int n=238;n<frames;++n){
+        VisitorPose pose(exposure(n));
+        expect(pose.wrist.x==VisitorPose::gripX,"Hand slid along the stone");
+    }
+    // The visitor's elbows cross behind the two noses, not over them.
+    for(int n:{281,303,343,348}){
+        auto& cast=lit.draw(n);
+        auto& without=other.draw(n);
+        for(int left:{169,289}){
+            int samples=0;
+            for(int x=left;x<left+13;++x)for(int y=124;y<180;++y){
+                if(channel(pixel(without,x,y),8)>.09)continue;
+                ++samples;
+                expect(channel(pixel(cast,x,y),8)<.16,"Foreground muzzle occluded by the visitor");
+            }
+            expect(samples>=12,"Missing muzzle in the actor-only view");
+        }
+    }
     expect(VisitorPose(exposure(348)).top<4,"Missed the top of the vault");
     Sheet& bare=lit.draw(447);
     for(int x:{100,143,327,370})expect(channel(pixel(bare,x,201),8)>.67,"Fur did not clear");

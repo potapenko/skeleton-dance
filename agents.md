@@ -1,7 +1,7 @@
 # Picture work
 
 Start at [the specification index](docs/specs/readme.md).
-Follow [the review procedure](docs/editorial.md) on the actual encoded picture.
+Read [the handoff](docs/handoff.md) and follow [the review procedure](docs/editorial.md) on the actual encoded picture.
 Keep presentation time and registration fixed. Inspect the first and last
 frames, all principal silhouettes, movement, lighting and story beats.
 Recheck repaired parts and their neighbours before handing over a shot.

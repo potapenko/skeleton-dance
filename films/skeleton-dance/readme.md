@@ -4,11 +4,16 @@ An eight-second C++17 scene study for FrameRevival by PlayPhrase.me.
 It covers 01:28 through the instant before 01:36 in the owner's supplied
 copy of *The Skeleton Dance* (1929). See the [study contract](../../docs/specs/cats.md).
 
-Open `Second-Pass/Cats-Checked-2160p60.mp4` for the revised performance.
+The latest private print is `Second-Pass/transfer/cats-2160p60.mp4`.
+Its matching review uses the same camera and both preserved sound choices.
+The previous review print is `Second-Pass/Cats-Checked-2160p60.mp4`.
 In `Second-Pass/Cats-Checked-Overlay-60fps.mp4` the top row pairs the
 source with the first C++ study. The bottom row pairs the 50/50 overlay
 with the current revision. Each view uses the same unshifted camera.
 Use [the story](story.json) to read the exchange before editing it.
+The source stays quiet through the first 3.3 seconds of the study. In
+100 ms bins, the rise is clear by the 3.4-second bin. This listening
+note belongs to the historical recording. It does not change the clock.
 The [engine guide](../../engine/readme.md) explains the complete review
 cycle, assignment boundaries and local tests.
 

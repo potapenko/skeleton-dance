@@ -18,7 +18,8 @@ struct FelinePose {
         eye=motion(f,{{2110,start.x,start.y},{2134,start.x,start.y},
                       {2135,138,130.6},{2136,138,130.9},{2137,152.,142.35},
                       {2138,152.2,142.7},{2139,161,156.3},{2140,161,156.6},{2141,161.8,166.3}});
-        if(r)eye.x-=6.1*window(f,2125.,2127.,2127.,2129.8);
+        if(r)eye.x+=track(f,{{2125,0},{2127,-6.1},{2128,2.5},{2134,2.5},
+                              {2135,-1.5},{2137,-2.7},{2139,-2.},{2141,-1.9}});
         hip=motion(f,{{2134,88,169},{2135,84,172},{2137,81,171},{2139,81,165},{2141,84,163}});
         back=motion(f,{{2134,83,141},{2135,99,131},{2137,109,132.4},{2138,109,133},
                       {2139,105,139.1},{2141,103,142}});
@@ -41,7 +42,8 @@ struct Cat: Brush, FelinePose {
         if(right) {
             double p=std::fmod(f-2110.,8.);
             if(f>=2124.)p=std::min(10.,f-2118.);
-            Point root=mix({83,193},{85,188},range(f,2134,2141));
+            Point root=motion(f,{{2134,83,193},{2135,82,181},{2137,79,176},
+                                 {2139,77,165},{2140,77,165},{2141,80,156}});
             Point b=motion(p,{{0,59,211},{1,58,205},{2,61,187},{3,57,186},{4,53,179},
                            {5,53,194},{6,55,202},{7,56,210},{8,51,209},{9,51,214},{10,50,218}});
             Point d=motion(p,{{0,32,219},{1,36,225},{2,43,201},{3,31,197},{4,27,174},
@@ -52,8 +54,20 @@ struct Cat: Brush, FelinePose {
                          {5,23,167},{6,32,166},{7,37,191},{8,34,197},{9,23,201},{10,22,213}});
             Point c2=motion(p,{{0,19,198},{1,20,204},{2,45,232},{3,32,209},{4,17,194},
                          {5,13,172},{6,25,166},{7,39,181},{8,34,191},{9,23,197},{10,19,208}});
-            double settle=range(f,2134.,2141.);
-            b=mix(b,{69,179},settle);d=mix(d,{55,192},settle);
+            // Close the first circle continuously. Only the second turn
+            // uncoils into the lower resting position.
+            const double loop=f<2118.?range(p,7.,8.):0.;
+            b=mix(b,{59,211},loop);d=mix(d,{32,219},loop);
+            c1=mix(c1,{24,212},loop);c2=mix(c2,{19,198},loop);e=mix(e,{33,193},loop);
+            // Follow the hip into the tuck instead of leaving the base at
+            // shoe height. The tip trails the change in the spine.
+            double settle=range(f,2137.,2141.);
+            b=motion(f,{{2134,b.x,b.y},{2135,54,211},{2137,61,197},
+                        {2139,62,185},{2140,62,185},{2141,64,184}});
+            const double curl=window(f,2134,2136,2138,2141);
+            d=mix(d,{33,213},curl);
+            c1=mix(c1,{27,213},curl);c2=mix(c2,{21,212},curl);
+            d=mix(d,{50,193},settle);
             c1=mix(c1,{52,193},settle);c2=mix(c2,{40,197},settle);e=mix(e,{35,198},settle);
             Point tangent=(d-root)*.19;
             band(root,mix(root,b,.54),b-tangent,b,6.25,5.5,5.3,5.4);fill(solid);
@@ -66,7 +80,7 @@ struct Cat: Brush, FelinePose {
             Point a=mix({74,217},{74,192},follow);
             Point b=mix({41,222},{48,199},follow);
             Point tip=mix({16,244},{41,195},follow);
-            Point root=mix(hip,{85,188},1.-follow);
+            Point root=motion(f,{{2134,85,188},{2137,76,181},{2139,74,170},{2141,80,156}});
             band(root,a,b,tip,5.6,4.9,7.,5.7);fill(solid);round(tip,5,solid);
         }
     }
@@ -101,7 +115,7 @@ struct Cat: Brush, FelinePose {
         oval(108,199-4.*(1.-stand)+sit*2.45,17,6.8,-6);fill(solid);
         oval(101,201-1.*(1.-stand),15.4,7.3,-1);fill(solid);
         if(sit>0) {
-            oval(89,178,19*sit,11.4*sit,9);fill(solid);
+            oval(92,177,18*sit,10.6*sit,9);fill(solid);
             oval(94,201,13*sit,5*sit,0);fill(solid);
         }
         if(stand<1){
@@ -202,31 +216,36 @@ struct Cat: Brush, FelinePose {
                 }
             }
             double reach=range(f,2133.6,2139);
-            double contact=range(f,2139.4,2141.);
-            Point raised=k?Point{153,180}:Point{134,186};
-            Point foot=k?Point{146,198}:Point{133,200};
-            Point planted{k?127.:124.,184};
-            if(!right){
-                double a=range(f,2134,2135);
-                elbow=mix(k?Point{122,158}:Point{63,155},elbow,a);
+            // Three paired exposures. The right cat lands first, with
+            // overlapping forepaws. The left is still spreading its claws.
+            const double contact=right?range(f,2138.,2139.):range(f,2140.,2141.);
+            if(f>2134.) {
+                auto descent=[&](Point start,Point curl,Point reachOut,Point lower,Point end) {
+                    return motion(f,{{2134,start.x,start.y},{2135,curl.x,curl.y},
+                        {2136,curl.x,curl.y},{2137,reachOut.x,reachOut.y},
+                        {2138,reachOut.x,reachOut.y},{2139,lower.x,lower.y},
+                        {2140,lower.x,lower.y},{2141,end.x,end.y}});
+                };
+                Point foot=k?Point{146,198}:Point{133,200};
+                Point planted{k?127.:124.,184};
+                if(right) {
+                    wrist=k?descent(wrist,{140,171},{150,181},{151,198},foot)
+                           :descent(wrist,{134,167},{134,182},{138,200},foot);
+                    elbow=k?descent(elbow,{121,154},{126,168},{132,181},planted)
+                           :descent(elbow,{116,152},{114,167},{121,181},planted);
+                } else {
+                    wrist=k?descent(wrist,{124,161},{139.6,171.7},{155,185},foot)
+                           :descent(wrist,{121,160},{127,180},{134,191},foot);
+                    elbow=k?descent(elbow,{118,152},{129,162},{137,174},planted)
+                           :descent(elbow,{106,150},{112,163.2},{116,170},planted);
+                }
             }
-            if(f>=2134){
-                double prep=range(f,2134,2135);
-                Point tuck=k?Point{128,159}:Point{117,163};
-                wrist=mix(wrist,tuck,prep);
-                elbow=mix(elbow,k?Point{119,152}:Point{106,154},prep);
-            }
-            double stretch=track(f,{{2136,0},{2137,.48},{2138,.55},{2139,.985},{2141,1}});
-            wrist=mix(mix(wrist,raised,stretch),foot,contact);
-            elbow=mix(mix(elbow,{k?140.:121.,169.},stretch),planted,contact);
             claws=lerp(claws,1,reach)*(1.-contact);
-            double r=lerp(right?6.65:4.85,3.85,stand)+1.4*window(f,2135,2136,2139,2141);
+            double r=lerp(right?6.65:4.85,3.85,stand)+1.66*window(f,2135,2136,2140,2141);
+            // Keep the slanted gap between the two bent arms on both
+            // exposures before they stretch down towards the marker.
+            if(!right)r-=.43*window(f,2136.,2137.,2138.,2139.);
             if(!right && f<2135.)r*=range(f,2134.,2135.);
-            if(!right && k) {
-                double firstReach=window(f,2135.,2137.,2138.,2140.);
-                wrist=wrist+Point{1.8*firstReach,3.0*firstReach};
-                elbow=elbow+Point{-1.36*firstReach,5.4*firstReach};
-            }
             const double bend=right?5.0*(1.-stand):0.;
             band(shoulder,mix(shoulder,elbow,.24)+Point{0,-bend},elbow+Point{0,-4},elbow,
                  7.,5.1,r,r);fill(solid);
@@ -238,16 +257,18 @@ struct Cat: Brush, FelinePose {
                 Layer keep(c);shift(wrist.x,wrist.y);
                 double grasp=(1.-.9*contact)*(right?1.:range(f,2134,2135.));
                 scale(grasp,grasp);
-                paw({0,0},lerp(direction,k?47.:72.,reach),claws);
+                double angle=lerp(direction,k?47.:72.,reach);
+                const double fold=range(f,2134.,2135.);
+                const double curlAngle=right?(k?44.:68.):(k?83.:74.);
+                paw({0,0},lerp(angle,curlAngle,fold),lerp(claws,.59,fold));
             }
             if(contact>0) {
-                oval(wrist.x+5*contact,wrist.y+1,12*contact,6.75*contact,-7);fill(solid);
+                oval(wrist.x+5*contact,wrist.y+1,(12+2*stand)*contact,6.75*contact,-7);fill(solid);
             }
         }
     }
     void torso() {
         double lifted=1.-stand;
-        m(hip+Point{-9,1});
         double tuck=window(f,2134.,2135.3,2138.,2141.);
         if(tuck>.001){
             Layer brace(c);
@@ -256,7 +277,10 @@ struct Cat: Brush, FelinePose {
             move(-16,8);curve(-14,20,22,16,28,7);line(23,-2);
             curve(16,0,-4,-7,-10,-6);close();fill(solid);
         }
-        b({hip.x-10-6*lifted,back.y+8+tuck*13.},{back.x-14,back.y-2+3*tuck},back);
+        // The brace above consumes its own path. Start the back here so
+        // the curve still has its hip origin throughout the crouch.
+        m(hip+Point{-9,1});
+        b({hip.x-10-6*lifted+8*tuck,back.y+8+tuck*13.},{back.x-14,back.y-2+3*tuck},back);
         b(back+Point{14,-1},neck+Point{-12,-22},neck+Point{12,-13});
         b(neck+Point{20,-4},neck+Point{9,13},neck+Point{-6,8});
         Point hollow={hip.x+13,hip.y+2};
@@ -306,17 +330,31 @@ struct Cat: Brush, FelinePose {
         const double longNose=range(f,2134,2135);
         const double noseX=13.75+3.35*longNose+change*2.4*(1.-tuck);
         double height=6.+1.45*right-1.33*pin;
-        Point tip{-41.3+change*4.3+4.6*tuck+3.9*foldEar+4.7*pin,
-                  -6.85-1.63*change*(1.-tuck)-2.3*tuck-5.95*foldEar+5.4*pin};
-        Point up{-22.25+change*2.6+2.7*tuck+2.7*foldEar,-19.85+1.3*tuck+.78*change-.4*foldEar+3.1*pin};
+        // Tips move relative to the rotating eye. The near ear starts
+        // almost horizontal, then pivots upright as the shoulders roll.
+        Point tip=right
+            ?motion(f,{{2134,-38.6,-11.8},{2135,-38.4,-2.9},{2136,-38.2,-3.},
+                       {2137,-34.6,-11.9},{2138,-34.6,-11.9},{2140,-28.,-9.},{2141,-26.,-10.}})
+            :motion(f,{{2134,-41.,-7.1},{2135,-38.4,-10.7},{2136,-38.4,-10.7},
+                       {2137,-30.8,-20.7},{2138,-30.8,-20.7},{2139,-29.,-17.8},
+                       {2140,-29.,-17.8},{2141,-26.,-12.}});
+        Point up=right
+            ?motion(f,{{2134,-20.6,-18.5},{2135,-22.7,-10.8},{2136,-22.7,-10.8},
+                       {2137,-21.,-14.8},{2138,-21.,-14.8},{2139,-23.,-15.},
+                       {2140,-23.,-15.},{2141,-17.,-14.}})
+            :motion(f,{{2134,-22.1,-19.3},{2135,-21.4,-16.4},{2136,-21.4,-16.4},
+                       {2137,-19.1,-20.4},{2138,-19.1,-20.4},{2139,-19.6,-19.7},
+                       {2140,-19.6,-19.7},{2141,-16.,-16.}});
         Point root{-29.+tuck*3.2,-2.9+2.*change+.5*tuck};
         const double folded=range(f,2135.,2137.)*(1.-range(f,2139,2141));
+        Point notch{up.x+6.6-2.9*foldEar,-11.4-1.3*foldEar};
         m(root);
-        b(root+Point{-3.,-.1},tip+Point{.16,1.56},tip+Point{0.,.9});
-        b(tip+Point{-.22,-.5},{-24.,-12.2-1.1*foldEar},{-15.4,-11.25});
-        b({-16.,-12.4},up+Point{-1.5,-.37},up);
-        curve(up.x+2.95,up.y-.58,-4.4,-12.6,1.4,-9.6);
-        curve(8.24,-4.,9.24,.03,7.24,height+2.);
+        b(root+Point{-4.+2.*foldEar,-.4},tip+Point{.2,3.2},tip+Point{0.,1.1});
+        b(tip+Point{-.7,-.12},tip+Point{2.,-.3},mix(tip,notch,.24)+Point{0,-.55});
+        b(mix(tip,notch,.45)+Point{0,-.51},notch+Point{-5.,.4},notch);
+        b(notch+Point{-1.6,-1.9},up+Point{-1.9,-.1},up);
+        curve(up.x+2.3,up.y-.63,-4.4,-13.,1.6,-10.);
+        curve(9.3,-4.,9.24,.03,7.24,height+2.);
         curve(8.3,height+1.9,noseX-.2,height-2.3-2.34*tuck,noseX,height+.2-1.2*tuck);
         curve(noseX+.78,height+4.,10.3,height+6.4,5.1,height+6.8);
         curve(1.35,18.,-2.5,21.,-11.,21.-3.4*folded);
@@ -325,7 +363,6 @@ struct Cat: Brush, FelinePose {
     void profile() {
         Layer keep(c);shift(eye.x,eye.y);rotate(angle);
         const double reach=range(f,2134,2135);
-        const double sweep=range(f,2134,2136);
         if(!style.flat)halo({.3,.9},12,14,0xffb966,.14);
         {
             Layer lid(c);
@@ -340,8 +377,8 @@ struct Cat: Brush, FelinePose {
             line(5.25,6.37);line(5.48,.86);close();fill(pen);
         }
         if(grin>0.001&&!right) {
-            Layer smile(c);shift(-10.51,10.34+1.92*sweep);
-            rotate(-22*sweep);scale(1.,.01+.99*grin);
+            Layer smile(c);shift(-10.51+3.1*reach,10.34+4.4*reach);
+            rotate(-32.*reach);scale(1.,.01+(.99-.18*reach)*grin);
             move(-8.31,-1.43);line(-5.91,-5.3);
             curve(-2.26,-2.44,2.94,.82,7.58,3.31);
             curve(1.3,4.52,-3.6,1.42,-8.31,-1.43);close();fill(0xffeac0);

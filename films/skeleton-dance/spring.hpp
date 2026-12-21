@@ -138,18 +138,20 @@ struct Spring: Brush {
               y+9.,k(138.,137.,139.,139.,137.5)-9*watch-18*lift,y);close();fill(solid);
         // The last held dark drawing has two bristling sleeves. Give
         // them weight before the empty coat pulls away from the ankles.
-        const double fright=range(f,2271.,2273.);
+        const double fright=range(f,2271.58,2273.);
         if(fright>0.) {
-            double x=lerp(128,110,fright);
-            band({x,127.},{x+12,154.},{132,178},{139,196},
+            // Grow the sleeve along the existing arm. A separate diagonal
+            // at the start of the lift reads as a third foreleg.
+            double x=lerp(119,110,fright);
+            band({x,127.},{x+7,154.},{135,178},{139,196},
                  6.3*fright,10.1*fright,10.4*fright,7.3*fright);fill(solid);
             band({80,125},{83,154},{93,182},{92,199},
                  9*fright,12*fright,10.3*fright,9*fright);fill(solid);
             for(int j=0;j<13;++j){
                 double y=130.+j*4.5;
                 for(double side:{-1.,1.}){
-                    double reach=(7.1+3.8*std::abs(std::sin(j*2.1)))*fright;
-                    double sx=x+(y-127)*.433;
+                    double reach=(7.1+3.8*std::abs(std::sin(j*2.1)))*range(fright,.28,1.);
+                    double sx=lerp(x,139.,(y-127)/69.);
                     move(sx,y-9.);
                     line(sx+side*reach+3.,y+9.);line(sx,y);close();fill(solid);
                     move(86.,y-10.);line(86.+side*reach+1.7,y+9.);line(86.,y);close();fill(solid);

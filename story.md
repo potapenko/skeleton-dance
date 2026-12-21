@@ -23,9 +23,9 @@ Measure Opening profile · Back tip · Top tip · Grin centre · Right occlusion
 
 ### plant · [5343, 5358)
 
-**Picture**  Both cats tuck their wrists and lower their hips onto four feet.
+**Picture**  Both cats tuck their wrists. The right cat settles its forepaws before the left one.
 
-**Heard**  A low sliding sound gathers strength.
+**Heard**  The recording stays very quiet during the tuck. No strong slide is audible yet.
 
 **Possible reading**  The quarrel moves from a boast into a physical standoff.
 
@@ -39,7 +39,7 @@ Measure Weight transfer · Eye in the tuck
 
 **Picture**  The cats arch in parallel. Facing eyes and opposing noses hold their distance.
 
-**Heard**  The low rising phrase accelerates.
+**Heard**  The arch and return play out over faint background sound.
 
 **Possible reading**  A repeated dare keeps both actors looking at each other.
 
@@ -47,13 +47,13 @@ Measure Weight transfer · Eye in the tuck
 
 Check arch · profile · far-arch · gaze
 
-Measure Unmarked cheek · Eye shape at profile · Two forelegs · Tail attachment
+Measure Unmarked cheek · Eye shape at profile · Left eye continuity · Right eye continuity · Two forelegs · Tail attachment
 
 ### interruption · [5478, 5526)
 
 **Picture**  A pair of hands appears between the rivals. The fingers fan and then grip the cap.
 
-**Heard**  A run of rising attacks draws attention to the centre.
+**Heard**  The rise becomes clear near 3.4 seconds into the study, just after the fingertips first appear.
 
 **Possible reading**  The audience sees the new arrival first.
 
@@ -81,7 +81,7 @@ Measure Crown in the rise · Ivory Closed
 
 **Picture**  The head passes behind the twig and the knees rise to different heights.
 
-**Heard**  A quick accented peak breaks the run.
+**Heard**  The rising phrase peaks close to the landing and suddenly drops away.
 
 **Possible reading**  The sudden bounce changes who commands the scene.
 
@@ -95,15 +95,15 @@ Measure Near knee at apex · Far knee at apex · Ivory Apex
 
 **Picture**  The visitor lands. The cats turn their eyes first and their jaws open next.
 
-**Heard**  A higher cry cuts across the low movement.
+**Heard**  A brief gap separates the landing accent from a new higher cry.
 
 **Possible reading**  Only now have the cats registered the interruption.
 
-**Protect**  Keep a single material over the articulated jaws. Let the fur lift after the eyes turn.
+**Protect**  Keep a single material over both tooth rows and jaw. Let the fur lift after the eyes turn.
 
 Check ivory · recoil
 
-Measure Ivory Rebound · Eye centre
+Measure Ivory Rebound · Ivory across landing left · Ivory across landing right · Eye centre
 
 ### escape · [5691, 5760)
 

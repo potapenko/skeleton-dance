@@ -21,9 +21,11 @@ public:
     Sheet& draw(const Cue& cue) {
         const double pose=cue.pose();
         frame.copy(set);
+        // The centre stone sits behind the two side markers. The noses
+        // keep their contour when the elbows and knees pass behind them.
+        if(style.visitor)Visitor(frame.ctx,style,pose).perform();
         if(style.left)Cat(frame.ctx,style,pose,false).perform();
         if(style.right)Cat(frame.ctx,style,pose,true).perform();
-        if(style.visitor)Visitor(frame.ctx,style,pose).perform();
         Cemetery(frame.ctx,style).twig(pose);
         frame.check();
         return frame;

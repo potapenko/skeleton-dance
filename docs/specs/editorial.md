@@ -1,6 +1,6 @@
 # FrameRevival editorial acceptance
 
-Leaf editorial@5 · Active · Evolving · FR-8. On 21 December 2026 the
+Leaf editorial@6 · Active · Evolving · FR-8. On 21 December 2026 the
 owner requested that every contributor repeat the same editorial cycle
 and that future picture work can be divided among ten independent chats.
 The reference performance is [cats@4](cats.md) C1–C9. Use the measured
@@ -71,6 +71,14 @@ The performance must preserve the documented setup, reaction and payoff.
   both sides of the head. Replay the faulty and repaired takes against
   the same rules. Record the difference between the automatic findings
   and the contributor's observations.
+- **E10 · FR-8.5.** The owner accepted the fresh-chat experiment and
+  asked to preserve its method for each future assignment. Apply
+  [the transfer procedure](../handoff.md) before handing over a new
+  sequence. First record the observed problems without reading prior
+  verdicts. Then check the measurements, repair, rebuild, review the moving
+  output and repeat. Check camera changes and keep a planted hand or
+  paw in the frame of its support. Recover any missed fault as a reusable
+  test. A successful earlier handoff does not activate other chats.
 
 This change governs picture contributors through the project instructions,
 engine, editorial guide and test suite. The plan and working example belong

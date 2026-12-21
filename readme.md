@@ -46,6 +46,7 @@ for a new pass. Allow 2 GiB of temporary space for the eight-second movie.
 - [The eight-second stage and the production print](films/skeleton-dance/readme.md)
 - [Technical workflow](engine/readme.md)
 - [Shot review](docs/editorial.md)
+- [How to take over a scene](docs/handoff.md)
 - [Authoring data](films/skeleton-dance/story.json)
 - [Measured controls](films/skeleton-dance/review.json)
 
