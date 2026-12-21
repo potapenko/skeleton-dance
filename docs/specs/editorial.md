@@ -1,6 +1,6 @@
 # FrameRevival editorial acceptance
 
-Leaf editorial@7 · Active · Evolving · FR-8. On 21 December 2026 the
+Leaf editorial@9 · Active · Evolving · FR-8. On 21 December 2026 the
 owner requested that every contributor repeat the same editorial cycle
 and that future picture work can be divided among ten independent chats.
 The reference performance is [cats@4](cats.md) C1–C9. Use the measured
@@ -16,8 +16,7 @@ The performance must preserve the documented setup, reaction and payoff.
   edition, action, allowed write paths, first frame and exclusive end.
   Reserve the immediate neighbours for observation. Preserve all source
   times. Clock, renderer, materials and output format are shared contracts.
-  The current example uses [the cat study](cats.md). Future assignments
-  to other chats require explicit activation by the owner.
+  Only the owner can activate another chat.
 - **E2 · Inventory.** Mark the cast, interacting props, gaps, lights,
   background, support contacts, transitions and ambiguous details. Include
   a quiet pose, an extreme deformation and the return where present.
@@ -59,9 +58,8 @@ The performance must preserve the documented setup, reaction and payoff.
   for sudden changes. Rank discrepancies locally in camera coordinates.
   Present the largest departures per subject for inspection and require
   a written disposition. Hard landmark failures still block handoff.
-  Demonstrate that a defective earlier print fails. A second person need
-  not find errors on behalf of a contributor. The owner requested one
-  fresh-chat trial after the engine and pilot have been completed.
+  Show that the earlier defective print fails. The assigned contributor
+  owns the inspection, including any issues the owner did not mention.
 - **E9 · Check small features through time.** FR-8.4. The owner's
   transfer trial showed that sparse successful measurements can miss
   a disappearing far eye and a change between tooth rows. For a feature
@@ -79,7 +77,6 @@ The performance must preserve the documented setup, reaction and payoff.
   output and repeat. Check camera changes and keep a planted hand or
   paw in the frame of its support. Recover any missed fault as a reusable
   test. A successful earlier handoff does not activate other chats.
-
 - **E11 · FR-8.6.** The owner explicitly requires restoration and rejects
   simplification. Apply [the fidelity rule](../../agents.md#restoration-comes-first)
   before the first drawing. Count each distinguishable feature on each
@@ -87,8 +84,16 @@ The performance must preserve the documented setup, reaction and payoff.
   in count at each event. Retest recurrence, occlusion and return. Treat
   disagreement between the silhouette and its local features as a failed
   review. Record uncertainty where the source does not establish a count.
+- **E12 · FR-8.7.** The owner requires the physical role of each object
+  and the meaning of a face to survive reconstruction. Use the ordered
+  [form and movement checks](../form.md). Record both an acting intention
+  as a hypothesis and its observable evidence. A plausible drawing that
+  changes the expression fails. The measured drawing outranks the model
+  between poses. Test holds, contact and inertia independently.
 
-This change governs picture contributors through the project instructions,
-engine, editorial guide and test suite. The plan and working example belong
-to the no. 11 picture folder. Keep per-run files and private frames out of
-Git. Existing editions and other contributors' files stay intact.
+- **E13 · FR-8.8.** The owner requests [shorter assignments](windows.md)
+  within the ten larger units and a reusable acceptance cycle. Pin the
+  original evidence and all earlier controls. No fixed number of rounds
+  or elapsed time makes a shot ready. Reopen regressions immediately.
+
+Keep private frames and run outputs out of Git. Preserve earlier editions.

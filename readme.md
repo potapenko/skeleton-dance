@@ -9,8 +9,9 @@ matters as much as the shape of a skull.
 This repository follows the 1929 film from its opening card to its final
 chord. Start with [the scene notes](story.md). They describe the action,
 the sound, a possible reading and the details an animator needs to keep.
-The working example recreates eight seconds of the encounter at 60 fps.
-It includes the camera, set, cast, movement and lighting.
+Two working C++ studies run for eight seconds each at 60 fps. In the
+second, two huge eyes turn out to belong to a small owl. Watch the
+feathers rise and fold in response to each breath.
 
 | Explore | Start here |
 | --- | --- |
@@ -18,8 +19,10 @@ It includes the camera, set, cast, movement and lighting.
 | How the cats move | [Paws and expressions](films/skeleton-dance/cat.hpp) and [the repeated arch](films/skeleton-dance/spring.hpp) |
 | What happens between two drawings | [Exposure clock](engine/clock.hpp) and [motion curves](engine/scene.hpp) |
 | How to check a missing ear | [Comparison method](engine/readme.md) and [regression tests](tests/test-editorial.py) |
+| How the owl calls | [The owl](films/skeleton-dance/units/owl/readme.md) and [facial construction](docs/form.md) |
+| How to work on one passage | [First ten assignments](docs/first-wave.md) and [window rules](docs/specs/windows.md) |
 
-## Play the eight-second performance
+## Play the studies
 
 The two cats, visitor, wind, stone, trees, light and choreography run
 entirely from C++ source. No reference video is needed for this part.
@@ -32,6 +35,8 @@ later and an FFmpeg build with libx264. Keep a single build job.
 make check
 make still
 make movie
+make owl-still
+make owl
 ```
 
 The checks exercise holds, actor isolation, openings, light, ears, eyes,
@@ -39,6 +44,8 @@ contact and finger timing. The still is `build/profile.png` at frame 128.
 The silent performance is `build/cats.mp4`, 976 × 720 at 60 fps. The
 build refuses to overwrite a movie or still. Use `make BUILD=take2 still`
 for a new pass. Allow 2 GiB of temporary space for the eight-second movie.
+The owl targets produce `build/ruffle.png` and `build/owl.mp4` with the
+same movie dimensions. Each study runs without the original film.
 
 ## Follow the evidence
 

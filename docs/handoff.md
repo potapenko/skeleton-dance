@@ -17,6 +17,9 @@ source action to rescue an inaccurate note.
 
 ## 2. Mark the whole performance
 
+Use [the geometry and motion procedure](form.md) on every character.
+Confirm the acting beat on the unlit drawing before approving its colour.
+
 - Include the very first and last slots, both sides of every join, every
   principal performer, the secondary action and the supporting scenery.
 - For each character mark the complete silhouette, then independent

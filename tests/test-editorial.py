@@ -10,16 +10,45 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
-from assembly import Piece, ordered, reviewed_parts
+from assembly import Piece, ordered, reviewed_parts, transitions, select_range, reusable, remember, SAMPLE
 from editorial import validate_spec, expand_checks, observation
 from media import media_slot
 from measure import np, measure, mask, overlap
 from screening import local_error, nominations, check_coverage
 from story import control_frames, validate_score, verify_links
-from units import DEFAULT, Plan, Unit, read, strict_dict, within, outside
+from units import DEFAULT, Plan, Unit, read, strict_dict, within, outside, write
+from history import check_rules, compare, note, next_round, latest, findings, check_findings
+from windows import select_windows, outline, neighbours
+from media import sha
 
 
 class DetailTests(unittest.TestCase):
+    def test_axis_brow_and_seed(self):
+        y,x=np.indices((48,48))
+        lid=lambda k:np.where(y>=17+k*(x-24),0,210).astype(np.uint8)
+        eye=np.where((x-24)**2/25+(y-24)**2/121<1,0,210).astype(np.uint8)
+        a=dict(kind="axis",box=[0,0,48,48],seed=[24,24],material="dark",levels=[90,90],
+               max_distance=1,max_angle=4,max_radius=1)
+        self.assertTrue(measure(eye,eye,a)[1])
+        self.assertFalse(measure(eye,eye.T,a)[1])
+        self.assertFalse(measure(eye,eye,dict(a,seed=[4,5]))[1])
+        brow=dict(a,kind="brow",max_edge=1)
+        self.assertTrue(measure(lid(.3),lid(.3),brow)[1])
+        self.assertFalse(measure(lid(.3),lid(-.3),brow)[1])
+
+    def test_extra_or_missing_feather(self):
+        smooth=np.full((50,60),200,np.uint8)
+        smooth[:,16:42]=0
+        spiky=smooth.copy()
+        spiky[8:12,12:16]=0
+        rule=dict(kind="relief",box=[0,0,60,50],count=0,material="dark",side="left",
+                  levels=[90,90],step=1.5,spacing=5,radius=2,miss=0,extra=0,max_distance=5)
+        self.assertTrue(measure(smooth,smooth,rule)[1])
+        self.assertFalse(measure(smooth,spiky,rule)[1])
+        self.assertFalse(measure(spiky,smooth,dict(rule,count=1))[1])
+        self.assertTrue(measure(spiky,spiky,dict(rule,count=1))[1])
+        self.assertFalse(measure(spiky,np.roll(spiky,8,axis=0),dict(rule,count=1))[1])
+
     def setUp(self):
         self.s = np.full((72, 92), 190, np.uint8)
         self.s[20:55, 23:61] = 23
@@ -236,6 +265,138 @@ class AssemblyTests(unittest.TestCase):
                 verify.side_effect = changed
                 with self.assertRaisesRegex(ValueError, "Continuity"):
                     reviewed_parts(plan, parent)
+
+
+def window_fixture():
+    # Synthetic only between the pinned shot starts. The integration run
+    # uses the actual file. Offline tests do not ship the private clock.
+    plan=pilot_fixture()
+    book=read(ROOT/plan.data["ledger"])
+    indices=[s["frame"] for s in book["shots"]]+[plan.data["drawings"]]
+    anchors=[]
+    for i,(a,b) in enumerate(zip(indices,indices[1:])):
+        start,end=plan.shot_slots[i:i+2]
+        anchors.extend(start+round((end-start)*j/(b-a)) for j in range(b-a))
+    owl=(DEFAULT.parent/"units/owl/clock.hpp").read_text().split("starts={",1)[1].split("};",1)[0]
+    anchors[449:642]=[1124+int(s) for s in re.findall(r"\d+",owl)]
+    anchors[865]=2165
+    anchors[2110:2303]=plan.anchors[2110:2303]
+    with patch("units.anchors",return_value=anchors):
+        return select_windows(Plan())
+
+
+class WindowTests(unittest.TestCase):
+    def test_all_ranges_and_continuing_actions(self):
+        plan=window_fixture()
+        self.assertEqual(len(plan.units),30)
+        self.assertEqual(sum(u.length for u in plan.units.values()),19861)
+        self.assertEqual(sum(u.stop-u.first for u in plan.units.values()),7936)
+        self.assertEqual(len(plan.handoffs),14)
+        self.assertEqual(transitions(plan,["w02","w03"]),[(1604,"join")])
+        self.assertEqual(transitions(plan,["w04","w05"]),[(2898,"cut")])
+        for k in ("w08","w09","w12","w17","w23","w28"):
+            self.assertEqual(dict(transitions(plan))[plan.units[k].start],"join")
+        for ids in (["w03","w02"],["w01","w30"],["w03","w03"],["w02","missing"]):
+            with self.assertRaises(ValueError):select_range(plan,ids)
+        self.assertEqual(neighbours(plan,plan.get("w01"))[0],0)
+        self.assertEqual(neighbours(plan,plan.get("w30"))[1],7936)
+
+    def test_handoff_instructions_and_clocks(self):
+        plan=window_fixture()
+        for u in plan.units.values():
+            body=outline(plan,u)
+            cycle=next(line for line in body.splitlines() if " cycle " in line)
+            self.assertIn('--packet "$PACKET"',cycle)
+            self.assertIn('--series "$SERIES"',cycle)
+        for k in ("w02","w09"):
+            u=plan.get(k)
+            validate_spec(u.review(),plan,u)
+        self.assertIn("[1404, 1604)",outline(plan,plan.get("w02")))
+        self.assertIn("[1604, 2165)",outline(plan,plan.get("w03")))
+        cat=plan.get("w09")
+        self.assertEqual((cat.length,cat.comparison_frames),(481,480))
+        self.assertEqual([plan.drawing(i) for i in range(5759,5763)],[2301,2301,2302,2302])
+        self.assertEqual(sum(480 in control_frames(r) for r in cat.review()["checks"]),7)
+        self.assertEqual(max(c["frame"] for c in plan.pilot.review()["cases"]),479)
+
+    def test_range_requires_both_owners_only_for_internal_joins(self):
+        p=window_fixture()
+        with TemporaryDirectory() as d:
+            parent=Path(d).resolve()
+            for k in ("w02","w03"):
+                folder=parent/k/"pass-0001/review"
+                folder.mkdir(parents=True)
+                for file in ("proof.json","editor.json"):write(folder/file,{})
+            def fake(plan,u,folder):
+                return folder/"take.mp4",{"1604":{"pose":"same"},"2165":{"pose":"outgoing"}}
+            with patch("assembly.verify",side_effect=fake):
+                parts,_=reviewed_parts(p,parent,["w02","w03"])
+                self.assertEqual((parts[0].first,parts[1].end),(1124,2165))
+                with self.assertRaises(ValueError):reviewed_parts(p,parent)
+                with self.assertRaises(ValueError):reviewed_parts(p,parent,["w02","w04"])
+
+    def test_changed_recovery_chunk_never_reused(self):
+        with TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            film=root/"movie"
+            signal=root/"signal"
+            film.write_bytes(b"checked")
+            signal.write_bytes(bytes(2*SAMPLE))
+            remember(root,5,7,"same",film,signal)
+            old,_=reusable(root,5,7,"same")
+            with self.assertRaises(ValueError):reusable(root,5,7,"changed")
+            old.write_bytes(b"changed")
+            with self.assertRaises(ValueError):reusable(root,5,7,"same")
+
+    def test_history_cannot_lose_a_prior_control(self):
+        spec=read(DEFAULT.parent/"units/owl/review.json")
+        for key in ("checks","tracks","cases","regressions"):
+            removed=copy.deepcopy(spec)
+            removed[key].pop()
+            with self.assertRaises(ValueError):check_rules(spec,removed)
+        a={"measurements":[{"check":"wing @ 12","pass":True,"candidate":{"p95_edge_px":.6}}],
+           "images":{"wing.png":"a"},"candidate":"first","edition":"negative","failures":[]}
+        b=copy.deepcopy(a)
+        b["candidate"]="second"
+        b["measurements"][0]["candidate"]["p95_edge_px"]=2
+        self.assertIn("wing",compare(a,b)["inspect_again"])
+        b["measurements"][0]["pass"]=False
+        b["failures"]=["wing @ 12"]
+        self.assertEqual(compare(a,b)["regressions"],b["failures"])
+        self.assertEqual(compare(b,a)["repaired"],b["failures"])
+        with self.assertRaises(ValueError):compare(b,b)
+        with self.assertRaises(ValueError):compare(a,dict(b,measurements=[]))
+
+    def test_findings_survive_until_the_actual_revision_is_checked(self):
+        u=window_fixture().get("w02")
+        with TemporaryDirectory() as d:
+            series=Path(d).resolve()
+            old,_=next_round(series,None)
+            review=old/"review"
+            review.mkdir(parents=True)
+            film=old/"take.mp4"
+            film.write_bytes(b"earlier")
+            data={"assignment":u.contract(),"candidate":sha(film),"inputs":{"candidate":str(film)}}
+            write(review/"proof.json",data)
+            note(series,u,"fork",1522,"The fork bends too early")
+            with self.assertRaises(ValueError):note(series,u,"late",1604,"Wrong window")
+            with self.assertRaises(FileExistsError):note(series,u,"fork",1522,"Second description")
+            notes=findings(series,u)
+            self.assertEqual(notes["fork"]["frame"],1522)
+            good={"unresolved":[],"resolutions":{"fork":{"repair":"Delayed the far twig hinge",
+                 "recheck":"Both sides now follow the photographed curve"}}}
+            with self.assertRaises(ValueError):check_findings(notes,dict(data,notes=notes),good,observation)
+            changed=dict(data,candidate="later",notes=notes)
+            with self.assertRaises(ValueError):check_findings(notes,changed,dict(good,unresolved=["fork"]),observation)
+            with self.assertRaises(ValueError):check_findings(notes,changed,dict(good,resolutions={}),observation)
+            check_findings(notes,changed,good,observation)
+            new,prior=next_round(series,None)
+            self.assertEqual(prior,review)
+            with self.assertRaises(ValueError):next_round(series,series/"earlier")
+            new.mkdir()
+            with self.assertRaises(ValueError):latest(series)
+            film.write_bytes(b"swapped")
+            with self.assertRaises(ValueError):findings(series,u)
 
 
 if __name__ == "__main__":

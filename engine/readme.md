@@ -22,6 +22,106 @@ it. At 361 the jaw moves through the same light as the teeth. At 479
 count four pale legs on each side at two heights. Inspect the set behind
 each opening. Use the actor switches in the example to test it directly.
 
+## Production windows
+
+For a short assignment, start with the [window contract](../docs/specs/windows.md)
+and [launch plan](../docs/first-wave.md). Ten assembly blocks contain thirty
+independent windows. A window ID starts with `w`. Choose an existing private
+output volume outside Git, with a separate takes directory for each window.
+Keep the same source revision, reference packet, baseline and series across
+reviews. Use a private Python 3.11+ environment with NumPy and headless
+OpenCV. Run from the project root with a single CPU job on this machine.
+
+The coordinator sets `SOURCE` to the supplied master, `PACKETS` to the private
+assignment directory and `WORK` to a separate production folder. `P` is the
+Python executable. Run the packets command once per edition. It can verify
+existing packets and fill missing windows. Use `--only w02` for a single packet.
+
+```sh
+set -eu
+umask 077
+timeout 160 "$P" -B engine/workflow.py --source "$SOURCE" windows
+timeout 5400 "$P" -B engine/workflow.py --source "$SOURCE" packets --out "$PACKETS"
+```
+
+Give the contributor the exact project, source revision, `P`, `WORK` and
+`PACKET` paths. Every `assignment.md` has its own complete command sequence.
+The shared master is beside the thirty folders. `original.mkv` keeps the
+grayscale camera samples and their time differences. `reference.mp4` carries
+viewing sound. `timeline.csv` identifies context. Only the owned rows enter
+the film. Check both ends on `boundaries.png`. Do not animate a neighbouring
+handle. The long shot description supplies context even when the window
+contains one action from that shot.
+
+```sh
+PACKET="$PACKETS/w02-eyes-and-owl"
+SOURCE="$PACKET/../source.webm"
+SERIES="$WORK/takes/w02"
+FIRST="$WORK/baselines/w02.mp4"
+mkdir -p "$WORK/takes" "$WORK/baselines"
+timeout 160 "$P" -B engine/workflow.py --source "$SOURCE" check-packet w02 --packet "$PACKET"
+timeout 120 "$P" -B engine/workflow.py --source "$SOURCE" story w02
+timeout 2400 "$P" -B engine/workflow.py --source "$SOURCE" cycle w02 \
+  --packet "$PACKET" --baseline "$FIRST" --series "$SERIES" --block 24
+```
+
+Use the protected study baselines on w02 and w09. For a new window without
+an older print, follow the first render step in the packet. Repair that
+print before comparison. The w09 projector evaluates 481 global poses.
+Only the preserved 480-frame baseline reuses its last image for comparison
+with the final fraction of drawing 2301. The old study stays eight seconds.
+The w03 contributor may reference the owl study. A change to the shared set
+requires a new w03 projection. All other window source directories stay isolated.
+
+`cycle` checks the packet, script and rule coverage, rebuilds, decodes and
+writes a fresh numbered pass. `--scratch DIR` retains checked chunks on a
+restart. Keep its block size and code unchanged. For a new revision choose
+a fresh scratch directory. `--previous DIR` imports a previous review only
+when starting a series. The series follows its last completed proof thereafter.
+A dropped question, a missing visual test or a relaxed condition fails.
+The new editor sheet lists local regressions to inspect even within tolerance.
+Retain the failed examples. Supply new observations for every return.
+
+## Director notes and screenings
+
+To report a new problem on the latest completed print, enter its global
+frame, short unique ID and visible effect. Keep notes and photos private.
+
+```sh
+timeout 160 "$P" -B engine/workflow.py --source "$SOURCE" note w02 --series "$SERIES" \
+  --id branch-fork --frame 1522 --text "The fork bends away from the reference."
+```
+
+That print cannot pass. Repair the scene and repeat `cycle` in the same
+series. Read the returned notes in `proof.json`. Inspect each issue on its
+old take, the revised take, the original and the surrounding action. For
+each actual repair, fill `repair` and `recheck` under `resolutions` in the
+fresh `editor.json` and remove just that ID from `unresolved`. An unanswered
+note, a changed reference, an old verdict or a repeated faulty movie blocks
+the handoff. A new note reopens a previously verified assembly.
+
+```sh
+timeout 180 "$P" -B engine/workflow.py --source "$SOURCE" verify w02 --series "$SERIES"
+timeout 600 "$P" -B engine/workflow.py --source "$SOURCE" assemble \
+  --range w02 w03 --packages "$WORK/takes" --out "$WORK/screen-01"
+```
+
+Both owners must agree on the same observations at each continuing join.
+The coordinator rechecks the actual movie, two frames on each side, the
+surrounding action and playback. Complete `screen.json` in the private
+screening directory. Record what preceded and followed each transition,
+the playback result and the full viewing. Set `state` to `reviewed` only
+after resolving the findings. The range includes both named windows.
+
+```sh
+timeout 600 "$P" -B engine/workflow.py --source "$SOURCE" check-joins \
+  --range w02 w03 --assembly "$WORK/screen-01"
+```
+
+For all thirty, replace `--range w02 w03` with `--windows` on both commands
+and start a fresh assembly. Only this path creates the full window film
+and its `joins.json`. The separate ten-block route below remains available.
+
 ## One assignment at a time
 
 Work from the project root. Use Python 3.11 or later with NumPy and headless
@@ -132,7 +232,7 @@ eight-second preview. The command checks video and audio packet payloads
 and clocks. When inspecting that copy retain the silent print directory.
 A pilot inspection without `--print` is diagnostic only.
 
-For a full unit run `story u03`, `render u03` and `inspect u03` with the
+For a full block run `story u03`, `render u03` and `inspect u03` with the
 assigned unit ID. Omit `--print`. The silent candidate must have the
 matching `render.json` beside it. Keep each package under `$PACKAGES/uNN`.
 Use the matching previous picture for the baseline. Keep both files

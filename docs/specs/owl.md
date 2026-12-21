@@ -1,9 +1,9 @@
 # Eyes in the dark
 
-Leaf owl@2 · Active · Evolving · FR-11. The owner accepted the transfer
+Leaf owl@4 · Active · Evolving · FR-11. The owner accepted the transfer
 exercise and asked to test the workflow on another section. This study
-takes the first eight seconds after the lightning. Follow [editorial@7](editorial.md)
-E1–E11, [story@3](story.md) S1–S6, [picture@2](picture.md) D1–D6 and
+takes the first eight seconds after the lightning. Follow [editorial@9](editorial.md)
+E1–E13, [story@3](story.md) S1–S6, [picture@3](picture.md) D1–D6 and
 the [shot ledger](../moonlight/shots.md) sections 3, 4 and 5. The cat
 study remains the example for style, light and acceptance.
 
@@ -33,3 +33,23 @@ study remains the example for style, light and acceptance.
   silhouette over time, including the in-betweens. Run the same sequence
   against the faulty take and corrected print. Require a complete rerun
   after an edit. Keep failed cases visible until resolved.
+- **O6 · FR-11.2.** Each feather has a concealed attachment, a flexible
+  shaft and a tip. Constrain the motion by the measured wing contours.
+  Test the difference made by inertia between exposures. No drift is
+  allowed at a source anchor. The stiffness, damping and hidden
+  attachments are animation choices. No recovered physical parameters
+  are claimed.
+- **O7 · FR-11.3.** The owner identified a changed expression. Reconstruct
+  the left and right eye contours, pupil ellipses, brow slopes and the
+  projected far opening. Keep the initial downward point of the closed
+  beak, its turn, the upper hook and the enclosed cavity on the call.
+  Both edges meet at the corners. Do not turn the bottom edge into a grin.
+  Inspect the source, unlit monochrome, previous print, new lit print and
+  the opening and closing actions. Compare against the supplied drawing,
+  including the moment the note sounds, before passing the shot.
+- **O8 · FR-11.4.** The approved [first wave](windows.md) extends the
+  scene with w03, [1604,2165) and drawings [641,865). The two contributors
+  share the exposure clock. Watch the call resolve into wind and bat
+  crossings. Verify the handoff of gaze, feet, feather response, fork,
+  trunk, moving twigs, moon and light. Preserve the outgoing look into
+  w04 without delivering that window. Leave the other eight chats inactive.

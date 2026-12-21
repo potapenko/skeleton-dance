@@ -12,6 +12,8 @@ from media import CPU, LOCAL, PROBE, compute, packets, sha, streams, uncached
 from units import outside, read, require, write, within
 from screening import validate_tracks,screen,check_coverage,spans
 from story import control_frames,verify_links,beats
+from history import previous_review,compare,findings,check_findings,latest
+from reference import check_packet
 
 FIELDS = ("source_reading","previous_issue","change","part_recheck","whole_frame","motion")
 FORMAT = "FrameRevival.Editorial.1"
@@ -32,14 +34,15 @@ def check_movie(path, plan, unit, delivery):
     v=media[0]
     width,height=plan.data["output_grid"]
     require(v["width"]*height==width*v["height"], "Framing changed")
-    require(v.get("avg_frame_rate")=="60/1" and int(v["nb_frames"])==unit.length,
+    length=unit.length if delivery else unit.comparison_frames or unit.length
+    require(v.get("avg_frame_rate")=="60/1" and int(v["nb_frames"])==length,
             "The assignment and movie have different clocks")
     require(v.get("start_pts")==0,"Unexpected time offset")
     if not delivery:
         pts=json.loads(sp.check_output(PROBE+["-select_streams","v:0","-show_entries",
             "packet=pts","-of","json",path],timeout=60))["packets"]
         base=Fraction(v["time_base"])
-        require(len(pts)==unit.length and all(60*p*base==i for i,p in
+        require(len(pts)==length and all(60*p*base==i for i,p in
                 enumerate(sorted(t["pts"] for t in pts))),"Shifted baseline frames")
     if delivery:
         shape={"width":width,"height":height,"time_base":"1/60000","duration_ts":1000*unit.length,
@@ -94,7 +97,15 @@ def validate_spec(spec, plan, unit):
                 all(type(n) is int and 0<=n<unit.length for n in frames) and
                 sorted(set(frames))==frames,
                 "Missing or invalid control frame")
+        if "reference_frames" in rule:
+            refs=rule["reference_frames"]
+            require(rule["kind"]=="relief" and 2<=len(refs)<=40 and sorted(set(refs))==refs
+                    and all(type(n) is int and 0<=n<unit.length and
+                            plan.anchors[plan.drawing(unit.start+n)]==unit.start+n for n in refs)
+                    and len({plan.section(unit.start+n) for n in refs+frames})==1,
+                    "Use distinct source anchors of one action for contour consensus")
         labels.add(rule["name"])
+    require(set(spec.get("regressions",[]))<=labels,"Unknown regression control")
     for tracker in spec.get("repeat",[]):
         require(tracker["case"] in names and .5<=tracker["min_correlation"]<=1
                 and 2<=tracker["min_matches"]<=unit.length and tracker["apply"]
@@ -115,6 +126,12 @@ def expand_checks(spec,repeats):
     for rule in spec["checks"]:
         for n in sorted(selected[rule["name"]]):
             yield rule,n
+
+
+def require_regressions(spec,rows):
+    failed={r["check"].rsplit(" @ ",1)[0] for r in rows if not r["old_pass"]}
+    missing=set(spec.get("regressions",[]))-failed
+    require(not missing,"Earlier defect no longer detected: "+", ".join(sorted(missing)))
 
 
 def decode(movie,path,w,h,count,first=None):
@@ -158,9 +175,9 @@ def pilot_projection(plan,unit,candidate,render):
     return {"folder":str(render),"receipt":stable_digest(receipt)}
 
 
-def proof(plan,unit,baseline,candidate,folder,render=None):
+def proof(plan,unit,baseline,candidate,folder,render=None,prior=None,packet=None):
     """Build evidence from actual decodes, never from a newly drawn substitute."""
-    spec=read(unit.checks)
+    spec=unit.review()
     validate_spec(spec,plan,unit)
     baseline,candidate=outside(baseline),outside(candidate)
     folder=outside(folder)
@@ -168,6 +185,13 @@ def proof(plan,unit,baseline,candidate,folder,render=None):
     check_movie(baseline,plan,unit,False)
     check_movie(candidate,plan,unit,True)
     pin=identity(plan,unit,baseline,candidate)
+    registered={}
+    if hasattr(plan,"window_rows"):
+        require(packet and folder.name=="review" and folder.parent.name.startswith("pass-"),
+                "Use cycle with the verified packet and one continuing series")
+        pin["packet"]={"folder":str(outside(packet)),
+                       "identity":stable_digest(check_packet(plan,unit,packet,decoded=False))}
+        registered=findings(folder.parents[1],unit)
     projection=pilot_projection(plan,unit,candidate,render) if render else None
     w,h=plan.data["source_grid"]
     with TemporaryDirectory(prefix="framerevival-proof-") as temp:
@@ -176,17 +200,40 @@ def proof(plan,unit,baseline,candidate,folder,render=None):
         require(shutil.disk_usage(root).free>w*h*3*(2*unit.length+count)+2**30,
                 "Insufficient space for review decodes")
         decode(plan.source,root/"source",w,h,count,unit.first)
-        decode(baseline,root/"before",w,h,unit.length)
+        count_before=unit.comparison_frames or unit.length
+        decode(baseline,root/"before",w,h,count_before)
+        if count_before!=unit.length:
+            require(unit.study=="pilot" and count_before+1==unit.length,"Unmatched baseline")
+            # One extra diagnostic slot lies in the same photographed
+            # exposure. Never pad the C++ projection or its measurements.
+            with (root/"before").open("r+b") as old:
+                old.seek(-w*h*3,2)
+                held=old.read()
+                old.write(held)
+            pin["held_comparison_slot"]=unit.end-1
         decode(candidate,root/"after",w,h,unit.length)
-        require(identity(plan,unit,baseline,candidate)==pin,"Content changed during decoding")
+        require(identity(plan,unit,baseline,candidate).items()<=pin.items(),"Content changed during decoding")
         folder.mkdir(mode=0o700)
         result=compare_grids(root,folder,spec,plan,unit)
     result.update(pin)
+    result["notes"]=registered
+    result["rules"]=spec
+    result["history"]=None
+    recheck={}
+    if prior:
+        before=previous_review(prior,unit,baseline,spec)
+        require(all(registered.get(k)==v for k,v in before.get("notes",{}).items()),
+                "A director note was removed or changed")
+        changes=compare(before,result|{"images":{p.name:None for p in folder.glob("*.png")}})
+        result["history"]={"folder":str(prior.resolve()),"proof":stable_digest(before),**changes}
+        recheck={key:"" for key in changes["inspect_again"]}
     result["projection"]=projection
     result["inputs"]={"baseline":str(baseline),"candidate":str(candidate)}
     result["images"]={p.name:sha(p) for p in sorted(folder.glob("*.png"))}
     token=stable_digest(result)
-    sheet={"proof":token,"reviewer":"","role":"contributor","unresolved":[],
+    sheet={"proof":token,"reviewer":"","role":"contributor","unresolved":list(registered),
+           "resolutions":{k:{"repair":"","recheck":""} for k in registered},
+           "recheck":recheck,
            "boundaries":{key:"" for key in spans(spec,plan,unit)},
            "subjects":{item["id"]:"" for item in spec["tracks"]},
            "performance":{beat["id"]:"" for beat in beats(plan,unit)},
@@ -196,8 +243,14 @@ def proof(plan,unit,baseline,candidate,folder,render=None):
                     for n in (unit.start,unit.end) if n in plan.handoffs}}
     write(folder/"proof.json",result)
     write(folder/"editor.json",sheet)
+    print("Review folder:",folder,flush=True)
+    for key,row in registered.items():print("Review",key,"at",row["frame"],row["observation"])
     print(f'{len(spec["cases"])} visual cases · {len(result["measurements"])} measurements')
     check_coverage(result["subjects"],spec,plan,unit)
+    require_regressions(spec,result["measurements"])
+    if prior:
+        print("Previously tested:",changes["previous_controls"],"· repairs:",len(changes["repaired"]),
+              "· regressions:",len(changes["regressions"]),"· visual questions:",len(recheck))
     if result["failures"]:
         raise ValueError("Repair before acceptance: "+", ".join(result["failures"]))
     if unit==plan.pilot and not projection:
@@ -233,8 +286,18 @@ def compare_grids(root,folder,spec,plan,unit):
                 score=cv.matchTemplate(source_patch(n),target,cv.TM_CCOEFF_NORMED)[0,0]
                 if score>=entry["min_correlation"]:found.append(n)
             repeats.append({"case":entry["case"],"frames":found})
+        consensuses={}
         for rule,n in expand_checks(spec,repeats):
             ref=picture(0,n)
+            if "reference_frames" in rule:
+                key=tuple(rule["reference_frames"])
+                if key not in consensuses:
+                    # Multiple source drawings establish the same edge.
+                    # They stay registered. Never average a candidate or a
+                    # moving pose into its own comparison.
+                    plates=[mono(picture(0,k)) for k in key]
+                    consensuses[key]=np.median(np.stack(plates),axis=0).astype(np.uint8)
+                ref=consensuses[key]
             pre,old_ok=measure(ref,picture(1,n),rule)
             now,ok=measure(ref,picture(2,n),rule)
             tag=f'{rule["name"]} @ {n}'
@@ -270,9 +333,27 @@ def verify(plan,unit,folder):
     require(folder.is_dir(),f"Missing package for {unit.name}")
     result,review=read(folder/"proof.json"),read(folder/"editor.json")
     require(review["proof"]==stable_digest(result),"Review does not match this evidence")
-    spec=read(unit.checks)
+    spec=unit.review()
     validate_spec(spec,plan,unit)
     before,after=(outside(Path(result["inputs"][k])) for k in ("baseline","candidate"))
+    require(result.get("rules")==spec,"Stale review contract")
+    if hasattr(plan,"window_rows"):
+        require(folder.name=="review" and latest(folder.parents[1])==folder,
+                "Verify the current window pass")
+        packet=result.get("packet")
+        require(packet and packet["identity"]==stable_digest(
+            check_packet(plan,unit,Path(packet["folder"]),decoded=False)),"Stale or missing packet")
+        check_findings(findings(folder.parents[1],unit),result,review,observation)
+    record=result["history"]
+    if record:
+        old=previous_review(Path(record["folder"]),unit,before,spec)
+        changes=compare(old,result)
+        require(stable_digest(old)==record["proof"] and not changes["regressions"]
+                and all(changes[k]==record[k]for k in changes),"Unresolved regression or changed history")
+        revisit=review["recheck"]
+        require(set(revisit)==set(changes["inspect_again"]) and
+                all(observation(v) for v in revisit.values()) and len(set(revisit.values()))==len(revisit),
+                "Recheck each changed feature")
     for k,value in identity(plan,unit,before,after).items():
         require(result[k]==value,f"Stale {k} in {unit.name}")
     expected=[f'{rule["name"]} @ {n}' for rule,n in expand_checks(spec,result["recurrences"])]
@@ -281,6 +362,7 @@ def verify(plan,unit,folder):
             "Failed or omitted controls")
     cases={c["id"] for c in spec["cases"]}
     check_coverage(result["subjects"],spec,plan,unit)
+    require_regressions(spec,result["measurements"])
     images={f"{c}-{part}.png" for c in cases for part in ("parts","whole","sequence")}
     images.update(f"{key}-ends.png" for key in spans(spec,plan,unit))
     images.update(f"cast-{item['id']}.png" for item in spec["tracks"])

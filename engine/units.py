@@ -76,6 +76,8 @@ class Unit:
     checks: Path
     parts: tuple
     title: str
+    study: str = ""
+    comparison_frames: int = 0
 
     @property
     def length(self):
@@ -86,6 +88,22 @@ class Unit:
                 "exposures":[self.first,self.stop],"sections":list(self.sections),
                 "entry":self.entry, "exit":self.exit,
                 "scope":self.folder.relative_to(ROOT).as_posix()}
+
+    def review(self):
+        """Inherit the protected controls without changing the study itself."""
+        spec=read(self.checks)
+        if self.study!="pilot" or self.comparison_frames==self.length:return spec
+        end=self.comparison_frames
+        require(self.length==end+1 and spec.get("baseline_sha256"),
+                "Unexpected tail on the study comparison")
+        for track in spec["tracks"]:
+            if track["slots"][1]==end:track["slots"][1]=self.length
+        for case in spec["cases"]:
+            if case["frame"]==end-1:case["neighbours"].append(end)
+        for rule in spec["checks"]:
+            if rule.get("frames",[])[-1:]==[end-1]:rule["frames"].append(end)
+            if rule.get("interval",[])[-1:]==[end]:rule["interval"][1]=self.length
+        return spec
 
 
 class Plan:
@@ -145,6 +163,20 @@ class Plan:
         self.story_path=within(self.path.parent,d["story"])
         self.score=read(self.story_path)
         validate_score(self,self.score)
+        self.studies={}
+        for example in d.get("studies",[]):
+            name=example["id"]
+            require(name.isalpha() and name.islower() and name not in self.studies
+                    and name not in self.units and (not self.pilot or name!=self.pilot.name),
+                    "Duplicate or invalid study")
+            start,end=example["slots"]
+            first,stop=example["exposures"]
+            require(0<=first<stop<=d["drawings"] and self.anchors[first]==start
+                    and self.anchors[stop]==end,"Study must be bracketed by measured anchors")
+            folder=within(self.path.parent,"units/"+name)
+            sections=tuple(range(self.section(start),self.section(end-1)+1))
+            self.studies[name]=Unit(name,start,end,first,stop,sections,"excerpt","excerpt",
+                                    folder,folder/"review.json",tuple(example["parts"]),example["title"])
 
     def boundary(self, j):
         if j == 0:
@@ -156,6 +188,8 @@ class Plan:
     def get(self, name):
         if self.pilot and self.pilot.name == name:
             return self.pilot
+        if name in self.studies:
+            return self.studies[name]
         require(name in self.units, f"Unknown unit {name}")
         return self.units[name]
 
@@ -173,15 +207,17 @@ class Plan:
             inputs.add(unit.checks)
         require(unit.folder.is_dir(), "No submitted scene source")
         folders=[ROOT/"engine",unit.folder]
-        if unit!=self.pilot:
+        if unit.folder not in {s.folder for s in self.studies.values()} and unit!=self.pilot:
             # A unit can use the common stage and the immutable example,
             # never a neighbouring unit's private implementation.
             folders.extend([self.path.parent,unit.folder.parent/"common"])
+        if hasattr(self,"window_rows") and unit.name in self.window_rows:
+            folders.extend(self.studies[name].folder for name in self.window_rows[unit.name].get("uses",[]))
         for folder in folders:
             for file in folder.rglob("*"):
-                if folder == self.path.parent and file.relative_to(folder).parts[0] in ("units","standalone"):
+                if folder==self.path.parent and file.relative_to(folder).parts[0] in ("units","standalone","windows"):
                     continue
-                if file in (self.path,self.story_path,ROOT/"engine/kit.py"):
+                if file in (self.path,self.story_path,self.path.parent/"windows.json",ROOT/"engine/kit.py"):
                     continue
                 if projection and (file.name=="review.json" or
                                     (folder==ROOT/"engine" and file.name in
@@ -194,8 +230,10 @@ class Plan:
         h = hashlib.sha256()
         # Scope the ledger to this assignment. A neighbour's review
         # windows do not change this projection or its editorial state.
-        contract={k:v for k,v in self.data.items() if k not in ("subjects","units","handoffs")}
+        contract={k:v for k,v in self.data.items() if k not in ("subjects","units","handoffs","studies")}
         contract["assigned"]=unit.contract()
+        if hasattr(self,"window_rows") and unit.name in self.window_rows:
+            contract["window"]=self.window_rows[unit.name]
         contract["parts"]=unit.parts
         contract["handoffs"]=[self.handoffs[n]for n in (unit.start,unit.end) if n in self.handoffs]
         if not projection:

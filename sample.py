@@ -11,7 +11,10 @@ from media import CPU,compute,media_slot,streams,uncached
 def main():
     os.umask(0o077)
     destination=Path(sys.argv[1]).resolve()
-    target=destination/"cats.mp4"
+    study=sys.argv[2] if len(sys.argv)>2 else "cats"
+    if study not in ("cats","owl"):
+        raise SystemExit("Choose cats or owl.")
+    target=destination/(study+".mp4")
     if target.exists() or target.is_symlink():
         raise SystemExit("Choose a new output folder.")
     if shutil.disk_usage(destination).free < 2*2**30:
@@ -19,7 +22,7 @@ def main():
     with media_slot(),TemporaryDirectory(dir=destination,prefix="frames-") as tmp:
         raw=Path(tmp)/"scene.bgr0"
         with uncached(raw.open("xb")) as output:
-            compute([destination/"cats","--height","720"],180,stdout=output,small=True)
+            compute([destination/study,"--height","720"],180,stdout=output,small=True)
         if raw.stat().st_size!=976*720*4*480:
             raise ValueError("Short drawing")
         movie=Path(tmp)/"sample.mp4"

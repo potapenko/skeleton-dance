@@ -9,8 +9,9 @@ import subprocess as sp
 from tempfile import TemporaryDirectory
 
 from media import CPU, LOCAL, ROOT, compute, sha, streams, uncached
-from units import require, write, outside, within
+from units import require, read, write, outside, within
 from editorial import verify, check_movie, stable_digest
+from history import latest
 
 NATIVE=(2928,2160)
 TEST=(488,360)
@@ -145,14 +146,44 @@ def join(parts,first,end,output,work):
     return scan
 
 
-def render(plan,u,destination,rehearsal=False):
+def reusable(folder,start,end,program):
+    """Allow a closed, verified interval to survive a stopped CPU stage."""
+    name=f"{start}-{end}"
+    if not folder:return None
+    part=within(folder,name)
+    if not part.exists():return None
+    record=read(part/"part.json")
+    movie,signal=within(part,"part.mp4"),within(part,"part.y")
+    require(record["program"]==program and record["range"]==[start,end]
+            and signal.stat().st_size==SAMPLE*(end-start)
+            and sha(movie)==record["picture"] and sha(signal)==record["luma"],
+            f"Changed work interval at {start}. Choose a new scratch directory.")
+    return movie,signal
+
+
+def remember(folder,start,end,program,movie,signal):
+    with TemporaryDirectory(dir=folder,prefix="closing-") as d:
+        item=Path(d)/"verified"
+        item.mkdir(mode=0o700)
+        for raw,filename in ((movie,"part.mp4"),(signal,"part.y")):
+            shutil.copyfile(raw,item/filename)
+        write(item/"part.json",{"program":program,"range":[start,end],
+                                "picture":sha(movie),"luma":sha(signal)})
+        item.rename(folder/f"{start}-{end}")
+
+
+def render(plan,u,destination,rehearsal=False,scratch=None,block=180):
     destination=outside(destination)
     require(not destination.exists() and destination.parent.is_dir(),"Select a new print folder")
     require(not rehearsal or u==plan.pilot,"Rehearsals run only inside the pilot")
+    require(1<=block<=180 and not (rehearsal and scratch),"Invalid block setup")
+    if scratch:
+        scratch=outside(scratch)
+        scratch.mkdir(exist_ok=True,mode=0o700)
     size=TEST if rehearsal else NATIVE
     # Intentionally include holds, moving in-betweens and a shot join.
     stops=([0,39,73,116,128,206,246,284,349,411,480] if rehearsal
-           else list(range(0,u.length,180))+[u.length])
+           else list(range(0,u.length,block))+[u.length])
     require(stops[-1]==u.length,"Rehearsal fixture must cover the whole pilot")
     order=[5,0,9,2,7,1,8,3,6,4] if rehearsal else list(range(len(stops)-1))
     signature=plan.fingerprint(u,projection=True)
@@ -167,15 +198,27 @@ def render(plan,u,destination,rehearsal=False):
             for i in order:
                 start,end=u.start+stops[i],u.start+stops[i+1]
                 path=root/f"output{i}.mp4"
+                f.seek((start-u.start)*SAMPLE)
+                closed=reusable(scratch,start,end,signature)
+                if closed:
+                    path,ref=closed
+                    f.write(ref.read_bytes())
+                    pieces.append(Piece(start,end,path))
+                    print("Reused interval",start,end,flush=True)
+                    continue
                 with TemporaryDirectory(dir=root) as temp:
                     raw,ref=draw(app,Path(temp),start,end,size)
                     if rehearsal:
                         with raw.open("rb") as data:
                             for n in range(start,end):
                                 cold[n]=hashlib.sha256(data.read(size[0]*size[1]*3//2)).digest()
-                    f.seek((start-u.start)*SAMPLE)
                     f.write(ref.read_bytes())
                     encode_part(raw,path,size)
+                    if scratch:
+                        scan=Path(temp)/"checked.y"
+                        sample(path,scan,end-start)
+                        check_samples(ref,scan,end-start)
+                        remember(scratch,start,end,signature,path,ref)
                     pieces.append(Piece(start,end,path))
         if rehearsal:
             with TemporaryDirectory(dir=root) as temp:
@@ -200,42 +243,63 @@ def render(plan,u,destination,rehearsal=False):
         print(f"{len(pieces)} intervals, {u.length} decoded frames, worst luma MAE {peak:.4f}")
 
 
-def reviewed_parts(plan, packages):
+def select_range(plan,bounds=None):
+    """Explicit IDs in film order. The end ID is inclusive for the operator."""
+    units=list(plan.units.values())
+    if bounds is None:return units
+    names=list(plan.units)
+    require(len(bounds)==2 and all(k in names for k in bounds),"Unknown screening range")
+    left,right=(names.index(k) for k in bounds)
+    require(left<right and right-left+1<len(units),"Select two or more consecutive windows short of the full film")
+    return units[left:right+1]
+
+
+def reviewed_parts(plan, packages, bounds=None):
     """Validate the review and both sides of each continuity agreement."""
     packages=outside(packages)
     parts=[]
     handoffs={}
     package_set={}
-    for u in plan.units.values():
+    units=select_range(plan,bounds)
+    first,end=(units[0].start,units[-1].end) if bounds else (0,plan.data["frames"])
+    for u in units:
         folder=within(packages,u.name)
+        if hasattr(plan,"window_rows"):folder=latest(folder)
         movie,records=verify(plan,u,folder)
         package_set[u.name]=stable_digest([sha(folder/file) for file in ("proof.json","editor.json")])
         for slot,record in records.items():
             handoffs.setdefault(int(slot),[]).append(record)
         parts.append(Piece(u.start,u.end,movie))
     for n in plan.handoffs:
+        if not first<n<end:continue
         pair=handoffs.get(n,[])
         require(len(pair)==2 and pair[0]==pair[1],f"Continuity disagreement at {n}")
-    return ordered(parts,0,plan.data["frames"]),package_set
+    return ordered(parts,first,end),package_set
 
 
-def collect(plan, packages, destination):
+def transitions(plan,bounds=None):
+    return [(u.start,u.entry) for u in select_range(plan,bounds)[1:]]
+
+
+def collect(plan, packages, destination,bounds=None):
     """Prepare a private review copy. Missing units and unverified joins cannot pass."""
     destination=outside(destination)
     packages=outside(packages)
     require(not destination.exists() and destination.parent.is_dir(),"Choose a new assembly folder")
-    parts,package_set=reviewed_parts(plan,packages)
+    parts,package_set=reviewed_parts(plan,packages,bounds)
+    first,end=parts[0].first,parts[-1].end
     with TemporaryDirectory(prefix="framerevival-assembly-") as d:
         root=Path(d)
         film=root/"review.mp4"
-        join(parts,0,plan.data["frames"],film,root)
+        join(parts,first,end,film,root)
         # Check for edits during a long assembly before reserving the final names.
-        require(reviewed_parts(plan,packages)==(parts,package_set),"Input changed during assembly")
+        require(reviewed_parts(plan,packages,bounds)==(parts,package_set),"Input changed during assembly")
         destination.mkdir(mode=0o700)
         os.link(film,destination/film.name)
-        write(destination/"joins.json",{"movie":sha(film),"state":"review required",
+        write(destination/("screen.json" if bounds else "joins.json"),{
+              "movie":sha(film),"state":"review required","bounds":bounds,"slots":[first,end],
               "inputs":package_set,"packages":str(packages),
-              "transitions":[{"frame":p.first,"kind":plan.boundary(plan.section(p.first)-1),
-                              "preceding":"","following":"","playback":""} for p in parts[1:]],
+              "transitions":[{"frame":frame,"kind":kind,
+                              "preceding":"","following":"","playback":""} for frame,kind in transitions(plan,bounds)],
               "full_playback":"","unresolved":[]})
     print("Review copy prepared. Inspect transitions and playback before acceptance.")

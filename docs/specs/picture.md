@@ -1,18 +1,19 @@
 # The Skeleton Dance · C++ picture
 
-Leaf picture@2 · Active · Evolving · FR-9. On 21 December 2026 the owner
+Leaf picture@3 · Active · Evolving · FR-9. On 21 December 2026 the owner
 approved the cat movement, asked for the method to become standard and
 requested the complete run. This supersedes the earlier stop at the pilot
 for this edition alone. The owner then identified the jaw lighting seam.
 
-Use [editorial@7](editorial.md) E1–E11 and [cats@4](cats.md) C1–C9 for
+Use [editorial@9](editorial.md) E1–E13 and [cats@4](cats.md) C1–C9 for
 the example and approved passage. Use restoration@2
 R1–R3 and R5, production@3 P0–P2 and P5 and their
 local, motion and private picture dependencies. The [shot ledger](../moonlight/shots.md)
 defines the 31 sections. The separate Moonlight transfer stays paused.
 
-- **D1 · Scope.** One local operator draws and checks all ten windows
-  sequentially. This is the same source film from its first lettering to
+- **D1 · Scope.** One local operator assembles ten blocks. For the approved
+  pair only, [windows@2](windows.md) W7–W9 governs assignment ownership,
+  persistent findings and subset screenings. The film runs from lettering to
   the last exposure. All 7,936 source positions, 22 cuts and eight joins
   have to remain on the original time grid. Preserve the intentional
   black intervals and subdued lightning. No inserted credits or cropping.
@@ -41,7 +42,7 @@ defines the 31 sections. The separate Moonlight transfer stays paused.
 - **D5 · Boundaries.** Preserve the existing film editions and audio work.
   Limit writes to the picture engine, film folder, tests, instructions,
   applicable specifications and private output. Keep local checkpoint
-  commits on the current branch. No delegation or publishing. Deliver an
+  commits on the current branch. No further delegation or publishing. Deliver an
   English rebuild guide and show actual comparisons and limitations.
 - **D6 · FR-9.1.** The [single-film source package](story.md) must carry
   the same scene descriptions, edit points, performance controls and

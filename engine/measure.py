@@ -102,11 +102,65 @@ def tip(m, side):
     return [float(np.median(x[abs(y-v)<=1])),v]
 
 
+def edge_profile(view,side,level,material):
+    """Subpixel foreground entry from each scan line on one named flank."""
+    require(side in ("left","right") and material in ("dark","light"),"Choose a flank")
+    a=mono(view)[:,::1 if side=="left" else -1].astype(np.float32)
+    if material=="light":
+        a,level=255.-a,255.-level
+    idx=np.argmax(a<level,axis=1)
+    if (idx==0).any():return None  # clipped subject or a row without the subject
+    j=np.arange(len(idx))
+    l,r=a[j,idx-1],a[j,idx]
+    return idx-1+(l-level)/np.maximum(1.,l-r)
+
+
+def notches(profile,step=1.55,spacing=5):
+    """Locate the inward return behind a tip, relative to the wider arc."""
+    local=profile[2:]-profile[:-2]
+    padded=np.pad(profile,(4,4),mode="edge")
+    arc=(padded[10:]-padded[:-10])*.1343
+    strength=local-arc
+    peaks=[]
+    for k in np.argsort(-strength):
+        if strength[k]<step:break
+        if all(abs(p-k)>=spacing for p in peaks):peaks.append(int(k))
+    return sorted(peaks)
+
+
+def relief(a,b,rule):
+    """Count positions and reject an equally serrated but shifted contour."""
+    profiles=[edge_profile(v,rule["side"],level,rule["material"])
+              for v,level in zip((a,b),rule["levels"])]
+    if any(p is None for p in profiles):
+        return {"profile_missing":True},False
+    actual,printed=[[k+rule["box"][1] for k in notches(p,rule["step"],rule["spacing"])]
+                    for p in profiles]
+    pairs=[]
+    available=set(printed)
+    for a in actual:
+        if not available:break
+        best=min(available,key=lambda v:(abs(a-v),v))
+        if abs(a-best)<=rule["radius"]:
+            pairs.append((a,best))
+            available.remove(best)
+    miss=len(actual)-len(pairs)
+    extra=len(printed)-len(pairs)
+    distance=float(np.percentile(np.abs(profiles[0]-profiles[1]),95))
+    ok=miss<=rule["miss"] and extra<=rule["extra"] and distance<=rule["max_distance"]
+    if "count" in rule:
+        ok=ok and len(printed)==len(actual)==rule["count"]
+    return {"source_returns":actual,"print_returns":printed,"matched":len(pairs),
+            "missing":miss,"extra":extra,"p95_edge_px":round(distance,3)},ok
+
+
 def measure(reference,print_frame,rule):
     """Return measured facts. A part fails even when a larger silhouette passes."""
     name=rule["kind"]
     box=rule["box"]
     ref,art=[roi(a,box) for a in (reference,print_frame)]
+    if name=="relief":
+        return relief(ref,art,rule)
     if name=="seam":
         # The chin can darken naturally. Test the change of warmth across
         # the seam. Each side pools interior points, excluding the ink.
@@ -137,6 +191,44 @@ def measure(reference,print_frame,rule):
         values=[float(np.ptp(mono(a))) for a in (ref,art)]
         return {"source_span":values[0],"print_span":values[1]},values[1]<=rule["max_span"]
     a,b=[mask(v,rule["material"],n) for v,n in zip((ref,art),rule["levels"])]
+    if name=="axis":
+        # A pupil can sit at the correct point and still face the wrong
+        # way. Measure the component itself on both sides of the blink.
+        sx,sy=rule["seed"]
+        require(box[0]<=sx<box[2] and box[1]<=sy<box[3],"Seed outside box")
+        def axis(m):
+            _,labels=cv.connectedComponents(np.uint8(m),connectivity=8)
+            label=labels[sy-box[1],sx-box[0]]
+            if not label:return None
+            y,x=np.nonzero(labels==label)
+            if len(x)<6 or not x.min() or not y.min() or x.max()==m.shape[1]-1 or y.max()==m.shape[0]-1:
+                return None
+            variance,axes=np.linalg.eigh(np.cov([x,y],bias=True))
+            orientation=np.degrees(np.arctan2(axes[0,1],axes[1,1]))%180
+            return [float(x.mean()+box[0]),float(y.mean()+box[1]),float(orientation),
+                    *[float(v) for v in 2*np.sqrt(variance)]]
+        p,q=axis(a),axis(b)
+        if p is None or q is None:return {"source_covered":bool(p),"print_covered":bool(q)},False
+        delta=distance(p[:2],q[:2])
+        angle=abs((p[2]-q[2]+90)%180-90)
+        scale=max(abs(p[i]-q[i])for i in (3,4))
+        return {"source":[round(v,3) for v in p],"print":[round(v,3) for v in q],
+                "offset_px":round(delta,3),"rotation_deg":round(angle,2),"radius_px":round(scale,3)},(
+                delta<=rule["max_distance"] and angle<=rule["max_angle"] and scale<=rule["max_radius"])
+    if name=="brow":
+        def edge(m):
+            valid=np.flatnonzero(m.any(0))
+            if len(valid)<4:return None
+            values=np.argmax(m[:,valid],0)
+            return valid,values,float(np.degrees(np.arctan(np.polyfit(valid,values,1)[0])))
+        p,q=edge(a),edge(b)
+        if p is None or q is None:return {"source_covered":bool(p),"print_covered":bool(q)},False
+        shared,ix,iy=np.intersect1d(p[0],q[0],return_indices=True)
+        angle=abs(p[2]-q[2])
+        shift=float(np.percentile(np.abs(p[1][ix]-q[1][iy]),95)) if len(shared) else float(a.shape[0])
+        return {"source_angle":round(p[2],2),"print_angle":round(q[2],2),
+                "p95_edge_px":round(shift,2)},(len(shared)>=.8*a.shape[1]
+                and angle<=rule["max_angle"] and shift<=rule["max_edge"])
     if rule.get("largest"):
         a,b=largest(a),largest(b)
     if name=="visibility":

@@ -37,7 +37,19 @@ def validate_score(plan,score):
 def beats(plan,unit):
     if unit==plan.pilot:
         return plan.score["pilot"]
-    return [dict(plan.score["sections"][i-1],id=f"section-{i:02}") for i in unit.sections]
+    if getattr(unit,"study","")=="pilot":
+        rows=[dict(x) for x in plan.score["pilot"]]
+        rows[-1]["slots"]=[rows[-1]["slots"][0],unit.end]
+        return rows
+    rows=[]
+    for i in unit.sections:
+        item=dict(plan.score["sections"][i-1],id=f"section-{i:02}")
+        if hasattr(unit,"start"):
+            a,b=item["slots"]
+            item["slots"]=[max(unit.start,a),min(unit.end,b)]
+            if item["slots"]!=[a,b]:item["context"]=[a,b]
+        rows.append(item)
+    return rows
 
 
 def control_frames(rule):
@@ -67,8 +79,12 @@ def notes(plan,unit):
     result=[]
     for item in beats(plan,unit):
         a,b=item["slots"]
-        result.extend([f'### {item.get("title",item["id"])} · [{a}, {b})',"",
-                       f'**Picture**  {item["seen"]}',"",
+        result.extend([f'### {item.get("title",item["id"])} · [{a}, {b})',""])
+        if "context" in item:
+            l,r=item["context"]
+            result.extend([f"Only [{a}, {b}) belongs to this assignment. The notes below describe",
+                           f"the full shot [{l}, {r}). Check what is actually visible here.",""])
+        result.extend([f'**Picture**  {item["seen"]}',"",
                        f'**Heard**  {item["heard"]}',"",
                        f'**Possible reading**  {item["reading"]}',"",
                        f'**Protect**  {item["protect"]}',""])

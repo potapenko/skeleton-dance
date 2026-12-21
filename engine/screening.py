@@ -40,7 +40,8 @@ def validate_tracks(spec,plan,unit):
     assigned=plan.data.get("subjects",{}).get(unit.name,{})
     require(assigned and set(assigned)==seen,"Missing or unexpected subject")
     for item in spec["tracks"]:
-        require(item["slots"]==assigned[item["id"]],"Changed subject interval")
+        limit=assigned[item["id"]]
+        require(limit is None or item["slots"]==limit,"Changed subject interval")
 
 
 def local_error(a,b):

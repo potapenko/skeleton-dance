@@ -19,6 +19,19 @@ Use adjacent exposures to distinguish a real mark from film noise. Flag
 unresolved readings. Do not invent hidden anatomy or claim to count a
 feature the source does not resolve.
 
+Read expressions before colouring. Check the unlit face against the
+original in monochrome first. Compare the two eyelids independently,
+including the brow angle, inner and outer corners, aperture, pupil,
+direction of gaze and disappearance of each reflection. Follow both
+halves of a beak or jaw, their shared corners, the opening and the point
+of closure. A smile, frown or change of gaze introduced by the renderer
+is a blocking error. Recheck the expression at viewing size with light.
+
+Describe how each moving part attaches, takes weight, bends, overlaps
+and recovers. Use physical behaviour to constrain the in-betweens.
+Anchor the original poses and respect true holds. An inferred force or
+an attractive movement cannot override a photographed drawing.
+
 Reject a missing, extra, displaced, fused or mistimed feature even when
 the whole silhouette scores well. An optimization is acceptable only
 after registered before/after comparisons show that all visible details
