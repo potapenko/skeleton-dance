@@ -4,8 +4,9 @@ The owner first authorized w02 and w03, then added two groups of five.
 Use persistent reasoning for w01 through w12. Leave w13 and later inactive.
 
 The thirty private reference packets cover all 7,936 source exposures and
-19,861 output frames once. The first ten cover the first three assembly
-blocks, 6,391 frames or 1:46.52. Times below are global frames at 60 fps.
+19,861 output frames once. The first twelve cover 7,540 frames, or
+2:05.67. The first seven cover 4,630 frames, or 1:17.17.
+Times below are global frames at 60 fps.
 The end belongs to the next assignment. Context pictures stay out of the edit.
 
 | Chat | Frames [first, end) | Action | Detail most at risk |
@@ -79,7 +80,24 @@ explain which decision would change the drawing. Time alone grants no approval.
 
 Show the reel, then short loops for decisions. For the owl joins run
 `timeout 180 "$P" -B tests/joins.py --source "$SOURCE" --assembly "$SCREEN" --out "$NEW"`.
-Inspect 1604, 2165, 4630, 5280, 5761 and 6902 when both sides exist.
+Check the decoded picture across all eleven boundaries. Read the
+real cut or continuation from the assignment. A match at the boundary
+alone cannot protect the first moving frame after a hold.
+
+| Frames to inspect | What must carry across |
+| --- | --- |
+| 1604 and 2165 | The gaze, claws and moving perch, then the direction of the reaching branch. Include 1605, where the old hold briefly lost its grip. |
+| 4630 and 5280 | The moving stars, tail, responding paw and changing expression. Keep the light and thickness of the coat continuous as the cats exchange roles. |
+| 5761 | Check the last drawing of the visitor and the first departing silhouettes on the stones. Frame 5760 belongs to w09. |
+| 6902 | Inspect the planted foot against the moving ground. Compare the same fence glint and distant tree in both launches of the shared panorama. |
+| 1124, 2898, 3599, 3979 and 6391 | Check the outgoing and incoming drawings independently. Keep each abrupt change of shot intact. |
+
+If a test follows the wrong surface, keep the first print and its result.
+Identify the extra material in the source and run the old and corrected
+readings on the same frames. Keep the thresholds. Deliberately remove
+a required detail in a private test and prove the new reading rejects
+it. In w12 this separated the skull and hand from the fence and stone.
+The [repeat rule](specs/windows.md) applies to every subsequent repair.
 
 The director can give one screenshot or time. The coordinator finds the
 take and drawing and checks the neighbouring action.

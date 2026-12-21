@@ -20,7 +20,7 @@ feathers rise and fold in response to each breath.
 | What happens between two drawings | [Exposure clock](engine/clock.hpp) and [motion curves](engine/scene.hpp) |
 | How to check a missing ear | [Comparison method](engine/readme.md) and [regression tests](tests/test-editorial.py) |
 | How the owl calls | [The owl](films/skeleton-dance/units/owl/readme.md) and [facial construction](docs/form.md) |
-| How to work on one passage | [First ten assignments](docs/first-wave.md) and [window rules](docs/specs/windows.md) |
+| How to work on one passage | [First twelve assignments](docs/first-wave.md) and [window rules](docs/specs/windows.md) |
 
 ## Play the studies
 
@@ -67,11 +67,17 @@ A full-film plan or an assignment is not a completed animation.
 
 ## Rebuilding the opening in production
 
-Use the [first seven assignments](docs/first-wave.md) with the same private
-edition. The release clock is global. The two sample movies above cover
-only their specific study intervals. For a local production define `WORK`
-as the private directory with the studies, baselines and takes, `PACKETS`
-as the reference directory and `P` as the private Python executable.
+The [first twelve assignments](docs/first-wave.md) cover frames 0 through
+7539, just over two minutes. Every player runs on the same 60 fps clock.
+The first seven end at 4629 during the cats' exchange. Keep the next frame
+with w08, including the moving tail and the stars.
+
+In the film checkout, set `P` to the private Python executable, `PACKETS`
+to the folder containing the source and assignment directories, and `WORK`
+to the unpacked private calibration directory. A production review also
+needs the original baselines and take histories. Keep those outside Git.
+The source archive contains neither private measurements nor screenings.
+
 Use `SERIAL="$PWD/serial.py"` for the calibration commands. The workflow
 already locks the same CPU lane. Run its commands directly.
 For an isolated check, `timeout 315 "$P" -B "$SERIAL" --wait 145 150 COMMAND`
@@ -80,13 +86,34 @@ Without `--wait` a busy lane returns `waiting_resource` immediately. Finish
 the running job before retrying on this machine, including in another copy.
 Never run the workflow itself inside the guard.
 
-The production dog and the first cat encounter use two additional private
-inputs. The w06 measurements build `$WORK/w06-study/include/w06-curves.hpp`.
-The w07 stage reads `$WORK/w07-study/dare.curves`. Follow each assignment's
-rebuild instructions to regenerate missing controls with the owner's
-calibration kit. Set `CPLUS_INCLUDE_PATH` to the w06 include directory and
-export `WORK` before projecting. The source-only distribution omits the
-measurement kit, movement data, reference pictures, audio and all prints.
+Run these commands in the film checkout with its matching calibration
+files. The hound in w06 needs the measured header at compile time. The
+first cat scene reads `$WORK/w07-study/dare.curves` at launch. Its reply
+has a separate set of contours. Both solo passages share the
+[travelling background](films/skeleton-dance/units/lawn/readme.md).
+
+```sh
+set -eu
+umask 077
+export WORK
+SOURCE="$PACKETS/source.webm"
+SERIAL="$PWD/serial.py"
+export CPLUS_INCLUDE_PATH="$WORK/w06-study/include${CPLUS_INCLUDE_PATH:+:$CPLUS_INCLUDE_PATH}"
+export W08_CURVES="$WORK/w08-study/answer.curves"
+export PLAYPHRASEME_LAWN="$WORK/lawn-study/survey.bin"
+export PLAYPHRASEME_W11_CURVES="$WORK/w11-study/solo.curves"
+export PLAYPHRASEME_W12="$WORK/w12-study/stride.bin"
+timeout 120 "$P" -B engine/workflow.py --source "$SOURCE" windows
+timeout 120 "$P" -B engine/workflow.py --source "$SOURCE" story w12
+```
+
+Find the contributor's instructions next to each scene program in the
+film checkout. Follow the [review procedure](docs/editorial.md) after a
+new rendering. The original detector for w12 also measured the fence
+and a stone. Keep the earlier results under `takes/w12`. Use
+`registered/w12` for the corrected series and check the five fingers
+and planted foot separately. A new drawing or reading reopens that
+scene and its joins.
 
 ## Scope of the package
 
