@@ -47,3 +47,11 @@ defines the 31 sections. The separate Moonlight transfer stays paused.
 - **D6 · FR-9.1.** The [single-film source package](story.md) must carry
   the same scene descriptions, edit points, performance controls and
   acceptance rules. Keep its regeneration independent of unrelated work.
+- **D7 · FR-12.6.** A continuous pan belongs to one set. The first joint
+  screening exposed a background change at 6902 inside section 11. Use
+  the same measured lawn, lighting, trees, rails, graves and grass across
+  w11 and w12. Keep the photographed reversal and the planted foot.
+  Register the common stage in both source identities before printing.
+  Inspect the set alone at the hold, entering step and moving returns,
+  then recheck it behind the actor. Keep the source geometry private.
+  A dissolve or registration correction to one actor cannot repair a set.

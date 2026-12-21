@@ -11,7 +11,7 @@
   "story": "story.json",
   "windows": "windows.json",
   "pilot": {"id":"pilot","slots":[5280,5760],"exposures":[2110,2302],"program":"films/skeleton-dance","checks":"films/skeleton-dance/review.json"},
-  "studies": [{"id": "owl", "title": "Eyes in the dark", "exposures": [449, 641], "slots": [1124, 1604], "parts": ["The first opening", "Constricting pupils", "Two muted lid flashes", "The quiet second blink", "Reflection follows the iris", "First visible wood", "The perch carries the body", "Swelling chest and turn", "The answering beak"]}],
+  "studies": [{"id": "owl", "title": "Eyes in the dark", "exposures": [449, 641], "slots": [1124, 1604], "parts": ["The first opening", "Constricting pupils", "Two muted lid flashes", "The quiet second blink", "Reflection follows the iris", "First visible wood", "The perch carries the body", "Swelling chest and turn", "The answering beak"]}, {"id": "lawn", "title": "The shared rolling background", "exposures": [2554, 3013], "slots": [6391, 7540], "parts": ["registration and lighting"]}],
   "subjects": {
     "owl":{"near-lid":[0,157],"far-lid":[0,157],"face":[157,280],"retreat":[157,280],"perch":[280,480],"chest":[280,480],"beak":[315,480]},
     "pilot": {"seated-left":[0,63],"winding-right":[0,63],"turning-face":[0,63],"tuck-left":[63,78],"tuck-right":[63,78],"arching-left":[78,411],"arching-right":[78,411],"fingertips":[198,246],"visitor":[246,480],"skull":[323,480],"coat-left":[411,480],"coat-right":[411,480],"pale-left":[411,480],"pale-right":[411,480]}
