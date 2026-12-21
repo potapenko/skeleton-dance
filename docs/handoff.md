@@ -35,6 +35,10 @@ Confirm the acting beat on the unlit drawing before approving its colour.
 - Check material on both sides of a joint and across the intervening
   surface. Test chroma as well as brightness. A tooth can change colour
   without moving its contour. Test fully lit and unlit views separately.
+- Mark a smooth patch on each lit material and a point on its support.
+  Follow [gradients, lettering and motion](editorial.md#gradients-lettering-and-motion)
+  through holds, changes of scale and the first moving sample after a join.
+  Return the worst frame with its neighbours and the local regression check.
 
 ## 3. Try to disprove the result
 

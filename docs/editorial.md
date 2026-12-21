@@ -68,6 +68,61 @@ original gaps. Confirm the scene can be evaluated at an arbitrary frame.
    Write a fresh observation of each beat, including what changes,
    who notices and what deliberately stays still.
 
+### Gradients, lettering and motion
+
+Decide what changes in space and what changes in time. A flash can start
+in one exposure while the sky inside it stays smooth. Preserve intentional
+ink boundaries, shadow edges, texture, stops and cuts. Check each layer
+against the source before treating a discontinuity as a defect.
+
+**Find the first bad stage.** Use the same framing and presentation time
+for the unlit drawing, isolated material or set, lit uncompressed render,
+decoded delivery file and resized screening. Check both a quiet area and
+the edge of the light. Compare adjacent slots, changing scale, extrema,
+holds, returns and encoder restarts. Inspect the actual assembly again
+after scaling or encoding. A clean still cannot clear a moving sequence.
+
+| Symptom | What to inspect and repair |
+| --- | --- |
+| Stripes along a curved lid | Many faint strokes can round opacity repeatedly. Evaluate the falloff from the local contour in floating point and apply one mask. Preserve the outline, pupil and reflection. |
+| Broad diagonal steps on a dark actor, rings in a glow or stripes in the sky | A shallow ramp may span very few integer colour levels. Accumulate light before rounding. Check the joins between stops. If necessary distribute rounding error within that material before quantization. |
+| Smooth render, bands or flicker on playback | Isolate colour conversion, range, chroma subsampling, inter-frame compression and display scaling. Inspect successive frames on each side of a flash and a block boundary. Verify the delivery format. |
+| Letters close up, shimmer or dim early | Check individual strokes, enclosed spaces, overlapping lines and isolated background. Track brightness and visible area through the last held slot and the first fading slot independently for each layer. |
+| A gesture hesitates or a planted point slides | Track a contact and a free tip relative to their support. Account for camera scale and rotation. Compare signed displacement per elapsed presentation time. Check a repeated position followed by a jump, a reversal or easing at every anchor against the source. Fix the attachment, timing or tangent. Restart the comparison at a cut. |
+
+**Measure the field.** Stay inside the same material, clear of marks and
+rim light. Average samples along an equal-tone line and measure channel
+changes across it. Rotate the strip for a diagonal and follow the radius
+for a curved field. Check luma and colour, the overall slope and local
+grain separately. A flat fill can score well on a step test. Keep the
+intended contrast and direction. Inspect the darkest areas at normal size.
+
+**Keep the drawing clean.** If using dither, use the smallest spatial
+variation that survives the actual encode. Balance rounding errors locally.
+Keep the pattern repeatable at the same position and independent of time.
+Test for visible grain, tiling and crawl as the camera moves. Protect
+true black, gaps, ink and small highlights. Avoid global noise, blur and
+temporal smoothing. Compare a cold start with continuous playback.
+
+**Keep a failing example.** The following numbers belong to The Skeleton
+Dance at 60 fps. Choose landmarks, tolerances and times for each new shot.
+
+- On the card, check the openings of the two different musical S forms
+  against the staff behind them. After the card faded the name held through
+  925 and first dropped at 926. Check its remaining strokes through 935.
+- Smoothing the sky on 1121 still left bands on other flashes after
+  encoding. The opening used fixed dither at scales of one, two and four
+  delivery pixels before drawing the ink. Its test measures the largest
+  four-pixel change in the averaged profile and checks grain separately.
+- Replacing overlapping washes on the owl's irises at 1144 and 1164
+  removed horizontal stripes. The diagonal steps on the forehead and
+  chest during the pullback have a different cause. Test both fields
+  independently of the lids and each other.
+
+Run the local test on the failed and repaired prints alongside prior checks.
+Report the worst slot, visible effect, correction, recheck and any remaining
+uncertainty. A package verifier may omit a shot's separate checks.
+
 ## 5. Hand off
 
 Use the [technical workflow](../engine/readme.md). The local check verifies

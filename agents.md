@@ -41,6 +41,12 @@ and movement review after each repair. Recheck all returns of the pose.
 Keep iterating until the failed earlier take is caught, the corrected
 take passes and no material discrepancy remains.
 
+Check [gradients, lettering and motion](docs/editorial.md#gradients-lettering-and-motion)
+on every picture assignment. Inspect smooth fields inside actors as well as
+the set. Compare the uncompressed drawing and consecutive decoded frames
+at native and viewing sizes. A new band, crawling texture, early fade or
+unintended hesitation reopens the shot even if every existing check passes.
+
 ## Picture work
 
 Start at [the specification index](docs/specs/readme.md).
