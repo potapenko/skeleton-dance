@@ -22,3 +22,6 @@ __pycache__/
 *.bgr
 *.pcm
 *.mkv
+*.curves
+w06-curves.hpp
+*-study/

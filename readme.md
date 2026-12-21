@@ -65,6 +65,24 @@ source. In this project `.local/source.webm` is the default input. Other
 production steps can also require previous prints and an audio reference.
 A full-film plan or an assignment is not a completed animation.
 
+## Rebuilding the opening in production
+
+Use the [first seven assignments](docs/first-wave.md) with the same private
+edition. The release clock is global. The two sample movies above cover
+only their specific study intervals. For a local production define `WORK`
+as the private directory with the studies, baselines and takes, `PACKETS`
+as the reference directory and `P` as the private Python executable.
+Use `SERIAL="$PWD/serial.py"` for the calibration commands. The workflow
+already locks the same CPU lane. Run its commands directly.
+
+The production dog and the first cat encounter use two additional private
+inputs. The w06 measurements build `$WORK/w06-study/include/w06-curves.hpp`.
+The w07 stage reads `$WORK/w07-study/dare.curves`. Follow each assignment's
+rebuild instructions to regenerate missing controls with the owner's
+calibration kit. Set `CPLUS_INCLUDE_PATH` to the w06 include directory and
+export `WORK` before projecting. The source-only distribution omits the
+measurement kit, movement data, reference pictures, audio and all prints.
+
 ## Scope of the package
 
 This repository contains source and documentation. It excludes reference footage,
