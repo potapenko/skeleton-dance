@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(ROOT / "engine"))
 from assembly import Piece, ordered, reviewed_parts, transitions, select_range, reusable, remember, SAMPLE
 from editorial import validate_spec, expand_checks, observation
@@ -283,6 +284,45 @@ def window_fixture():
     anchors[2110:2303]=plan.anchors[2110:2303]
     with patch("units.anchors",return_value=anchors):
         return select_windows(Plan())
+
+
+class EncodedJoinTests(unittest.TestCase):
+    @patch("builtins.print")
+    def test_hold_checks_each_stone(self,_):
+        from joins import check_stones
+        frame=np.zeros((360,488,3),np.uint8)
+        frame[210:285:2]=49
+        batch=np.repeat(frame[None],8,axis=0)
+        self.assertEqual(check_stones(batch,5280),[])
+        for name,x in (("left",125),("middle",228),("right",342)):
+            changed=batch.copy()
+            changed[2:,245:276,x-5:x+13]+=24
+            self.assertEqual(check_stones(changed,5280),[f"5280 {name} stone changed"])
+        self.assertEqual(len(check_stones(np.zeros_like(batch),5280)),3)
+
+    @patch("builtins.print")
+    def test_pan_preserves_toe_and_world(self,_):
+        from joins import check_pan
+        from measure import cv
+        still=np.zeros((360,488,3),np.uint8)
+        still[:200,::8]=180
+        samples=[]
+        for k,(dx,dy) in enumerate(((0,0),(6.08,.263),(12.16,.527),(18.24,.79),(18.453,.706))):
+            frame=cv.warpAffine(still,np.float32([[1,0,dx],[0,1,dy]]),(488,360))
+            frame[308:315,183+k*3:244+k*3]=210
+            samples.append(frame)
+        anchors=samples[0],samples[3]
+        self.assertEqual(check_pan(samples,*anchors),[])
+        for i in range(4):
+            missing=np.stack(samples)
+            missing[i,304:325]=0
+            self.assertEqual(check_pan(missing,*anchors),[f"{6899+i} lost the planted toe"])
+        stalled=np.stack(samples)
+        stalled[3,:200]=stalled[2,:200]
+        self.assertIn("6902 tree left the common pan",check_pan(stalled,*anchors))
+        blank=np.stack(samples)
+        blank[:,:200]=0
+        self.assertIn("6902 no detail on rail",check_pan(blank,*anchors))
 
 
 class WindowTests(unittest.TestCase):

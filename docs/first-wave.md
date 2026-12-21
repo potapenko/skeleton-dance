@@ -78,7 +78,7 @@ explain which decision would change the drawing. Time alone grants no approval.
 
 ## What reaches the director
 
-Show the reel, then short loops for decisions. For the owl joins run
+Show the reel, then short loops for decisions. For the moving joins run
 `timeout 180 "$P" -B tests/joins.py --source "$SOURCE" --assembly "$SCREEN" --out "$NEW"`.
 Check the decoded picture across all eleven boundaries. Read the
 real cut or continuation from the assignment. A match at the boundary
@@ -91,6 +91,20 @@ alone cannot protect the first moving frame after a hold.
 | 5761 | Check the last drawing of the visitor and the first departing silhouettes on the stones. Frame 5760 belongs to w09. |
 | 6902 | Inspect the planted foot against the moving ground. Compare the same fence glint and distant tree in both launches of the shared panorama. |
 | 1124, 2898, 3599, 3979 and 6391 | Check the outgoing and incoming drawings independently. Keep each abrupt change of shot intact. |
+
+The join test makes a source and print sheet for each continuation.
+It compares exposed stone faces separately, away from cast shadows.
+For the pan it predicts the background from the measured camera motion
+at 6899–6903. It checks the foot against the photographed anchors
+independently. A matching set cannot hide an off-ground foot. The test
+does not assess the cats' expressions or the owl's reaction for you.
+
+To replay a private 150-frame panorama trial, use
+`--trial "$PRINT" --first 6842` in place of `--assembly "$SCREEN"`.
+The early mismatched background must fail at the rail, tree, skyline and
+stone. Use a new output directory for each test. The offline editorial
+tests also exercise a missing toe, a duplicated camera frame, blank
+material and a change to one exposed stone face.
 
 If a test follows the wrong surface, keep the first print and its result.
 Identify the extra material in the source and run the old and corrected

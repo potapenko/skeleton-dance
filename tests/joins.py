@@ -1,4 +1,4 @@
-"""Inspect the actual encoded neighbours of the owl handoffs, including in-betweens."""
+"""Inspect each continuing action in the first twelve assignments on the encoded film."""
 import argparse
 from dataclasses import replace
 from pathlib import Path
@@ -10,14 +10,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"engine"))
 from assembly import select_range, transitions
 from editorial import check_movie, decode
 from media import CPU, LOCAL, compute, media_slot, sha, streams, uncached
-from measure import cv, np, roi, labelled, save
+from measure import cv, np, mono, roi, labelled, save
 from units import Plan, INPUT, outside, within, require, read
 from windows import select_windows
 
 
 def adjacent(movie, first, boundary, target):
     # Seek to the previous whole second and count the remaining frames.
-    sec, skip = divmod(boundary - 2 - first, 60)
+    sec, skip = divmod(boundary - lead(boundary) - first, 60)
     path = target/"scene.bgr"
     with uncached(path.open("xb")) as f:
         compute(CPU+["-ss",str(sec),*LOCAL,movie,"-map","0:v:0","-an",
@@ -50,11 +50,68 @@ def check_release(images):
     return faults
 
 
+def check_stones(images, n):
+    # Follow the exposed front of each stone. Its lid and rim can darken
+    # under a paw or a finger. A stationary face survives all three joins.
+    faults=[]
+    for name,box in (("left",(101,237,156,282)),("middle",(218,236,259,283)),
+                     ("right",(325,236,375,282))):
+        if mono(roi(images[0],box)).std()<3.:
+            faults.append(f"{n} no detail on {name} stone")
+        peak,frame=max((delta(a,b,box),j)
+                       for j,(a,b) in enumerate(zip(images,images[1:]),n-1))
+        print(f"{n}   {name} stone   peak {peak:.3f} at {frame}")
+        if peak>1.:faults.append(f"{frame} {name} stone changed")
+    return faults
+
+
+def check_pan(images,held,step):
+    # Frame 6899 is the held camera. Predict each later view from the
+    # measured roll, without fitting a new offset or moving the performer.
+    faults=[]
+    def foot(image):
+        y,x=np.where(mono(image)[304:325,155:280]>146)
+        if len(x)<70:return None
+        return np.array((x.min()+155,y.max()+304),dtype=float)
+    a,b=foot(held),foot(step)
+    require(a is not None and b is not None,"Unresolved camera anchors for the planted toe")
+    movement=((0.,0.),(6.08,.79/3),(12.16,.79*2/3),(18.24,.79),(18.45331,.70596))
+    for j,(dx,dy) in enumerate(movement):
+        n=6899+j
+        if j<=3:
+            expected=a+(b-a)*j/3
+            actual=foot(images[j])
+            if actual is None or np.any(np.abs(actual-expected)>[3.,2.]):
+                faults.append(f"{n} lost the planted toe")
+        if j==0:continue
+        ref=cv.warpAffine(images[0],np.float32([[1,0,dx],[0,1,dy]]),(488,360))
+        x,y=round(232+dx),round(98+dy)
+        # The glint is less than twenty camera pixels wide. Its resampled
+        # edges have a larger compression and interpolation residual.
+        measurements=[]
+        for part,box,limit in (("tree",(23,8,86,118),3.),
+                               ("skyline",(302,7,418,89),3.),
+                               ("stone",(410,114,472,197),4.),
+                               ("rail",(x-9,y-7,x+9,y+7),9.)):
+            if mono(roi(ref,box)).std()<8.:
+                faults.append(f"{n} no detail on {part}")
+            error=delta(ref,images[j],box)
+            measurements.append(f"{part} {error:.3f}")
+            if error>limit:faults.append(f"{n} {part} left the common pan")
+        print(n,"  ".join(measurements))
+    return faults
+
+
+def lead(n):
+    return 3 if n==6902 else 2
+
+
 def compare(plan, movie, first, n, out):
-    with TemporaryDirectory(prefix="owl-join-") as tmp:
+    with TemporaryDirectory(prefix="picture-join-") as tmp:
         work=Path(tmp)
         imgs=adjacent(movie,first,n,work)
-        ids=[plan.drawing(i) for i in range(n-2,n+6)]
+        begin=n-lead(n)
+        ids=[plan.drawing(i) for i in range(begin,begin+8)]
         count=ids[-1]-ids[0]+1
         decode(plan.source,work/"camera",488,360,count,ids[0])
         refs=np.fromfile(work/"camera",np.uint8).reshape(count,360,488,3)
@@ -63,9 +120,13 @@ def compare(plan, movie, first, n, out):
         cells=[]
         for i,(drawing,frame) in enumerate(zip(ids,imgs)):
             top=tile(refs[drawing-ids[0]])
-            cells.append(np.vstack([labelled(top,f"Drawing {drawing}  /  Frame {n-2+i}"),tile(frame)]))
+            cells.append(np.vstack([labelled(top,f"Drawing {drawing}  /  Frame {begin+i}"),tile(frame)]))
         save(out/f"join-{n}.png",np.vstack((np.hstack(cells[:4]),np.hstack(cells[4:]))))
         if n==1604:return check_release(imgs)
+        if n in (4630,5280,5761):return check_stones(imgs,n)
+        if n==6902:
+            require(ids[0]==2757 and ids[3]==2758,"Wrong camera phase at the step")
+            return check_pan(imgs,refs[0],refs[1])
         print(f"{n}   inspect moving hand, neck, twig and light in the contact sheet and movie")
         return []
 
@@ -99,8 +160,9 @@ def main():
         require(end<=plan.data["frames"],"Invalid screening clock")
         check_movie(movie,plan,replace(plan.get("w02"),start=first,end=end),True)
         joins=[j for j,kind in transitions(plan) if kind=="join" and
-               j in (1604,2165) and first<=j-2 and j+6<=end]
-        require(joins,"Include the neighbouring frames of at least one owl join")
+               j in (1604,2165,4630,5280,5761,6902) and
+               first<=j-lead(j) and j-lead(j)+8<=end]
+        require(joins,"Include the neighbouring frames of at least one first-wave join")
         out=outside(args.out)
         out.mkdir(mode=0o700)
         faults=[]
