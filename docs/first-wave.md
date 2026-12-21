@@ -1,8 +1,7 @@
-# The Skeleton Dance · first ten assignments
+# The Skeleton Dance · first twelve assignments
 
-The owner first authorized w02 and w03, then added five chats to compare
-production experience. Use persistent reasoning for w01 through w07.
-Keep w08, w09 and w10 inactive until the next direction.
+The owner first authorized w02 and w03, then added two groups of five.
+Use persistent reasoning for w01 through w12. Leave w13 and later inactive.
 
 The thirty private reference packets cover all 7,936 source exposures and
 19,861 output frames once. The first ten cover the first three assembly
@@ -21,6 +20,8 @@ The end belongs to the next assignment. Context pictures stay out of the edit.
 | w08 | [4630, 5280) | Roles reverse | Return to the stones with the grin and paw already moving |
 | w09 | [5280, 5761) | The visitor rises | Reuse the cat study, verify both eyes, fingers, jaw, coats and last frame |
 | w10 | [5761, 6391) | Flight through the mouth | Carry the departing shapes into the skull approach and intentional darkness |
+| w11 | [6391, 6902) | Inverted landing and solo | Keep the planted foot and the outgoing lift on the travelling lawn |
+| w12 | [6902, 7540) | The long stride | Match the planted foot, hand and pan, then reverse direction before the cut |
 
 ## Before opening the chats
 
@@ -49,11 +50,11 @@ The end belongs to the next assignment. Context pictures stay out of the edit.
    that the old wing tips fail, the new ones pass and the open branch issue
    survives both runs. Once these five checks pass, stop preparing tools.
 
-## How to run the ten
+## How to run the twelve
 
 Show the first moving join at 1604 for gaze, grip, branch velocity, camera
-and light as soon as both takes are ready. Also inspect the join at 2165
-and screen the continuous opening through frame 4629. Report each section's
+and light as soon as both takes are ready. Screen through frame 4629, then
+through 7539 with the additional five. Report each section's
 verified coverage, review passes, corrected and recurring faults, open notes
 and requests for direction separately. Group related failed frame measurements
 by rule so a held pose cannot count as dozens of independent mistakes.
@@ -78,7 +79,7 @@ explain which decision would change the drawing. Time alone grants no approval.
 
 Show the reel, then short loops for decisions. For the owl joins run
 `timeout 180 "$P" -B tests/joins.py --source "$SOURCE" --assembly "$SCREEN" --out "$NEW"`.
-Inspect 1604 and 2165 now, then 4630, 5280 and 5761 when both sides exist.
+Inspect 1604, 2165, 4630, 5280, 5761 and 6902 when both sides exist.
 
 The director can give one screenshot or time. The coordinator finds the
 take and drawing and checks the neighbouring action.
@@ -96,5 +97,3 @@ Keep artistic choices in the film notes. Never transfer an owl's coordinates
 or feather count to a different film. For the next group, track which notes
 recurred, which were caught before screening and which still needed direction.
 Reopen only the affected scenes, their joins and consumers of a changed rule.
-
-Follow the [specifications](specs/readme.md) and [tested commands](../engine/readme.md).

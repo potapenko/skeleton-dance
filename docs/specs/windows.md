@@ -81,8 +81,8 @@ the one-job CPU limit, current branch and private media rules intact.
   w01 and w04–w07 with persistent reasoning. Preserve W1–W9 and the
   existing contracts of w02 and w03. Only contributors on the supplied
   film own their named source folder. The coordinator owns the screenings,
-  staff handoffs and [review summary](../first-wave.md). Leave w08–w30
-  inactive. Serialize all heavy work on the Mac. Do not upload media.
+  staff handoffs and [review summary](../first-wave.md). FR-12.5 adds
+  w08–w12 on the owner's next instruction. Keep w13–w30 inactive.
 
 - **W11 · FR-12.3.** The original may reveal an unlisted supporting
   player. Before its first projection, check adjacent source drawings
