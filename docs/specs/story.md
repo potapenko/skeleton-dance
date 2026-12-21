@@ -5,7 +5,7 @@ approved a spec-first production process and one independent C++ source
 project per film for potential later sharing. The owner subsequently
 requested a separate Git project with lowercase, hyphenated names.
 Distribution requires an explicit destination and visibility decision.
-The local picture and production boundaries in production@3
+The local picture and production boundaries in [production@3](production.md)
 P0–P2 and P5 apply. Keep audio production separate.
 
 - **S1 · Read before drawing.** Record the source edition, shot, people

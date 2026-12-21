@@ -7,7 +7,7 @@ experiment. The full Moonlight transfer remains paused.
 
 ## Boundaries
 
-Use restoration@2 R1–R3 and R5, production@3
+Use [restoration@2](restoration.md) R1–R3 and R5, [production@3](production.md)
 P0–P2 and P5, and the [picture preflight](../quality.md) for the excerpt.
 FR-7 selects an independent source of drawing geometry for this study only.
 The earlier SVG and Moonlight contracts retain their own render paths.

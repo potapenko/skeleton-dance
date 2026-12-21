@@ -4,8 +4,8 @@ Leaf editorial@9 · Active · Evolving · FR-8. On 21 December 2026 the
 owner requested that every contributor repeat the same editorial cycle
 and that future picture work can be divided among ten independent chats.
 The reference performance is [cats@4](cats.md) C1–C9. Use the measured
-timing, visual continuity and private production rules of production@3
-P0–P2 and P5, restoration@2 R1–R3 and R5,
+timing, visual continuity and private production rules of [production@3](production.md)
+P0–P2 and P5, [restoration@2](restoration.md) R1–R3 and R5,
 the [picture preflight](../quality.md) and the [shot ledger](../moonlight/shots.md).
 The owner subsequently approved the pilot and requested the [full
 pass](picture.md). No delegation or soundtrack changes.
