@@ -4,6 +4,9 @@ This scene owns film frames 0 through 1123. The projector supplies the
 60 Hz clock and original exposure number. The cut at 1124 belongs to the
 eyes. The last three exposures here are light fields.
 
+For another shot, use the [title, gradient and motion review](restoration-lessons.md).
+It pairs the failure cases with checks to run on the encoded picture.
+
 ## Drawing
 
 [The player](program.hpp) paints the inset card, staff, lettering and
