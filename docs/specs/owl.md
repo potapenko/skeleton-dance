@@ -1,15 +1,16 @@
 # Eyes in the dark
 
-Leaf owl@1 · Active · Evolving · FR-11. The owner accepted the transfer
+Leaf owl@2 · Active · Evolving · FR-11. The owner accepted the transfer
 exercise and asked to test the workflow on another section. This study
-takes the first eight seconds after the lightning. Follow [editorial@6](editorial.md)
-E1–E10, [story@3](story.md) S1–S6, [picture@2](picture.md) D1–D6 and
+takes the first eight seconds after the lightning. Follow [editorial@7](editorial.md)
+E1–E11, [story@3](story.md) S1–S6, [picture@2](picture.md) D1–D6 and
 the [shot ledger](../moonlight/shots.md) sections 3, 4 and 5. The cat
 study remains the example for style, light and acceptance.
 
 - **O1 · Clock.** Use [1124,1604) at 60/1. Original exposures [449,641)
   provide 192 anchors. Preserve the eye closure and both continuing joins
-  at 1281 and 1404. Leave the lightning outside the movie.
+  at 1281 and 1404. Leave the preceding storm outside the movie. Keep
+  the two short changes in field level on drawings 481 and 483 muted.
 - **O2 · Meaning.** Begin with disembodied eyes. The widening view reveals
   the same gaze, a beak, the feather silhouette, a perch and moon. A
   dangerous-looking presence turns out to be a small bird. The last
@@ -25,3 +26,10 @@ study remains the example for style, light and acceptance.
   actual fault and repeat the checks with the repair. Keep the original
   footage, audio and comparison evidence private. The public project may
   carry only its own source, tests and guides.
+- **O5 · FR-11.1.** The owner identified lost wing feathers during the
+  breath. Compare each wing separately on expansion and release. The
+  eight short ruffles must have internal valleys and uneven tips in the
+  observed order. Preserve the intervening smooth holds. Check change in
+  silhouette over time, including the in-betweens. Run the same sequence
+  against the faulty take and corrected print. Require a complete rerun
+  after an edit. Keep failed cases visible until resolved.

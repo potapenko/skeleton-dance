@@ -1,6 +1,6 @@
 # FrameRevival editorial acceptance
 
-Leaf editorial@6 · Active · Evolving · FR-8. On 21 December 2026 the
+Leaf editorial@7 · Active · Evolving · FR-8. On 21 December 2026 the
 owner requested that every contributor repeat the same editorial cycle
 and that future picture work can be divided among ten independent chats.
 The reference performance is [cats@4](cats.md) C1–C9. Use the measured
@@ -79,6 +79,14 @@ The performance must preserve the documented setup, reaction and payoff.
   output and repeat. Check camera changes and keep a planted hand or
   paw in the frame of its support. Recover any missed fault as a reusable
   test. A successful earlier handoff does not activate other chats.
+
+- **E11 · FR-8.6.** The owner explicitly requires restoration and rejects
+  simplification. Apply [the fidelity rule](../../agents.md#restoration-comes-first)
+  before the first drawing. Count each distinguishable feature on each
+  side. Verify individual positions, directions, sizes, gaps and changes
+  in count at each event. Retest recurrence, occlusion and return. Treat
+  disagreement between the silhouette and its local features as a failed
+  review. Record uncertainty where the source does not establish a count.
 
 This change governs picture contributors through the project instructions,
 engine, editorial guide and test suite. The plan and working example belong

@@ -42,6 +42,14 @@ overlay and a two-colour difference. Inspect adjacent source exposures
 and the new in-betweens. Look outside the bounding box. Record which
 drawing, curve, contact or layer caused each problem.
 
+If a feature disappears inside a large accurate silhouette, measure it
+separately. A feather tip and the valley behind it are a pair. Check
+their number, spacing and changes along both edges. Look for the reverse
+error too. A smooth hold should lose the extra projections. Check every
+repeated event and its intervening slots. Compare the same rules on the
+previous and new take in one run. Stop on a failed step, repair the cause
+and restart the entire sequence. Preserve the failing example.
+
 Repair the cause. Regenerate the affected prints and compare again.
 If a defect passed a test, add a check that rejects the faulty version.
 Keep all other controls. Correcting the ear must not move the eye.

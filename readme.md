@@ -42,6 +42,7 @@ for a new pass. Allow 2 GiB of temporary space for the eight-second movie.
 
 ## Follow the evidence
 
+- [Restoration comes first](agents.md#restoration-comes-first)
 - [Rules for this project](docs/specs/readme.md)
 - [The eight-second stage and the production print](films/skeleton-dance/readme.md)
 - [Technical workflow](engine/readme.md)

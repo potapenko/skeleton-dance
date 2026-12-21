@@ -5,7 +5,7 @@ approved the cat movement, asked for the method to become standard and
 requested the complete run. This supersedes the earlier stop at the pilot
 for this edition alone. The owner then identified the jaw lighting seam.
 
-Use [editorial@6](editorial.md) E1–E10 and [cats@4](cats.md) C1–C9 for
+Use [editorial@7](editorial.md) E1–E11 and [cats@4](cats.md) C1–C9 for
 the example and approved passage. Use restoration@2
 R1–R3 and R5, production@3 P0–P2 and P5 and their
 local, motion and private picture dependencies. The [shot ledger](../moonlight/shots.md)
