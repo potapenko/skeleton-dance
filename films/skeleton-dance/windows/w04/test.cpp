@@ -112,6 +112,20 @@ void phaseAndLight() {
     require(!difference(held,last,0,0,488,360),"The last drawing leaked into the cut");
 }
 
+void coldStart(){
+    // Carry the same photographed view through a real 24-frame restart.
+    Sheet before(2928,2160);
+    {
+        Player live(2160);
+        live.draw({2259,902,2,3,false});
+        live.draw({2260,903,0,2,false});
+        before.copy(live.draw({2261,903,1,2,false}));
+    }
+    Player fresh(2160);
+    auto& at=fresh.draw({2261,903,1,2,false});
+    require(!difference(before,at,0,0,488,360),"A cold start changed the held wash");
+}
+
 void isolation(){
     Options none;
     none.paint.bird=false;none.reach=false;none.twigs=false;
@@ -136,7 +150,8 @@ int main()try{
     contact();
     phaseAndLight();
     isolation();
-    std::cout<<"Checked contact, finger openings, exposure anchors, inertia, holds, cut and layer isolation.\n";
+    coldStart();
+    std::cout<<"Checked contact, finger openings, exposure anchors, inertia, holds, cut, layer isolation and cold start.\n";
     return 0;
 }catch(const std::exception& e){
     std::cerr<<e.what()<<'\n';
