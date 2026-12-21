@@ -173,13 +173,13 @@ Measure Left four limbs · Right four limbs · Left four ankles · Right four an
 
 ### The church at midnight · [2898, 3599)
 
-**Picture**  The clock sits in front of the moon. Small black wings leave the belfry.
+**Picture**  The clock sits in front of the moon. Small black wings leave the belfry. Two bats rush towards the camera. A spider descends on a thread, rebounds and hurries to the right.
 
 **Heard**  Dry ticks give way to a resonant bell and repeated impacts.
 
 **Possible reading**  The bell gives the night a time limit.
 
-**Protect**  Separate hands and dial from the roof, moon, bell and passing silhouettes.
+**Protect**  Separate hands and dial from the roof, moon, bell and passing silhouettes. Keep the lower windows dark. Follow the spider's eyes and the recoil of its thread.
 
 ### The howling dog · [3599, 3979)
 

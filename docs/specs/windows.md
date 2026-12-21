@@ -83,3 +83,11 @@ the one-job CPU limit, current branch and private media rules intact.
   film own their named source folder. The coordinator owns the screenings,
   staff handoffs and [review summary](../first-wave.md). Leave w08–w30
   inactive. Serialize all heavy work on the Mac. Do not upload media.
+
+- **W11 · FR-12.3.** The original may reveal an unlisted supporting
+  player. Before its first projection, check adjacent source drawings
+  independently, update the cast, action and controls for that window,
+  then issue its corrected brief without changing media or timing. For
+  w05 protect the spider, its descent, rebound and recoiling thread.
+  Moonlight through the belfry and the dark lower lancets are distinct.
+  Recheck other packets for unchanged identity. Preserve earlier controls.
