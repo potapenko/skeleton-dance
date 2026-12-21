@@ -53,7 +53,7 @@ struct Glance {
         return track(t,{{449,0},{450,1},{451,2},{452,3},{453,4},{454,5},
              {455,6},{456,7},{457,8},{473,8},{474,7},{475,6},{476,5},{477,4},
              {478,3},{479,2},{480,1},{481,0},{483,0},{484,1},{485,2},{486,4},
-             {487,6},{488,7},{489,8},{491,8},{492,7},{493,6},{494,4},{495,2.5},
+             {487,6},{488,7},{489,8},{491,8},{492,7},{493,6},{494,4},{495,2},
              {496,1},{497,0},{499,0},{500,1},{501,2},{502,4},{503,6},{504,7},{505,8}});
     }
     explicit Glance(double time):f(time),open(aperture(time)),turn(range(f,575,593)),
@@ -79,7 +79,7 @@ struct Eye: Brush {
     Eye(cairo_t* c,const Glance& gaze,const Direction& d):Brush(c),g(gaze),style(d){}
     struct Fold {double top,bottom,edge,angle,flat;};
     static constexpr Fold fold[]={
-        {168,169,.42,.02,0},{158,182,2.6,.08,0},{147,196,4.,.13,0},
+        {168,169,.42,.02,0},{158,182,2.6,.08,0},{146.7,199,4.,.13,0},
         {130,215,6.6,.26,0},{111,230,8.6,.33,0},{85,257,12.4,.45,0},
         {60,280,16.,.61,0},{42,303,21.,.82,.5},{24,324,26.,1.,1.}
     };
@@ -197,17 +197,33 @@ struct Eye: Brush {
         if(g.f>522)px+=(right?2.6:14.)*range(g.f,522,554);
         px-=away*(right?21.:2.);
         double small=range(g.f,528.,558.);
-        oval(px,py,(right?65.1:64.2)*p*(1.-small*(right?.22:.27)+away*.06),
-             (89.7+6.9*focus-14.6*small)*p,right?3.:-2.);
+        double rx=(right?65.1:64.2)*p*(1.-small*(right?.22:.27)+away*.06);
+        double ry=(89.7+6.9*focus-14.6*small)*p;
+        if(g.f>511.){
+            // The apertures contract on different centres. In particular,
+            // the near pupil drops before its exposed width starts to fall.
+            Point travel=right?motion(g.f,{{511,0,0},{512,-.5,2.5},{514,-.5,0},
+                {516,-2,-1.5},{518,-.5,2.5},{522,-.5,1},{524,1,.5},{526,0,2},
+                {530,-.6,0},{534,-1,1},{538,-2.5,1},{542,-.5,-.5},{548,-1.5,-2}}):
+                motion(g.f,{{511,0,0},{512,0,7},{514,-4.5,10},{516,-4.5,7.5},
+                {518,-4.5,9},{522,-3,5},{524,-3,3.5},{526,-1.5,0},{530,.5,1.5},
+                {534,-.5,3},{538,-.5,1},{542,0,1},{548,-1,.5}});
+            px+=travel.x*240./w;py+=travel.y*300./hg;
+            rx*=track(g.f,{{511,1},{512,right?.977:1.022},{514,1.018},{516,.954},
+                {518,.931},{522,.878},{526,.859},{532,.89},{536,.841},{542,.953},{548,.926}});
+            ry*=track(g.f,{{511,1},{512,1.058},{514,1.08},{516,1.05},{518,1.083},
+                {522,1.01},{526,.92},{532,1.018},{536,1.01},{542,1.06},{548,1.13}});
+        }
+        oval(px,py,rx,ry,right?3.:-2.);
         if(style.flat)fill(0x0c0a24);
         else{
             Gradient black(px+14,py-22,104*p);
             black.at(0,0x08071a);black.at(.67,0x100b22);black.at(1,0x2b1931);fill(black);
         }
         if(!style.glints)return;
-        const double q=1.-range(g.f,539.,553.);
+        const double q=1.-.27*range(g.f,539.,550.);
         if(q<=.001)return;
-        const double point=right?113.:127.;
+        const double point=(right?113.:127.)-(right?15.:12.)*range(g.f,541.,550.);
         const double wedge=lerp(11.,47.,range(t,.1,4.5))*(right?.79:1.);
         const double apex=(right?172.5:166.7)+(right?-1.:.47)*(1.-range(t,1,4))+6.*focus;
         const double width=lerp(.33,1.,range(t,0,1.45));

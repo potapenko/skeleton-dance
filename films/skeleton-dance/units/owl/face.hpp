@@ -11,8 +11,8 @@ struct MaskPose {
         double key, x,y,w,h, u,v,r,s, a,b,c,d, e,g, j,k, width,length;
     };
     static constexpr Mark marks[]={
-        {550,215,161,29,39,244,162,31,40, 231,181,7.1,12.9,260,181, 243,190,12,19},
-        {552,214,163,29,37,242,163,27,38, 230,182,6.9,11.5,254,182, 241,190,11,18},
+        {550,215,161,29,39,244,162,31,40, 231.5,181,7.1,13.1,259.7,181.5, 243,190,12,19},
+        {552,214,163,29,37,242,163,27,38, 230,182,6.9,11.5,255.6,182, 241,190,11,18},
         {554,219,164,25,34,244,165,24,34, 232,181,6.,10.7,256,182, 244,188,10,17},
         {556,221,166,23,31,244,167,22,30, 234,182,5.4,9.3,255,182, 244,188,10,15},
         {558,226,167,20.4,29,247,167,19.6,29, 237.3,181,4.36,8.23,255.6,181, 246,187,9.6,15},
@@ -32,7 +32,7 @@ struct MaskPose {
         {605,247.9,161.4,21.5,23.4,268.,162.9,10.2,17.3,261.,171.8,4.16,7.34,273.,171.4, 269.,177.2,12.6,10.7},
         {606,248.1,165.,21.7,24.25,268.4,166.5,10.5,16.44,261.9,176.2,4.12,7.35,273.2,174.9, 269.9,180.4,12.95,10.2},
         {639,248.1,165.,21.7,24.25,268.4,166.5,10.5,16.44,261.9,176.2,4.12,7.35,273.2,174.9, 269.9,180.4,12.95,10.2},
-        {640,243.1,165.4,21.,26.,265.3,167.1,11.95,19.7,256.4,177.9,4.5,8.3,270.,177.2, 265.2,182.,10.,14.7}
+        {640,242.7,164.6,21.,26.9,265.1,166.4,11.95,21.3,256.5,177.9,4.5,8.7,271.,177.1, 265.9,181.9,10.,15.2}
     };
     double f,turn,call,point,fluff;
     double value(double Mark::*v)const{
@@ -45,7 +45,8 @@ struct MaskPose {
         double v1=it+2>=end?0:tangent(keyAt(0),keyAt(1),keyAt(2));
         return lerp(it[0].*v,it[1].*v,ease(u))+dt*u*(1.-u)*(v0*(1.-u)-v1*u);
     }
-    explicit MaskPose(const Glance& g):f(g.f),turn(range(f,576,591)),call(range(f,600,606)),
+    explicit MaskPose(const Glance& g):f(g.f),turn(range(f,576,591)),
+        call(track(f,{{600,0},{601,.26},{602,.63},{603,.77},{605,.95},{606,1.}})),
         point(range(f,639,640)),fluff(g.exhale){}
 };
 
@@ -67,7 +68,7 @@ struct Face: Brush,MaskPose {
         auto lid=[&]{
             Layer socket(c);shift(left,top);scale(width,height);
             if(!far){
-                double attention=.25-.11*nearTurn;
+                double attention=.25-.11*nearTurn-.063*point;
                 move(attention,0);
                 curve(.30,-.026,.78,.219-.052*nearTurn,.919,.293-.048*nearTurn);
                 curve(.97,.419,1.01,.67,.82+.061*nearTurn,.818);
@@ -76,7 +77,7 @@ struct Face: Brush,MaskPose {
                 curve(.072,.154,.16-.10*nearTurn,.03,attention,0);close();
             } else {
                 move(.019,.312-.091*turn);
-                curve(.19,.222-.03*turn,.48-.28*turn,.061,.693-.397*turn,.015);
+                curve(.19,.222-.03*turn,.48-.28*turn,.061,.693-.397*turn+.12*point,.015);
                 curve(.84-.28*turn,-.028,.999,.24,1.009,.48);
                 curve(1.043,.788,.781,.99,.51+.24*turn,.989);
                 curve(.166+.051*turn,1.03,.017,.81,.019,.312-.091*turn);close();
@@ -90,17 +91,30 @@ struct Face: Brush,MaskPose {
         double px=value(far?&Mark::e:&Mark::a)-(far?.47:.31)*fluff;
         double py=value(far?&Mark::g:&Mark::b)-(far?5.1:5.5)*fluff;
         if(!far){px+=-.21+.31*fluff;py+=.2+.34*atTop+.25*fluff;}
-        else {px+=.48*(1.-turn);py+=.12*(1.-turn);}
+        else {px+=.48*(1.-turn)+.43*nearTurn;py+=.12*(1.-turn);}
         double rx=far?width*(.219+.044*turn):value(&Mark::c)*(.95-.052*atTop);
         double ry=far?height*(.269+.051*turn):value(&Mark::d)*.944;
+        if(far&&f<558.){
+            rx+=track(f,{{550,.1},{552,1.0},{554,0}});
+            ry+=track(f,{{550,2.45},{552,2.},{554,1.1},{558,0}});
+        }
         // On each answer the near pupil straightens as the side feathers lift.
-        double angle=far?lerp(9.,-12.,turn)-7.5*nearTurn:
-                         lerp(6.,-2.,turn)-14.75*nearTurn+11.25*fluff;
+        double angle=far?lerp(9.,-12.,turn)-3.4*nearTurn+18.*point:
+                         lerp(6.,-2.,turn)-14.75*nearTurn+11.25*fluff+6.*point;
         oval(px,py,rx,ry,angle);fill(black);
+        // A small wedge still cuts each pupil at 550. The farther one
+        // reaches deeper. Both are gone on the next change of scale.
+        if(style.glints&&f<552.){
+            double reach=1.-range(f,550.,552.);
+            move(left-1.,py-4.4*reach);
+            line(px-rx+(far?4.35:3.)*reach,py);
+            line(left-1.,py+3.8*reach);
+            close();fill(style.flat?0xe0e0e0:0xffe5ac,reach);
+        }
     }
     void beak(){
         const double open=call*(1.-point);
-        const double degree=turn*(1.-.70*point);
+        const double degree=turn*(1.-.55*point);
         Layer wipe(c);
         shift(value(&Mark::j)-.56*fluff,value(&Mark::k)-4.77*fluff);
         const double sx=value(&Mark::width)/12.;
@@ -112,31 +126,34 @@ struct Face: Brush,MaskPose {
         const Point hinge=q({-5.68,6.7},{-3.9,6.9},{-3.35,7.31});
         const Point bridge=q({0,-.8},{.41,-.72},{2.21,-.47});
         const Point pointOfBill=q({.29,13.},{6.57,12.45},{7.27,12.83});
-        // The rear of the gape is a joint. The lower valve runs down
-        // its left edge and around the cavity, continuous with that joint.
+        // The lower edge shares the hinge and the returning end of the
+        // hook. Both sides of the lip fold into that same chord on closure.
         if(open>.016){
             Layer jaw(c);
-            Point back=hinge+Point{-.57,.14};
-            Point chin=hinge+Point{3.55,9.1*open};
-            Point corner=pointOfBill+Point{-.26,-.97};
+            Point back=hinge+Point{-.32,.12};
+            Point corner=pointOfBill+Point{.09,-.52};
+            auto lip=[&](double u,double depth){
+                return mix(back,corner,u)+Point{0,depth*open};
+            };
+            Point chin=lip(.36,8.2);
             m(back);
-            b(back+Point{1.7,-.53},corner+Point{-3.65,-.18},corner);
-            b(corner+Point{-1.5,2.1*open},chin+Point{1.5,-.75},chin);
-            b(chin+Point{-3.,.44},back+Point{-.26,5.4*open},back);
+            b(lip(-.06,4.7),lip(.11,9.),chin);
+            b(lip(.65,6.9),lip(1.,2.5),corner);
+            b(lip(.83,.9),lip(.59,5.1),lip(.41,5.35));
+            b(lip(.26,5.7),lip(.13,2.55),lip(.16,-.7));
             close();
-            if(style.flat)fillEdge(0x999999,.66,black);
-            else fillEdge(0xd9985d,.72,black);
-            Point inside=hinge+Point{1.6,.34};
-            m(inside);
-            b(inside+Point{2.,-.71},corner+Point{-1.7,-1.06},corner);
-            b({4.5,10.1+4.8*open},{-.29,8.4+8.67*open},inside);
-            close();fill(black);
+            Gradient lower(back.x,back.y,chin.x,chin.y);
+            const double forward=1.-range(f,604.,606.);
+            lower.at(0,0xe8a663);
+            lower.at(.55,blend(blend(0x986139,0xcb8a56,fluff),0xe4a466,forward));
+            lower.at(1,blend(blend(0x6e493a,0xa16c47,fluff),0xcf8d5a,forward));
+            if(style.flat)fill(0x999999);else fill(lower);
         }
         // The upper ridge has a hook. Its lower contour curves into the
         // opening, with a thin vertical return at the free end.
         m(hinge);
-        b(q({-4.,5.5},{-2.3,5.1},{-2.3,4.1}),
-          q({-1.34,2.06},{-.36,2.32},{.06,.22}),bridge);
+        b(q({-4.,5.5},{-2.3,5.1},{-2.3,4.1})+Point{-1.45*point,-1.1*point},
+          q({-1.34,2.06},{-.36,2.32},{.06,.22})+Point{-2.*point,-1.5*point},bridge);
         b(q({1.55,2.3},{4.77,1.31},{6.37,.93}),
           q({4.,4.77},{7.6,3.14},{8.03,6.06}),
           q({5.7,6.6},{7.14,8.2},{7.79,10.42}));

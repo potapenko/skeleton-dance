@@ -61,81 +61,108 @@ struct Bird: Brush {
             b(rEnd+Point{4.,-2.1},right+Point{-1.51,1.7},right);
             b(right+Point{1.61,-1.21},right+Point{4.35+4.81*peek,4.6},
               right+Point{3.4+3.7*peek,10.65});
-            b(right+Point{4.8,14.},right+Point{13.1,16.},right+Point{16.,30.});
+            double hollow=1.-range(t,575.,579.);
+            b(right+Point{4.8-2.2*hollow,14.},right+Point{13.1-9.5*hollow,16.},
+              right+Point{16.-10.*hollow,30.});
             l({right.x+2.,crown+42.});l({left.x,crown+42.});
             b(left+Point{-5.,24.2},left+Point{-3.7,20.},left+Point{-2.4,15.5});
             b(left+Point{-4.1-2*ls,11.},left+Point{-4.5,1.3},left);
             close();fill(0xffffff);
             return;
         }
-        double w=lerp(faceWidth*1.315,24.6,g.turn),h=.65*w;
-        double x=cx-g.turn*5.;
-        Layer hold(c);shift(x,crown);scale(w,h);
-        move(-1.,.82);curve(-1.,.26,-.82,.04,-.4,.047);
-        curve(-.08,-.025,.66,-.041,.88,.29);
-        curve(1.04,.54,.96,1.24,.72,1.46);
-        curve(.26,1.74,-.14,1.79,-.65,1.58);
-        curve(-1.,1.39,-1.,1.,-1.,.82);close();fill(0xffffff);
-        for(double sign:{-1.,1.}){
-            Layer half(c);scale(sign,1);
-            double lean=sign*g.turn;
-            move(.53,.26);curve(.77,.09,.88,.045,.897+lean*.07,-.37-.18*g.turn);
-            curve(1.13+lean*.14,.05,1.04,.38,.84,.63);line(.53,.26);close();fill(0xffffff);
-        }
+        // During the pullback the tufts have different heights and the
+        // cheeks clear the camera edges on different exposures. The bend
+        // below each outer tip is the border of the same head.
+        Point lt=motion(f,{{512,-70,-104},{514,-13,-71},{516,47,-25},{518,85,0},
+            {520,93,17},{522,113,29},{524,118,40},{526,130,59},{528,138,64},
+            {530,149,70},{532,154,82},{534,169,94},{536,174,99},{538,182,101},
+            {540,188,107},{542,195,120},{544,203,125},{546,204,128},{548,207,134},
+            {550,212,140},{552,210,144},{554,214,148},{556,215,151},{558,221.5,154}});
+        Point rt=motion(f,{{512,558,-105},{514,529,-70},{516,477,-22},{518,423,-18},
+            {520,411,4},{522,399,29},{524,365,40},{526,347,60},{528,347,67},
+            {530,345,73},{532,340,83},{534,333,91},{536,325,99},{538,315,102},
+            {540,305,114},{542,297,124},{544,292,128},{546,291,132},{548,286,137},
+            {550,284,140},{552,277,146},{554,277,145},{556,273,152},{558,270,154}});
+        Point li=motion(f,{{512,30,-54},{514,64,-11},{516,111,23},{518,139,44},
+            {520,139,61},{522,156,73},{524,152,87},{526,156,101},{528,170,104},
+            {530,173,111},{534,191,120},{538,202,129},{542,205,142},{546,217,148},
+            {550,220,156},{554,223,161},{558,229,164}});
+        Point ri=motion(f,{{512,472,-57},{514,439,-8},{516,398,25},{518,375,49},
+            {520,364,65},{522,363,86},{524,342,90},{526,314,98},{528,313,104},
+            {530,316,112},{534,305,122},{538,296,134},{542,288,146},{546,276,152},
+            {550,271,158},{554,268,160},{558,264,162}});
+        Point lo=motion(f,{{512,-48,66},{514,7,65},{516,48,72},{518,76,93},
+            {520,94,95},{522,113,107},{524,119,114},{526,125,130},{528,139,130},
+            {530,148,135},{534,168,141},{538,181,146},{542,193,154},{546,203,155},
+            {550,210,162},{554,212,166},{558,219,169}});
+        Point ro=motion(f,{{512,546,62},{514,502,58},{516,468,73},{518,430,89},
+            {520,415,105},{522,401,125},{524,374,123},{526,346,120},{528,347,129},
+            {530,340,131},{534,328,140},{538,314,149},{542,300,156},{546,291,158},
+            {550,284,162},{554,276,165},{558,273,165}});
+        Point lb=motion(f,{{512,-87,150},{514,-41,147},{516,15,147},{518,52,159},
+            {520,70,158},{522,92,158},{524,100,161},{526,110,169},{528,125,171},
+            {530,134,174},{534,155,175},{538,171,178},{542,186,179},{546,196,181},
+            {550,206,181},{554,211,181},{558,218,179}});
+        Point rb=motion(f,{{512,575,150},{514,542,150},{516,510,176},{518,450,171},
+            {520,430,174},{522,413,175},{524,388,177},{526,368,173},{528,362,178},
+            {530,353,180},{534,338,177},{538,319,182},{542,302,182},{546,295,181},
+            {550,287,183},{554,278,181},{558,274,177}});
+        double wl=lo.y-lt.y,wr=ro.y-rt.y;
+        double dip=track(f,{{516,2},{518,-2},{524,-2},{526,-5},{530,0},{536,-2},{558,0}});
+        const double edge=1.-range(f,514.,516.);
+        m(lb);b(lb+Point{.04*wl,-.39*wl},lo+Point{(-.21+.12*edge)*wl,.28*wl},lo);
+        b(lo+Point{(-.19+.14*edge)*wl,-.19*wl},lt+Point{-.23*wl,.26*wl},lt);
+        b(lt+Point{-.009*wl,.26*wl},li+Point{-.26*wl,-.036*wl},li);
+        b(li+Point{(cx-li.x)*.27,(crown-li.y)*.83},{cx-.22*wl,crown+dip},{cx,crown});
+        b({cx+.32*wr,crown+dip},ri+Point{-.33*wr,(crown-ri.y)*.59},ri);
+        b(ri+Point{.27*wr,-.084*wr},rt+Point{.029*wr,.25*wr},rt);
+        b(rt+Point{.31*wr,.30*wr},ro+Point{.29*wr,-.23*wr},ro);
+        b(ro+Point{.16*wr,.23*wr},rb+Point{.02*wr,-.29*wr},rb);
+        l({rb.x-5.,bodyTop+31.});l({cx,bodyTop+52.});
+        l({lb.x+5.,bodyTop+31.});close();fill(0xffffff);
     }
     void outline(){
-        if(f>=558.){
-            Wings(c).draw(cue,crown,style.dynamics);
+        if(f>=526.){
+            if(f<558.)Wings(c).draw(cue,bodyTop,style.dynamics,seat);
+            else Wings(c).draw(cue,crown,style.dynamics);
             horns();
             return;
         }
-        const double x=bodyX,y=bodyTop,h=seat-y;
-        const double bend=headTurn*.09;
-        // Stations follow the feather line. A few wedges turn outwards
-        // near each wing. Avoid a repeating sawtooth on a rounded breast.
-        move(x,y-.015*h);
-        auto wing=[&](double side) {
-            const double flank=side>0?1.:-1.;
-            auto point=[&](double u,double v){
-                return Point{x+r*(side*u+bend*(1.-v)), y+h*v};
-            };
-            auto arc=[&](double ax,double ay,double bx,double by,double px,double py){
-                b(point(ax,ay),point(bx,by),point(px,py));
-            };
-            const double tips=range(f,529.,559.)*(1.+.74*g.exhale-.52*g.ruff);
-            const double opening=range(f,535.,560.);
-            const double length=3.46*tips/r;
-            const double rise=flank*.019*(1.-g.ruff);
-            arc(.42,-.015,.86,.01,.946,.185-rise);
-            l(point(.913-.38*length,.178-rise));
-            arc(.986,.23,1.003,.30,1.001+.46*length,.402+rise);
-            l(point(1.0-length*.31,.38+rise));
-            arc(1.005,.494,.961,.58,.878+length,.664+rise);
-            l(point(.865+.22*length,.642+rise));
-            arc(.846,.722,.774,.807,.635+.55*length,.874-rise);
-            l(point(.636,.841-rise));
-            arc(.612,.881,.486,.947,.332,.976);
-            arc(.28,.997,.136+.06*opening,1.,0,1.);
-            close();fill(0xffffff);
-        };
-        wing(1.);
-        move(x,y-.015*h);wing(-1.);
-        cairo_rectangle(c,x-2.,y+1,4.,h-1.8);fill(0xffffff);
+        // Only the upper shoulders have entered the field at this scale.
+        // Their free edges are still below the camera.
+        const double left=track(f,{{514,-40},{516,15},{518,52},{520,70},{522,92},{524,100},{526,110}});
+        const double right=track(f,{{514,542},{516,510},{518,450},{520,430},{522,413},{524,388},{526,368}});
+        const double l=track(f,{{514,147},{516,147},{518,159},{520,158},{522,158},{524,161},{526,169}});
+        const double r=track(f,{{514,150},{516,176},{518,171},{520,174},{522,175},{524,177},{526,173}});
+        double bottomL=track(f,{{514,147},{516,147},{518,172},{520,190},{522,223},{524,238},{526,294}});
+        double bottomR=track(f,{{514,150},{516,176},{518,176},{520,187},{522,215},{524,251},{526,300}});
+        move(-1,362);line(-1,bottomL);
+        curve(.26*left,lerp(bottomL,l,.58),.7*left,l,left,l);
+        curve(174,l,323,r,right,r);
+        curve(lerp(right,489.,.47),r,lerp(right,489.,.88),lerp(r,bottomR,.6),489,bottomR);
+        line(489,362);close();fill(0xffffff);
         horns();
     }
     void feet() {
         if(f<539)return;
         Layer save(c);camera.wood(*this);
-        move(227,278);curve(233,280,255,280,261,277);
-        line(260,309);curve(258,315,247,318,244,314);
-        curve(238,322,232,316,232,310);curve(226,312,224,305,225,291);close();fill(ink);
+        // The lower lobe clears the beam on the retreat. Keep its roots
+        // inside the timber as the visible length changes below the rail.
+        double reach=track(f,{{550,0},{552,4.9},{554,2.3},{556,-2.6},{558,0}});
+        double drift=track(f,{{550,0},{552,-1.6},{554,.9},{556,.4},{558,0}});
+        shift(drift,reach);
+        move(227,278);curve(233,280,255,280,262,277);
+        line(261,307);curve(260,310,258,311,256,311);
+        curve(254,315,249,315,246,315.4);
+        curve(239,320,234,318,234,310);
+        curve(225,311,226,305,226,291);close();fill(ink);
         if(!style.flat){
             move(231,305);curve(233,310,238,312,241,309);stroke(.85,0x2d2854);
             move(251,309);curve(254,309,255,301,256,294);stroke(.84,0x423051);
         }
     }
     void paint(){
-        if(!style.bird||f<511.01)return;
+        if(!style.bird||f<=512.)return;
         feet();
         Layer area(c);
         cairo_rectangle(c,bodyX-r-22,std::min(bodyTop-40.,crown-faceWidth*.6-6.),
@@ -183,7 +210,7 @@ public:
         double z=height/360.;cairo_scale(plate.ctx,z,z);
     }
     Sheet& draw(const Cue& time){
-        const double f=(time.drawing>=480&&time.drawing<=483)?time.drawing:time.pose();
+        const double f=(time.drawing>=480&&time.drawing<=483)?time.drawing:pullTime(time.pose());
         Camera view(f);
         Glance gaze(inhaleTime(f));
         Perch set(plate.ctx,view,style);
