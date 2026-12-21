@@ -1,5 +1,6 @@
 #pragma once
 #include "forks.hpp"
+#include "gradient.hpp"
 
 namespace overture {
 // Final strike. The two entries separate, the middle arm kinks upward
@@ -159,23 +160,7 @@ struct Storm : Brush {
             const auto grey=Color(level>90?level/4:level);
             paint(grey*0x010101); return;
         }
-        if(level>=175) {
-            const double f=level/220.;
-            Gradient high(243,-36,245,422);
-            high.at(0,blend(0x07081b,0x242853,f));
-            high.at(.41,blend(0x0a0b1e,0x313966,f));
-            high.at(1,blend(0x060713,0x1f214a,f));
-            paint(high);
-        } else {
-            const double f=level/36.;
-            Gradient low(228,-3,228,376);
-            low.at(0,blend(0x030409,0x11142c,f));
-            low.at(.48,blend(0x06081a,0x1d2543,f));
-            low.at(1,blend(0x030611,0x171a37,f));
-            paint(low);
-        }
-        // Only the late fields carry the brighter return along the right edge.
-        if(pose>=440) halo({509,161},174,263,0x7387ae,level>90?.079:.10);
+        light::paint(c,1.,light::Sky::at(level,pose>=440));
     }
 };
 } // namespace overture

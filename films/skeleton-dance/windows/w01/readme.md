@@ -22,6 +22,13 @@ other light field covers the channels completely. The discharge uses
 a drawing board twice the camera grid. Knots carry the changing light
 along an arm. A branch can end in open air or leave the frame.
 
+[Background light](gradient.hpp) evaluates the card wash and storm sky
+in floating point before applying the lettering or lightning. The
+highlights have smooth shoulders. A fixed spatial dither distributes the
+last rounding step over neighbouring colours at both pixel and chroma
+resolution. It does not vary with the frame number. Black pauses bypass
+the wash entirely.
+
 The supplied film establishes the spelling, placement, openings, timing,
 field order and visible paths. The outlines and individual curves are
 authored in C++. The spacing inside very small type, strength of faint
@@ -73,7 +80,17 @@ timeout 160 "$P" -B films/skeleton-dance/windows/w01/check-ink.py "$PACKET" "$MO
 ```
 
 Set `MOVIE` to `FIRST` and then to the numbered pass's `print/picture.mp4`.
-On a shared Mac run this check through the production CPU reservation
+For native prints also run the [gradient check](check-gradients.py) on
+the stepped take and its replacement. It measures long changes between
+nearby rows of unmarked colour and checks the right edge across the
+return of the light. Inspect the same regions at normal and native size.
+The check cannot predict colour conversion or scaling in every player.
+
+```sh
+timeout 160 "$P" -B films/skeleton-dance/windows/w01/check-gradients.py "$MOVIE"
+```
+
+On a shared Mac run both checks through the production CPU reservation
 like other local analysis. Record any uncertainty in the faintest
 credits. Complete the contributor sheet only after viewing and repeat
 the cycle on any failed check. Then run

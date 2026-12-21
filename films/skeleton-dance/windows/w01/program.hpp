@@ -56,24 +56,17 @@ class Player {
     const Layers layers;
     int previous=-1;
 
-    void plate(cairo_t* ctx) const {
+    void plate(cairo_t* ctx,double exposure) const {
         Brush paper(ctx);
         Layer local(ctx);
         cairo_rectangle(ctx,52,12.5,383.5,334.5);
         paper.clip();
         if(layers.flat) {paper.paint(0x212121);return;}
-        Gradient dusk(240,12,241,347);
-        dusk.at(0,0x110d27);
-        dusk.at(.29,0x241a41);
-        dusk.at(.64,0x141d3b);
-        dusk.at(1,0x0b0d22);
-        paper.paint(dusk);
-        paper.halo({227,126},248,173,0x735384,.135);
-        paper.halo({255,243},222,119,0x436386,.11);
+        light::paint(ctx,exposure,light::card);
     }
 
-    void surround(cairo_t* ctx,int drawing) const {
-        if(layers.background&&drawing<311) plate(ctx);
+    void surround(cairo_t* ctx,int drawing,double exposure) const {
+        if(layers.background&&drawing<311) plate(ctx,exposure);
         Music heading(ctx);
         if(layers.staff&&drawing<311)
             heading.staff(layers.flat?0x424242:0x534665);
@@ -94,7 +87,7 @@ class Player {
         if(exposure.card>0) {
             Layer keep(ctx);
             if(exposure.card<1) cairo_push_group(ctx);
-            surround(ctx,cue.drawing);
+            surround(ctx,cue.drawing,exposure.card);
             if(exposure.card<1) {
                 cairo_pop_group_to_source(ctx);
                 if(cue.drawing<311) cairo_paint_with_alpha(ctx,exposure.card);
