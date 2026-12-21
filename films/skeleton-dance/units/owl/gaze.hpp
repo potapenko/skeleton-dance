@@ -144,6 +144,84 @@ struct Eye: Brush {
         }
         close();
     }
+    // The current path is the actual aperture, including the reflected
+    // far lid. Work in its local coordinates so the penumbra shrinks with
+    // the eye. Compute one opacity before converting to an 8-bit mask.
+    void shadeIris() {
+        constexpr int samples=2;
+        constexpr float radius=18.f*samples;
+        double x0,y0,x1,y1;
+        cairo_path_extents(c,&x0,&y0,&x1,&y1);
+        x0=std::floor(x0)-1.;y0=std::floor(y0)-1.;
+        const int w=int(std::ceil(x1+1.-x0))*samples;
+        const int hgt=int(std::ceil(y1+1.-y0))*samples;
+        std::vector<float> distance(w*hgt,radius*radius);
+        // Only the narrow strip around a segment can receive its light.
+        // Use the nearest segment once, even where the corners meet.
+        auto segment=[&](Point a,Point b){
+            float ax=a.x,ay=a.y,dx=b.x-ax,dy=b.y-ay;
+            float length2=dx*dx+dy*dy;
+            if(length2<1.e-8f)return;
+            int left=std::max(0,int(std::min(a.x,b.x)-radius));
+            int right=std::min(w,int(std::max(a.x,b.x)+radius)+1);
+            int top=std::max(0,int(std::min(a.y,b.y)-radius));
+            int bottom=std::min(hgt,int(std::max(a.y,b.y)+radius)+1);
+            for(int y=top;y<bottom;++y){
+                float v=y+.5f-ay;
+                for(int x=left;x<right;++x){
+                    float u=x+.5f-ax;
+                    float s=std::clamp((u*dx+v*dy)/length2,0.f,1.f);
+                    float r=u-s*dx,t=v-s*dy;
+                    float& d=distance[y*w+x];
+                    d=std::min(d,r*r+t*t);
+                }
+            }
+        };
+        cairo_path_t* path=cairo_copy_path_flat(c);
+        Point last{},first{};
+        for(int i=0;i<path->num_data;i+=path->data[i].header.length){
+            const auto* part=path->data+i;
+            if(part->header.type==CAIRO_PATH_CLOSE_PATH){
+                segment(last,first);last=first;
+            }else{
+                Point p{(part[1].point.x-x0)*samples,(part[1].point.y-y0)*samples};
+                if(part->header.type==CAIRO_PATH_MOVE_TO)first=p;
+                else segment(last,p);
+                last=p;
+            }
+        }
+        cairo_path_destroy(path);
+        clip();
+        const double upper=h(&Fold::top),lower=h(&Fold::bottom);
+        Gradient tint(0,upper,0,lower);
+        tint.at(0,0x531a40);tint.at(.32,0x933646);
+        tint.at(.85,0xffebbb);tint.at(1,0xffefcc);
+        cairo_surface_t* mask=cairo_image_surface_create(CAIRO_FORMAT_A8,w,hgt);
+        if(cairo_surface_status(mask)!=CAIRO_STATUS_SUCCESS){
+            cairo_surface_destroy(mask);
+            throw std::runtime_error("Cannot allocate iris shading mask");
+        }
+        cairo_surface_flush(mask);
+        auto data=cairo_image_surface_get_data(mask);
+        int stride=cairo_image_surface_get_stride(mask);
+        for(int y=0;y<hgt;++y){
+            double v=unit((y0+(y+.5)/samples-upper)/(lower-upper));
+            // Combined strengths of the dark upper lip and warm lower
+            // reflection. The falloff meets the untouched amber smoothly.
+            double strength=.5*(1.-unit(v/.32))+.064*unit((v-.32)/.53)
+                            +.323*unit((v-.85)/.15);
+            for(int x=0;x<w;++x){
+                float q=1.f-std::sqrt(distance[y*w+x])/radius;
+                data[y*stride+x]=std::uint8_t(255.*strength*q*q*(2.f-q)+.5);
+            }
+        }
+        cairo_surface_mark_dirty(mask);
+        Layer bind(c);
+        cairo_set_source(c,tint.p);
+        shift(x0,y0);scale(1./samples,1./samples);
+        cairo_mask_surface(c,mask,0,0);
+        cairo_surface_destroy(mask);
+    }
     void draw(bool right) {
         const auto& e=g.box;
         double x=right?e.x:e.left,y=right?e.y:e.top,w=right?e.w:e.width,hg=right?e.h:e.height;
@@ -177,17 +255,8 @@ struct Eye: Brush {
         amber.at(0,blend(style.iris,0xffffe3,.79));amber.at(.45,blend(style.iris,0xfff0c0,.37));
         amber.at(.7,blend(style.iris,0xe9994d,.39));amber.at(1,0x945343);
         if(style.flat)fillEdge(style.iris,border,night);else fillEdge(amber,border,night);
-        contour(0);clip();
-        if(!style.flat && t>1.){
-            Gradient shade(0,h(&Fold::top),0,h(&Fold::bottom));
-            shade.at(0,0x531a40,.031);shade.at(.32,0x933646,0.);
-            shade.at(.85,0xffebbb,.003);shade.at(1,0xffefcc,.022);
-            // Integrate short spans inwards. A few wide translucent
-            // outlines leave visible bands on the large close-up.
-            for(int j=0;j<22;++j){
-                contour(0);lineWash(shade,.7+.48*j+.053*j*j);
-            }
-        }
+        contour(0);
+        if(!style.flat && t>1.)shadeIris();else clip();
         double p=track(g.f,{{459,1.},{460,.88},{461,.763},{462,.666},{463,.553},
                      {464,.413},{465,.291},{466,.291},{467,.418},{468,.556},
                      {469,.683},{470,.782},{471,.89},{472,1.}});
