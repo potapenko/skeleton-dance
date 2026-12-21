@@ -82,7 +82,8 @@ the one-job CPU limit, current branch and private media rules intact.
   existing contracts of w02 and w03. Only contributors on the supplied
   film own their named source folder. The coordinator owns the screenings,
   staff handoffs and [review summary](../first-wave.md). FR-12.5 adds
-  w08–w12 on the owner's next instruction. Keep w13–w30 inactive.
+  w08–w12 on the owner's next instruction. The remaining windows follow
+  the separate group release below.
 
 - **W11 · FR-12.3.** The original may reveal an unlisted supporting
   player. Before its first projection, check adjacent source drawings
@@ -98,3 +99,20 @@ the one-job CPU limit, current branch and private media rules intact.
   1605 and its repair must pass. Examine actual motion on each side of
   2165. A moving contact requires its own reading. Never test a cut as
   a hold or apply owl-specific tolerances to a different scene.
+
+## FR-12.7 · Remaining eighteen windows
+
+- **W13 · Groups.** The owner authorised preparing all eighteen remaining
+  chats and starting them in groups of four or five. Use Persistent for
+  picture work. Read [the release order](../first-wave.md#remaining-groups).
+  Preparation, selection of Persistent and release for production are
+  separate actions. Each contributor owns one interval only. Preserve
+  the existing first twelve and the shared CPU limit.
+- **W14 · Continuous movement.** Agree on actor identity, gaze, contact,
+  camera and illumination across every continuation, including those
+  between groups. Compare the original exposures, intervening movement
+  and decoded prints from both sides. Check the first moving frame after
+  a shared hold. Use the same registered scenery throughout an uncut pan.
+  Keep the actual cuts and final hold. A reviewed excerpt cannot stand
+  for the complete 19,861-frame picture. Music, release and publication
+  remain separate decisions.

@@ -1,7 +1,8 @@
-# The Skeleton Dance · first twelve assignments
+# The Skeleton Dance · thirty assignments
 
 The owner first authorized w02 and w03, then added two groups of five.
-Use persistent reasoning for w01 through w12. Leave w13 and later inactive.
+Use Persistent for all picture assignments. The twelve opening passages
+and the four remaining groups have separate release instructions.
 
 The thirty private reference packets cover all 7,936 source exposures and
 19,861 output frames once. The first twelve cover 7,540 frames, or
@@ -23,6 +24,49 @@ The end belongs to the next assignment. Context pictures stay out of the edit.
 | w10 | [5761, 6391) | Flight through the mouth | Carry the departing shapes into the skull approach and intentional darkness |
 | w11 | [6391, 6902) | Inverted landing and solo | Keep the planted foot and the outgoing lift on the travelling lawn |
 | w12 | [6902, 7540) | The long stride | Match the planted foot, hand and pan, then reverse direction before the cut |
+
+## Remaining groups
+
+The owner approved preparing w13–w30 together and starting them in
+successive groups. Release A, then B, C and D. A ready message only
+confirms the setting. The coordinator starts the group, names the
+baseline and carries forward earlier findings. All contributors use
+the same source clock and the same single processing slot. Prepare
+drawings, observations and code while that slot is in use.
+
+| Group | Chat | Frames [first, end) | Action | Entry / exit |
+| --- | --- | --- | --- | --- |
+| A | w13 | [7540, 8161) | The owl answers and the dancer disappears behind the marker | cut / cut |
+| A | w14 | [8161, 8501) | The skull becomes a projectile and the owl sheds its feathers | cut / cut |
+| A | w15 | [8501, 9142) | A rolling skull leads to four appearances around one stone | cut / cut |
+| A | w16 | [9142, 9947) | Four dancers arrive and take the first travelling steps | cut / join |
+| A | w17 | [9947, 10846) | The quartet travels and folds into a row | join / join |
+| B | w18 | [10846, 11496) | The low row turns into partners | join / join |
+| B | w19 | [11496, 12197) | The pairs part and one partner inverts | join / join |
+| B | w20 | [12197, 12848) | The pair travels in an inverted balance | join / join |
+| B | w21 | [12848, 13486) | The partners exchange weight and return to the ground | join / cut |
+| B | w22 | [13486, 14069) | A back becomes a xylophone | cut / join |
+| C | w23 | [14069, 14747) | The mallets travel from ribs to skull | join / cut |
+| C | w24 | [14747, 15708) | The mouth opens toward the viewer and the body comes apart | cut / cut |
+| C | w25 | [15708, 16309) | The new instrument is a protesting cat | cut / cut |
+| C | w26 | [16309, 16759) | One performer crosses and uncrosses the limbs | cut / cut |
+| D | w27 | [16759, 17330) | The player picks up the stroke again | cut / join |
+| D | w28 | [17330, 18111) | The instrument collapses and the rooster interrupts | join / cut |
+| D | w29 | [18111, 18989) | Four dancers scramble into a single running form | cut / join |
+| D | w30 | [18989, 19861) | The lid comes down and one more bone has to come home | join / end |
+
+The quartet carries four identities through 9947 and into the low
+row at 10846. Carry both grips, the inversion, the pan and the return
+to ground across 11496, 12197 and 12848. For the rib performance
+follow the sticks through 14069 and the collapse at 17330. Check the
+whole group, grave and remaining momentum at 18989 before the final
+card. Compare both sides of every cut separately.
+
+The table assigns time only. A shared set, measured curves, an
+acceptance decision or a reference drawing from one scene cannot be
+silently substituted for another. Let the coordinator resolve any
+conflict before sealing a shared boundary. Recheck the affected window,
+adjacent poses, lighting and final encoded join after a repair.
 
 ## Before opening the chats
 
