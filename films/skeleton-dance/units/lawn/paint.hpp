@@ -164,10 +164,17 @@ struct Lawn : Brush {
         }
         paintBand(Set::Rails,0xffd8c5,.44,left);
         for (Point p : {Point{224,85},{534,116},{1254,110},{1418,123},
-                        {1582,98},{1725,112}}) {
-            bool large=p.x<250;
-            halo(p,large?34:20,large?32:16,0xffd4b6,.33);
-            shine(p.x,p.y,large?19:8,0xffe8ce,16,large?.51:.58);
+                        {1582,98},{1723,114.9}}) {
+            // The end of the rail has a much smaller catch than the joint.
+            // Place the reflected centre on the rail, not in the sky above it.
+            if(p.x>1700.) {
+                halo(p,13.5,11.,0xffd4b6,.205);
+                shine(p.x,p.y,5.85,0xffe8ce,-13,.32);
+            } else {
+                bool large=p.x<250;
+                halo(p,large?34:20,large?32:16,0xffd4b6,.33);
+                shine(p.x,p.y,large?19:8,0xffe8ce,16,large?.51:.58);
+            }
         }
     }
     void tips(double left) {
