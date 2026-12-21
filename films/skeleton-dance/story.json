@@ -1,0 +1,579 @@
+{
+  "format": "FrameRevival.Story.1",
+  "source": "3800e7ff02f28aac8f9f093fd413ac76bca7350e7929cbd167e99d9188f3f00b",
+  "evidence": "Shot order and exposure boundaries come from the supplied edition. The sound descriptions are listening notes from that copy. The readings are interpretations for the animator.",
+  "questions": [
+    "A low tune might recall a familiar song. The recording alone cannot establish a quotation or the authors' intent. Do not retime the movement to fit that association.",
+    "Colour, the face hidden by each passing arm and a pupil against a dark lid require interpretation. Keep the visible negative space as evidence."
+  ],
+  "sections": [
+    {
+      "section": 1,
+      "title": "Main title",
+      "slots": [
+        0,
+        1044
+      ],
+      "cast": "Title lettering",
+      "seen": "A name appears, holds long enough to read and fades to black.",
+      "heard": "An orchestral opening breaks into sharp, higher cries.",
+      "reading": "The title introduces a musical act before anything moves on stage.",
+      "protect": "Keep the photographed spacing, small credits, black lead-in and fade."
+    },
+    {
+      "section": 2,
+      "title": "Lightning",
+      "slots": [
+        1044,
+        1124
+      ],
+      "cast": "Lightning",
+      "seen": "A white field flickers. Branching bolts briefly draw the sky.",
+      "heard": "A broad, rough swell interrupts the title phrase.",
+      "reading": "Light itself makes the first violent entrance.",
+      "protect": "Retain every onset at reduced brightness. Never tween across a flash."
+    },
+    {
+      "section": 3,
+      "title": "Eyes in the dark",
+      "slots": [
+        1124,
+        1281
+      ],
+      "cast": "Two eyes",
+      "seen": "Slits open into two dark pupils with pale wedges, narrow and open again.",
+      "heard": "High, sliding tones emerge over the lower sound.",
+      "reading": "The viewer has to identify a face with almost no context.",
+      "protect": "Do not join the lids or drop a glint while the aperture is still open."
+    },
+    {
+      "section": 4,
+      "title": "Pull back from the eyes",
+      "slots": [
+        1281,
+        1404
+      ],
+      "cast": "Owl and moon",
+      "seen": "The paired eyes shrink into an owl as its beak, body and perch come into view.",
+      "heard": "The falling and rising calls continue across the pullback.",
+      "reading": "The threatening eyes belong to a much smaller creature.",
+      "protect": "Keep the same gaze through the reveal. Scale the wedges with the face."
+    },
+    {
+      "section": 5,
+      "title": "Owl and swaying branch",
+      "slots": [
+        1404,
+        2898
+      ],
+      "cast": "Owl, bats and branch",
+      "seen": "Bats cross the moon. The owl recoils and looks up as the branch reaches over it.",
+      "heard": "High calls repeat over slower low phrases.",
+      "reading": "A safe perch starts behaving like a hand.",
+      "protect": "Keep feet fixed to the swaying wood and gaps between feathers, claws and bats."
+    },
+    {
+      "section": 6,
+      "title": "The church at midnight",
+      "slots": [
+        2898,
+        3599
+      ],
+      "cast": "Clock, tower and bats",
+      "seen": "The clock sits in front of the moon. Small black wings leave the belfry.",
+      "heard": "Dry ticks give way to a resonant bell and repeated impacts.",
+      "reading": "The bell gives the night a time limit.",
+      "protect": "Separate hands and dial from the roof, moon, bell and passing silhouettes."
+    },
+    {
+      "section": 7,
+      "title": "The howling dog",
+      "slots": [
+        3599,
+        3979
+      ],
+      "cast": "Dog",
+      "seen": "The animal gathers into a round mass and stretches into a long howl.",
+      "heard": "A sustained rising call wavers and falls back.",
+      "reading": "The tiny breath before the howl makes the impossible stretch readable.",
+      "protect": "Preserve the planted feet, expanding middle, throat, ears and little muzzle."
+    },
+    {
+      "section": 8,
+      "title": "The cats",
+      "slots": [
+        3979,
+        5526
+      ],
+      "cast": "Two cats and emerging hands",
+      "seen": "Two cats trade insults and stretch each other. A held grin answers a windmill of paws. Fingers rise between them.",
+      "heard": "Catlike sliding cries alternate with clipped replies. The register drops as the hands appear.",
+      "reading": "The rivals miss a third performer entering the space between them.",
+      "protect": "Read the changing expression in order. The grin belongs to the seated pose. Keep both ears and the gap between the legs."
+    },
+    {
+      "section": 9,
+      "title": "Up from the stone",
+      "slots": [
+        5526,
+        6301
+      ],
+      "cast": "Visitor, two cats and loose coats",
+      "seen": "A skeleton vaults onto the centre stone. Both black coats lift. The cats flee and the skull approaches.",
+      "heard": "An upward run breaks into a high cry and a lower jab.",
+      "reading": "The scare becomes literal when the coats react separately from the bodies.",
+      "protect": "Keep the gripping hands still. Let the twig pass in front of the skull. Retain all four legs and each escaping coat."
+    },
+    {
+      "section": 10,
+      "title": "Through the skull",
+      "slots": [
+        6301,
+        6391
+      ],
+      "cast": "Open jaw",
+      "seen": "The dark mouth fills the screen. A small bright opening grows into the empty set.",
+      "heard": "A nasal held note ends in a short, dry attack.",
+      "reading": "The mouth briefly takes the camera with it.",
+      "protect": "Preserve the teeth at the edge of the picture and the passage through darkness."
+    },
+    {
+      "section": 11,
+      "title": "Solo on the lawn",
+      "slots": [
+        6391,
+        7540
+      ],
+      "cast": "Solo dancer",
+      "seen": "A skeleton lands inverted, gets upright and crosses the clearing in a series of long steps.",
+      "heard": "Short low notes repeat in pairs and break into a rising call.",
+      "reading": "A body just assembled has to learn how to carry itself.",
+      "protect": "Follow the planted foot in world coordinates. Keep gaps through pelvis and ribs during the pan."
+    },
+    {
+      "section": 12,
+      "title": "The owl answers",
+      "slots": [
+        7540,
+        7680
+      ],
+      "cast": "Owl",
+      "seen": "The owl turns in profile and changes its size on the branch.",
+      "heard": "A high two-part call cuts into the lower pattern.",
+      "reading": "The perched bird answers the dancer.",
+      "protect": "Keep the disc still, the beak pointing at the action and the toes on the branch."
+    },
+    {
+      "section": 13,
+      "title": "Behind the marker",
+      "slots": [
+        7680,
+        8001
+      ],
+      "cast": "Dancer and headstone",
+      "seen": "The skeleton runs out of sight and then peers around a distant stone.",
+      "heard": "A short crash interrupts a low, sustained reply.",
+      "reading": "The exposed hand gives away the hiding place.",
+      "protect": "Preserve the empty interval, the change in scale, the grip and the separate head."
+    },
+    {
+      "section": 14,
+      "title": "The owl calls again",
+      "slots": [
+        8001,
+        8161
+      ],
+      "cast": "Calling owl",
+      "seen": "The bird swells and contracts again facing the hiding place.",
+      "heard": "Another pair of high, sliding cries.",
+      "reading": "The call provokes a response from off screen.",
+      "protect": "Follow this new head turn. Avoid copying the timing of the first call."
+    },
+    {
+      "section": 15,
+      "title": "The throw",
+      "slots": [
+        8161,
+        8341
+      ],
+      "cast": "Dancer and thrown head",
+      "seen": "The skeleton reaches up, removes its own skull and throws it.",
+      "heard": "A low phrase swells and stops on an impact.",
+      "reading": "A body part becomes a projectile without changing identity.",
+      "protect": "Read the fingers on the skull before release. Keep the headless follow-through."
+    },
+    {
+      "section": 16,
+      "title": "Flying feathers",
+      "slots": [
+        8341,
+        8501
+      ],
+      "cast": "Owl, skull and feathers",
+      "seen": "A collision sends feathers across the moon until the frame is dark. A stripped owl looks down.",
+      "heard": "An impact gives way to a whistle and rattling sounds.",
+      "reading": "The missing plumage is revealed after the interruption.",
+      "protect": "Wait for the opening between feathers before revealing the thin body."
+    },
+    {
+      "section": 17,
+      "title": "The rolling skull",
+      "slots": [
+        8501,
+        8821
+      ],
+      "cast": "Loose skull",
+      "seen": "The head bounds across the clearing and drops behind the foreground.",
+      "heard": "Brief attacks punctuate a rolling sound.",
+      "reading": "The projectile is on its own for a moment.",
+      "protect": "Keep its rotation, low contacts and the empty field it leaves behind."
+    },
+    {
+      "section": 18,
+      "title": "A quartet of heads",
+      "slots": [
+        8821,
+        9142
+      ],
+      "cast": "Four peeking heads",
+      "seen": "Heads appear on alternating sides of one stone, gathering into four and withdrawing.",
+      "heard": "A rattling flourish leads into a more regular pulse.",
+      "reading": "An apparently solitary dancer has company.",
+      "protect": "Preserve the alternating heights and four distinct faces around the fixed stone."
+    },
+    {
+      "section": 19,
+      "title": "The quartet enters",
+      "slots": [
+        9142,
+        10846
+      ],
+      "cast": "Four dancers",
+      "seen": "The quartet emerges, steps together and sinks into a line of low poses.",
+      "heard": "A repeating low melody is answered by a lighter voice.",
+      "reading": "The joke develops from individual entrances into a tightly timed ensemble.",
+      "protect": "Track each head and its feet. Keep the four different hand and knee positions at the low point."
+    },
+    {
+      "section": 20,
+      "title": "Round dance and pairs",
+      "slots": [
+        10846,
+        12197
+      ],
+      "cast": "Ring and partners",
+      "seen": "The row opens, pairs cross and one dancer takes another by the legs.",
+      "heard": "A brighter tune takes over and meets the returning low rhythm.",
+      "reading": "An ensemble turns into a balancing act.",
+      "protect": "Continue the previous pose, preserve hand ownership through the crossings and end on the inversion."
+    },
+    {
+      "section": 21,
+      "title": "Acrobats",
+      "slots": [
+        12197,
+        13486
+      ],
+      "cast": "Inverted dancer and partner",
+      "seen": "One skeleton balances upside down. The pair travel, exchange height and end with one performer on all fours.",
+      "heard": "The bass figure comes back with quick rolling interjections.",
+      "reading": "The upside-down pose becomes a deliberate dance step.",
+      "protect": "Keep the grip on both ankles and the moving contact beneath the skull."
+    },
+    {
+      "section": 22,
+      "title": "The rib xylophone",
+      "slots": [
+        13486,
+        14747
+      ],
+      "cast": "Player, mallets and rib cage",
+      "seen": "One performer raises bones and strikes along the partner's back and head.",
+      "heard": "Light tuned knocks move quickly between high and low registers.",
+      "reading": "The second skeleton becomes a playable instrument.",
+      "protect": "Keep the striking end distinct, its contact, the rebound and the unobstructed dark rib spaces."
+    },
+    {
+      "section": 23,
+      "title": "The laughing skull",
+      "slots": [
+        14747,
+        15708
+      ],
+      "cast": "Laughing skeleton",
+      "seen": "The face comes forward, jaw opening wide. The body recedes and loosens into separate parts.",
+      "heard": "Longer high sounds give way to a repeated lower figure.",
+      "reading": "The close view lets the jaw take over the rhythm.",
+      "protect": "Keep one bone material across brow, cheeks, teeth and chin. Show every socket and the separation of the limbs."
+    },
+    {
+      "section": 24,
+      "title": "Fiddle and bow",
+      "slots": [
+        15708,
+        16309
+      ],
+      "cast": "Player, cat and bow",
+      "seen": "A skeleton holds the cat by its stretched tail and draws a long bow across it.",
+      "heard": "Scratchy repeated strokes yield to a sliding, catlike answer.",
+      "reading": "The cat protests the new role of string instrument.",
+      "protect": "Keep the cat's face, near hand and bow separate at every crossing."
+    },
+    {
+      "section": 25,
+      "title": "The split",
+      "slots": [
+        16309,
+        16759
+      ],
+      "cast": "Stretching dancer",
+      "seen": "The dancer folds at the waist, crosses its limbs and unfolds into a tall pose.",
+      "heard": "Swooping whistles answer a rhythmic chord.",
+      "reading": "An impossible stretch has a precise point of recovery.",
+      "protect": "Protect bend direction and the change in wrist order over the split."
+    },
+    {
+      "section": 26,
+      "title": "The last bars",
+      "slots": [
+        16759,
+        17810
+      ],
+      "cast": "Players and collapsing bones",
+      "seen": "The player returns to the back of the second dancer, which falls apart. The player stops with arms raised.",
+      "heard": "Tuned attacks slow to isolated notes and leave a gap.",
+      "reading": "The missing instrument ends the performance.",
+      "protect": "Let the last strike finish. Preserve the scattered parts and the pause."
+    },
+    {
+      "section": 27,
+      "title": "The rooster",
+      "slots": [
+        17810,
+        18111
+      ],
+      "cast": "Rooster and fence",
+      "seen": "A bird leaps up, catches its breath, stretches its neck and opens its beak.",
+      "heard": "The crow is exposed against a much quieter background.",
+      "reading": "A new voice signals the end of the night.",
+      "protect": "Preserve the eye, comb, throat and both feet. Dawn should warm the sky without filling the pupil."
+    },
+    {
+      "section": 28,
+      "title": "Morning scramble",
+      "slots": [
+        18111,
+        18761
+      ],
+      "cast": "Four startled dancers",
+      "seen": "Four separate bodies scramble and combine into one long running creature.",
+      "heard": "A fast brass-like passage starts after the calls.",
+      "reading": "The tidy quartet turns into a single panicked body.",
+      "protect": "Count the heads before and after the tangle. Keep their order through the exit."
+    },
+    {
+      "section": 29,
+      "title": "The race home",
+      "slots": [
+        18761,
+        18989
+      ],
+      "cast": "Running assembly",
+      "seen": "Stacked heads lead the many legs across a scrolling field and over the open grave.",
+      "heard": "The quick phrase continues without a pause at the camera move.",
+      "reading": "The group is trying to get back before daylight.",
+      "protect": "Carry speed and stack order over the join. Do not attach grass to the feet."
+    },
+    {
+      "section": 30,
+      "title": "The last bone",
+      "slots": [
+        18989,
+        19537
+      ],
+      "cast": "Lid, hand and stray bone",
+      "seen": "The group drops into the grave. The lid flexes. A hand retrieves a stray bone and the view closes.",
+      "heard": "Low rattles slow down. A quick upward whistle ends in a thump.",
+      "reading": "The last loose part delays the end by one more beat.",
+      "protect": "Wait for the late reach. Keep the lid and loose bone readable through the closing iris."
+    },
+    {
+      "section": 31,
+      "title": "End title",
+      "slots": [
+        19537,
+        19861
+      ],
+      "cast": "End lettering",
+      "seen": "The end card appears and fades. Darkness holds to the last frame.",
+      "heard": "A brief orchestral cadence ends the film.",
+      "reading": "The final chord gives the card the last word.",
+      "protect": "Preserve the card, spacing, fade and measured last hold. Add no leader or credit."
+    }
+  ],
+  "pilot": [
+    {
+      "id": "taunt",
+      "slots": [
+        5280,
+        5343
+      ],
+      "seen": "The left cat stays seated with both elbows out while the right paw wheels past the far eye twice.",
+      "heard": "A gap in the louder calls makes the next attack stand out.",
+      "reading": "One performer appears entirely pleased with itself. The other is losing patience.",
+      "protect": "Keep the held grin asymmetrical. Watch for the eye closing behind the arm and reopening.",
+      "cases": [
+        "ears",
+        "gesture",
+        "turn"
+      ],
+      "checks": [
+        "Opening profile",
+        "Back tip",
+        "Top tip",
+        "Grin centre",
+        "Right occlusion",
+        "Restored near eye"
+      ]
+    },
+    {
+      "id": "plant",
+      "slots": [
+        5343,
+        5358
+      ],
+      "seen": "Both cats tuck their wrists and lower their hips onto four feet.",
+      "heard": "A low sliding sound gathers strength.",
+      "reading": "The quarrel moves from a boast into a physical standoff.",
+      "protect": "The elbows unfold before the forepaws reach the stones. The smile must go.",
+      "cases": [
+        "tuck",
+        "far-tuck"
+      ],
+      "checks": [
+        "Weight transfer",
+        "Eye in the tuck"
+      ]
+    },
+    {
+      "id": "stand-off",
+      "slots": [
+        5358,
+        5478
+      ],
+      "seen": "The cats arch in parallel. Facing eyes and opposing noses hold their distance.",
+      "heard": "The low rising phrase accelerates.",
+      "reading": "A repeated dare keeps both actors looking at each other.",
+      "protect": "Keep both profiles unmarked, all planted points steady, the pupil against the lid and the far leg visible.",
+      "cases": [
+        "arch",
+        "profile",
+        "far-arch",
+        "gaze"
+      ],
+      "checks": [
+        "Unmarked cheek",
+        "Eye shape at profile",
+        "Two forelegs",
+        "Tail attachment"
+      ]
+    },
+    {
+      "id": "interruption",
+      "slots": [
+        5478,
+        5526
+      ],
+      "seen": "A pair of hands appears between the rivals. The fingers fan and then grip the cap.",
+      "heard": "A run of rising attacks draws attention to the centre.",
+      "reading": "The audience sees the new arrival first.",
+      "protect": "Leave the side figures in their argument. Show the finger tips arriving before the body.",
+      "cases": [
+        "grip"
+      ],
+      "checks": [
+        "Fingertips before contact"
+      ]
+    },
+    {
+      "id": "lift",
+      "slots": [
+        5526,
+        5618
+      ],
+      "seen": "The hands stay on the stone. Elbows spread as the head and shoulders appear.",
+      "heard": "The rising figure continues into a brief accent.",
+      "reading": "The visitor hangs there before making the bigger jump.",
+      "protect": "Lock each wrist and let the skull lead the rise.",
+      "cases": [
+        "rise"
+      ],
+      "checks": [
+        "Crown in the rise",
+        "Ivory Closed"
+      ]
+    },
+    {
+      "id": "vault",
+      "slots": [
+        5618,
+        5638
+      ],
+      "seen": "The head passes behind the twig and the knees rise to different heights.",
+      "heard": "A quick accented peak breaks the run.",
+      "reading": "The sudden bounce changes who commands the scene.",
+      "protect": "Keep the branch in front and avoid a mirrored leg pose at the apex.",
+      "cases": [
+        "vault"
+      ],
+      "checks": [
+        "Near knee at apex",
+        "Far knee at apex",
+        "Ivory Apex"
+      ]
+    },
+    {
+      "id": "recognition",
+      "slots": [
+        5638,
+        5691
+      ],
+      "seen": "The visitor lands. The cats turn their eyes first and their jaws open next.",
+      "heard": "A higher cry cuts across the low movement.",
+      "reading": "Only now have the cats registered the interruption.",
+      "protect": "Keep a single material over the articulated jaws. Let the fur lift after the eyes turn.",
+      "cases": [
+        "ivory",
+        "recoil"
+      ],
+      "checks": [
+        "Ivory Rebound",
+        "Eye centre"
+      ]
+    },
+    {
+      "id": "escape",
+      "slots": [
+        5691,
+        5760
+      ],
+      "seen": "The black coats lift clear while the pale feet stay on the stones.",
+      "heard": "The high sound trails down into a short response.",
+      "reading": "The fright separates the clothes from the bodies. The silhouettes tell both halves of the joke.",
+      "protect": "Pair each coat with its owner, keep four exposed legs per cat and preserve the visible sky through them.",
+      "cases": [
+        "near-coat",
+        "flight",
+        "left-gap",
+        "right-gap"
+      ],
+      "checks": [
+        "Left four limbs",
+        "Right four limbs",
+        "Left four ankles",
+        "Right four ankles",
+        "Ivory At rest"
+      ]
+    }
+  ]
+}

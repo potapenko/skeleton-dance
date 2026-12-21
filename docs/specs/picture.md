@@ -1,0 +1,48 @@
+# The Skeleton Dance · C++ picture
+
+Leaf picture@2 · Active · Evolving · FR-9. On 21 December 2026 the owner
+approved the cat movement, asked for the method to become standard and
+requested the complete run. This supersedes the earlier stop at the pilot
+for this edition alone. The owner then identified the jaw lighting seam.
+
+Use [editorial@5](editorial.md) E1–E9 and [cats@4](cats.md) C1–C9 for
+the example and approved passage. Use restoration@2
+R1–R3 and R5, production@3 P0–P2 and P5 and their
+local, motion and private picture dependencies. The [shot ledger](../moonlight/shots.md)
+defines the 31 sections. The separate Moonlight transfer stays paused.
+
+- **D1 · Scope.** One local operator draws and checks all ten windows
+  sequentially. This is the same source film from its first lettering to
+  the last exposure. All 7,936 source positions, 22 cuts and eight joins
+  have to remain on the original time grid. Preserve the intentional
+  black intervals and subdued lightning. No inserted credits or cropping.
+- **D2 · Programming.** Keep the approved cats in the film, including the
+  corrected jaw. Use C++17 for the scene, timed geometry, materials,
+  illumination and composition. The source can supply measurements, curve
+  coordinates, shot registration and pose timing. Keep any private
+  drawing data outside Git. Project without a video, reference image,
+  SVG or earlier print as a background. Separate foreground from its set.
+  Preserve fine holes, light gradients and the meaning of the action.
+  Label measured, inferred and hand-authored contributions separately.
+- **D3 · Review.** Apply the same checks to the actual output in every
+  unit. Compare to the supplied file and a prior pass at its real time.
+  Revisit adjacent drawings, repeated events, depth, material transitions,
+  direction of motion and the entire composition. Review across each
+  splice. Identify ambiguities. An approved pilot cannot sign off another
+  section. Keep the evidence private and the verdict attributable.
+- **D4 · Print.** Use the same framing at 2928 × 2160, square pixels,
+  progressive H.264, limited-range Rec. 709 and 60/1. The picture track
+  spans [0, 19861) with increments of 1,000 ticks at 60,000 Hz. Check
+  decoded samples throughout against projection before compression. Verify
+  frame order, exposure anchors, restarts, format, duration and all joins.
+  Preserve the silent picture independently. A separate viewing copy may
+  take both previous Soft Scenery AAC choices unchanged, with timing and
+  packet verification. All music and sound projects remain outside scope.
+- **D5 · Boundaries.** Preserve the existing film editions and audio work.
+  Limit writes to the picture engine, film folder, tests, instructions,
+  applicable specifications and private output. Keep local checkpoint
+  commits on the current branch. No delegation or publishing. Deliver an
+  English rebuild guide and show actual comparisons and limitations.
+- **D6 · FR-9.1.** The [single-film source package](story.md) must carry
+  the same scene descriptions, edit points, performance controls and
+  acceptance rules. Keep its regeneration independent of unrelated work.

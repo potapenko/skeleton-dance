@@ -1,0 +1,31 @@
+{
+  "format": "FrameRevival.Units.1",
+  "title": "The Skeleton Dance (1929)",
+  "source_sha256": "3800e7ff02f28aac8f9f093fd413ac76bca7350e7929cbd167e99d9188f3f00b",
+  "source_grid": [488, 360],
+  "drawings": 7936,
+  "frames": 19861,
+  "fps": 60,
+  "output_grid": [2928, 2160],
+  "ledger": "restoration/film.json",
+  "story": "story.json",
+  "pilot": {"id":"pilot","slots":[5280,5760],"exposures":[2110,2302],"program":"films/skeleton-dance","checks":"films/skeleton-dance/review.json"},
+  "subjects": {
+    "pilot": {"seated-left":[0,63],"winding-right":[0,63],"turning-face":[0,63],"tuck-left":[63,78],"tuck-right":[63,78],"arching-left":[78,411],"arching-right":[78,411],"fingertips":[198,246],"visitor":[246,480],"skull":[323,480],"coat-left":[411,480],"coat-right":[411,480],"pale-left":[411,480],"pale-right":[411,480]}
+  },
+  "units": [
+    {"id":"u01","shots":[1,5],"slots":[0,2898],"lead":"Lettering, lightning and the owl","parts":["title spacing and fade","subdued flash and bolt","eyelids, pupil and catchlight","swaying talons on the branch","bat crossing the moon"]},
+    {"id":"u02","shots":[6,7],"slots":[2898,3979],"lead":"Midnight and the howl","parts":["belfry, clock and moon","wings in front of the clock","ear and extended muzzle","jaw opening and recovery","ground under the paws"]},
+    {"id":"u03","shots":[8,10],"slots":[3979,6391],"lead":"Two cats and the first visitor","parts":["paws on stone, exposed sky and tail pulls","eyelids, pupil, cheeks and nose","fingers and wrists over the cap","flying coats and exposed legs","skull approach and dark passage"]},
+    {"id":"u04","shots":[11,16],"slots":[6391,8501],"lead":"Solo, owl replies and throw","parts":["planted toes during the pan","owl gaze in each reply","grip at the marker","head release and flight","feather burst and protected dark interval"]},
+    {"id":"u05","shots":[17,19],"slots":[8501,10846],"lead":"Rolling head and four entrances","parts":["rolling skull axis","four distinct faces","staggered rise","camera drift and foot contacts","exit into the ring"]},
+    {"id":"u06","shots":[20,21],"slots":[10846,13486],"lead":"Ring dance, pairs and acrobats","parts":["incoming quartet order","wrist crossings","pair identities","weight at the inversion","rib gaps and moving horizon"]},
+    {"id":"u07","shots":[22,23],"slots":[13486,15708],"lead":"Rib xylophone and laughing skull","parts":["mallet contact and rebound","supporting hand","light through the ribs","jaw, sockets and teeth","fixed grass and flower"]},
+    {"id":"u08","shots":[24,25],"slots":[15708,16759],"lead":"Bow, cat and split","parts":["bow grip and crossing","cat silhouette over torso","stretched legs","crossed wrists on return"]},
+    {"id":"u09","shots":[26,27],"slots":[16759,18111],"lead":"Last bars and dawn","parts":["returning mallet positions","collapse on the grass","comb, beak and pupil","rooster feet and fence","sky temperature at dawn"]},
+    {"id":"u10","shots":[28,31],"slots":[18111,19861],"lead":"Scramble, race home and end card","parts":["overlapping heads and limbs","continuous pan","lid, hand and loose bone","closing iris","end lettering, fade and final hold"]}
+  ],
+  "handoffs": [
+    {"first":10846,"from":"u05","to":"u06","kind":"join","match":["four actor identities","pose and velocity at the foot contacts","camera origin and velocity","ground registration and light"]}
+  ]
+}

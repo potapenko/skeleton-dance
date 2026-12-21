@@ -1,0 +1,78 @@
+# FrameRevival editorial acceptance
+
+Leaf editorial@5 · Active · Evolving · FR-8. On 21 December 2026 the
+owner requested that every contributor repeat the same editorial cycle
+and that future picture work can be divided among ten independent chats.
+The reference performance is [cats@4](cats.md) C1–C9. Use the measured
+timing, visual continuity and private production rules of production@3
+P0–P2 and P5, restoration@2 R1–R3 and R5,
+the [picture preflight](../quality.md) and the [shot ledger](../moonlight/shots.md).
+The owner subsequently approved the pilot and requested the [full
+pass](picture.md). No delegation or soundtrack changes.
+FR-8.3. Read [story@3](story.md) S1–S6 before working on a picture.
+The performance must preserve the documented setup, reaction and payoff.
+
+- **E1 · Assignment.** Before making a picture, identify the owner, source
+  edition, action, allowed write paths, first frame and exclusive end.
+  Reserve the immediate neighbours for observation. Preserve all source
+  times. Clock, renderer, materials and output format are shared contracts.
+  The current example uses [the cat study](cats.md). Future assignments
+  to other chats require explicit activation by the owner.
+- **E2 · Inventory.** Mark the cast, interacting props, gaps, lights,
+  background, support contacts, transitions and ambiguous details. Include
+  a quiet pose, an extreme deformation and the return where present.
+  Record a frame or span and a crop in original camera units per check.
+- **E3 · Editorial loop.** Every contributor uses [the review procedure](../editorial.md).
+  Compare actual output to the authorized source at the same instant and
+  scale. Inspect details, surrounding objects and the whole frame. Review
+  motion through each event. Explain concrete differences. Correct their
+  causes. Repeat all affected checks on fresh output. Flag unresolved
+  ambiguities. Traces, masks, aggregate scores, screenshots and successful
+  encodes cannot stand in for visual acceptance of the moving picture.
+- **E4 · Release check.** Require source, baseline, candidate, timing,
+  paired crops and full pictures, transition evidence and a human-readable
+  disposition. Recheck the current versions before handoff. Fail closed
+  on missing shots, stale evidence, open findings, collisions, timing gaps,
+  incompatible boundaries and missing sign-off. Distinguish a contributor's
+  visual check from independent review and explicit owner approval.
+- **E5 · Assembly.** Use ordered, non-overlapping half-open ranges on the
+  common 60/1 picture clock. A continuing action requires an explicit shared
+  pose and camera agreement. A hard cut retains the outgoing drawing until
+  the incoming anchor. Render and encode sequentially. Preserve audio as a
+  separate responsibility. A technical assembly is a review copy until its
+  joins and final playback have been checked.
+- **E6 · Rehearsal.** Exercise division, independent starts and recombination
+  inside the approved excerpt, including negative tests. Prepare ten
+  separate future write scopes and an English handoff for each. Do not
+  treat a completed rehearsal as completion of the assigned pictures.
+
+- **E7 · Material and expression.** A single material on a moving actor
+  shares one light across its pieces. Inspect both sides of every seam
+  through movement. Compare a quiet shape, its openings and small features
+  separately. For repeated poses detect returns in the source and reapply
+  the local controls there. Distinguish measured features from ambiguous
+  marks. FR-8.1 incorporates the owner's jaw and pupil observations.
+- **E8 · Check the opening and every actor.** FR-8.2 follows the missed
+  ear on the first picture. Review the first and final frames of each
+  section. Mark the visible subject intervals before projection. Check
+  each interval on all its source exposures and screen all output slots
+  for sudden changes. Rank discrepancies locally in camera coordinates.
+  Present the largest departures per subject for inspection and require
+  a written disposition. Hard landmark failures still block handoff.
+  Demonstrate that a defective earlier print fails. A second person need
+  not find errors on behalf of a contributor. The owner requested one
+  fresh-chat trial after the engine and pilot have been completed.
+- **E9 · Check small features through time.** FR-8.4. The owner's
+  transfer trial showed that sparse successful measurements can miss
+  a disappearing far eye and a change between tooth rows. For a feature
+  expected to persist, test its visibility on every output slot of that
+  interval, including the in-betweens. Separate deliberate occlusions.
+  Look for different light on adjoining pieces of the same surface on
+  both sides of the head. Replay the faulty and repaired takes against
+  the same rules. Record the difference between the automatic findings
+  and the contributor's observations.
+
+This change governs picture contributors through the project instructions,
+engine, editorial guide and test suite. The plan and working example belong
+to the no. 11 picture folder. Keep per-run files and private frames out of
+Git. Existing editions and other contributors' files stay intact.

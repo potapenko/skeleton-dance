@@ -1,0 +1,62 @@
+{
+  "title": "The Skeleton Dance (1929)",
+  "source": "3800e7ff02f28aac8f9f093fd413ac76bca7350e7929cbd167e99d9188f3f00b",
+  "fps": 60,
+  "width": 1464,
+  "height": 1080,
+  "exposure_repairs": [
+    757,887,1185,1296,2101,2102,2324,2325,2451,2452,2932,2933,2934,3604,3605,3606,
+    3899,4015,4016,4017,4424,4425,4835,4836,5243,5244,5245,5832,5833,6243,6244,6651,6652,7062,7063,7470,7471,7472
+  ],
+  "paint_corrections": {
+    "2933": [[222,51,28,25,0]],
+    "2934": [[221,63,28,25,0]],
+    "3604": [[82,251,34,35,7]],
+    "3899": [[56,218,30,26,4],[173,218,28,24,4],[276,138,37,22,-1]],
+    "4015": [[58,209,16,17,8],[175,209,17,16,6]],
+    "4016": [[56,117,17,19,13],[175,117,17,20,18],[303,117,17,20,21],[421,117,17,20,23],
+             [418,136,13,11,27],[304,137,12,11,27],[437,227,29,11,13],
+             [443,213,29,26,10],[466,245,21,16,23]],
+    "4017": [[56,117,17,19,12],[175,117,17,20,18],[303,117,17,20,18],[421,117,18,21,26]]
+  },
+  "grade": {
+    "ink": "#0a0d20", "shadow": "#211738", "bone": "#fff3cf",
+    "moon": "#ffedb4", "ice": "#9fe1da", "amber": "#ffb141",
+    "night": "#192457", "dusk": "#80417f", "fog": "#7cb9a1",
+    "stone": "#827aa5", "moss": "#2d7d7c", "bark": "#583356",
+    "dawn": "#ffae76", "crimson": "#ee4742"
+  },
+  "shots": [
+    {"frame":0,"name":"Main title","paint":"titles","motion":"credits","reference":180},
+    {"frame":417,"name":"Lightning","paint":"storm","motion":"flash"},
+    {"frame":449,"name":"Eyes in the dark","paint":"eyes","motion":"free"},
+    {"frame":512,"name":"Pull back from the eyes","paint":"moonrise","motion":"free","join":true},
+    {"frame":561,"name":"Owl and swaying branch","paint":"owl","motion":"still","reference":760,"join":true},
+    {"frame":1158,"name":"The church at midnight","paint":"church","motion":"still","reference":1273},
+    {"frame":1438,"name":"The howling dog","paint":"dog","motion":"still","reference":1490},
+    {"frame":1590,"name":"The cats","paint":"cats","motion":"still","reference":1980},
+    {"frame":2208,"name":"Up from the stone","paint":"visitor","motion":"still","reference":1980,"join":true},
+    {"frame":2518,"name":"Through the skull","paint":"portal","motion":"free","join":true},
+    {"frame":2554,"name":"Solo on the lawn","paint":"lawn","motion":"scroll","reference":2600},
+    {"frame":3013,"name":"The owl answers","paint":"return","motion":"still","reference":3240},
+    {"frame":3069,"name":"Behind the marker","paint":"lawn","motion":"still","reference":3140},
+    {"frame":3197,"name":"The owl calls again","paint":"return","motion":"still","reference":3240},
+    {"frame":3261,"name":"The throw","paint":"monument","motion":"still","reference":3536},
+    {"frame":3333,"name":"Flying feathers","paint":"return","motion":"still","reference":3240},
+    {"frame":3397,"name":"The rolling skull","paint":"path","motion":"still","reference":3410},
+    {"frame":3525,"name":"A quartet of heads","paint":"monument","motion":"still","reference":3536},
+    {"frame":3653,"name":"The quartet enters","paint":"lawn","motion":"scroll","reference":3673},
+    {"frame":4334,"name":"Round dance and pairs","paint":"lawn","motion":"still","reference":4610,"join":true},
+    {"frame":4874,"name":"Acrobats","paint":"lawn","motion":"scroll","reference":4880,"join":true},
+    {"frame":5389,"name":"The rib xylophone","paint":"xylophone","motion":"still","reference":5478},
+    {"frame":5893,"name":"The laughing skull","paint":"portrait","motion":"still","reference":6160},
+    {"frame":6277,"name":"Fiddle and bow","paint":"fiddle","motion":"still","reference":6428},
+    {"frame":6517,"name":"The split","paint":"fiddle","motion":"still","reference":6616},
+    {"frame":6697,"name":"The last bars","paint":"xylophone","motion":"still","reference":5478},
+    {"frame":7117,"name":"The rooster","paint":"cock","motion":"still","reference":7182},
+    {"frame":7237,"name":"Morning scramble","paint":"fiddle","motion":"still","reference":7322},
+    {"frame":7497,"name":"The race home","paint":"sunrise","motion":"scroll","reference":7497,"join":true},
+    {"frame":7588,"name":"The last bone","paint":"tomb","motion":"still","reference":7668,"join":true},
+    {"frame":7807,"name":"End title","paint":"end","motion":"credits","reference":7832}
+  ]
+}
