@@ -52,4 +52,8 @@ study remains the example for style, light and acceptance.
   share the exposure clock. Watch the call resolve into wind and bat
   crossings. Verify the handoff of gaze, feet, feather response, fork,
   trunk, moving twigs, moon and light. Preserve the outgoing look into
-  w04 without delivering that window. Leave the other eight chats inactive.
+  w04 without delivering that window. See W10 for the subsequent expansion.
+- **O9 · FR-11.5.** The third owl owner has [2165,2898), drawings
+  [865,1158). Match the reaching branch, toes, moving feather edges and
+  head angle at entry. End before the cut to the clock. Review the
+  approach and release with the first two contributors' actual output.

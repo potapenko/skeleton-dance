@@ -12,7 +12,7 @@ local, motion and private picture dependencies. The [shot ledger](../moonlight/s
 defines the 31 sections. The separate Moonlight transfer stays paused.
 
 - **D1 · Scope.** One local operator assembles ten blocks. For the approved
-  pair only, [windows@2](windows.md) W7–W9 governs assignment ownership,
+  group, [windows@2](windows.md) W7–W10 governs assignment ownership,
   persistent findings and subset screenings. The film runs from lettering to
   the last exposure. All 7,936 source positions, 22 cuts and eight joins
   have to remain on the original time grid. Preserve the intentional

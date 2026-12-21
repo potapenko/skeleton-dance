@@ -2,8 +2,10 @@
 
 **Production plan.** Watch one continuous reel from the opening
 title through the skull and mark a moment in plain language. The picture team
-owns investigation, repairs and retests. The owner has authorized w02 and
-w03 with persistent reasoning. Wait for the director before the other eight.
+owns investigation, repairs and retests. The owner first authorized w02 and
+w03, then added five chats to compare production experience. The active
+group is w01 through w07. Use persistent reasoning for each. Keep w08,
+w09 and w10 inactive until the next direction.
 
 The thirty private reference packets cover all 7,936 source exposures and
 19,861 output frames once. The first ten cover the first three assembly
@@ -52,9 +54,13 @@ The end belongs to the next assignment. Context pictures stay out of the edit.
 
 ## How to run the ten
 
-After the director starts production, begin with w02 and w03. Watch the
-moving join at 1604 for gaze, grip, branch velocity, camera and light before
-requesting the director's decision on the rest. Keep one coordinator for shared code and
+Show the first moving join at 1604 for gaze, grip, branch velocity, camera
+and light as soon as both takes are ready. Also inspect the join at 2165
+and screen the continuous opening through frame 4629. Report each section's
+verified coverage, review passes, corrected and recurring faults, open notes
+and requests for direction separately. Group related failed frame measurements
+by rule so a held pose cannot count as dozens of independent mistakes.
+Keep one coordinator for shared code and
 assembly. Parallel drawing is possible. Queue heavy jobs one at a time on the
 Mac. Keep the current branch. Contributors commit only their assigned files.
 

@@ -73,3 +73,13 @@ the one-job CPU limit, current branch and private media rules intact.
   content, frame clocks, outgoing and incoming motion and complete playback.
   For the owl, show the original and the C++ scene on the same clock around
   1604. The director decides when the other eight assignments may start.
+
+### FR-12.2 · Dispatch extension to windows@2
+
+- **W10 · Seven-window trial.** On 21 December the director explicitly
+  requested five more chats in parallel for comparative evidence. Add
+  w01 and w04–w07 with persistent reasoning. Preserve W1–W9 and the
+  existing contracts of w02 and w03. Only contributors on the supplied
+  film own their named source folder. The coordinator owns the screenings,
+  staff handoffs and [review summary](../first-wave.md). Leave w08–w30
+  inactive. Serialize all heavy work on the Mac. Do not upload media.
