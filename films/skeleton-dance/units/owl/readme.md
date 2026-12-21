@@ -22,9 +22,33 @@ time is a boundary. Each render evaluates the pose in absolute time.
 - `perch.hpp` separates the moon and wood. Inspect the tree with `--set`
   and compare the lit and `--flat` views. Check the perch under the bird
   as the camera withdraws.
+- [Feather light](feather-light.hpp) uses the original four colour stops
+  and the existing silhouette. The long dark ramp needs spatial rounding
+  before the rim, eyes and bill are painted. The pattern stays fixed on
+  the print grid and fades with the width of the breast before the call.
 
 The curves, colours and inferred mechanics are authored. The actor study
 runs independently of the reference video. For proof against the private
 film follow the [window procedure](../../../../engine/readme.md).
 Use `review.json` for the exact masks and protected measurements. A contour
 count, pupil axis or overlap alone cannot sign off the expression or the set.
+
+## Check the dark wash
+
+Pass 0004 had already corrected overlapping iris strokes. A separate
+diagonal step crossed the brow and breast as the owl receded. On the
+native print inspect film frames 1316–1325 and the full breath around
+1479. Keep the camera fixed. Compare unlit and lit poses, the encoded
+print and a reduced view. Repeat the [opening's light and motion checks](../../windows/w01/restoration-lessons.md)
+with the owl's own patches and timing.
+
+Run [the native profile check](check-plumage.py) separately from the
+package verifier on the earlier and current silent w02 prints. With
+`P` and `SERIES` from the assignment and `TAKE` set to the new pass name,
+the first command should reject the old bands and the second should pass.
+Use the shared CPU reservation on the production machine.
+
+```sh
+timeout 90 "$P" -B films/skeleton-dance/units/owl/check-plumage.py "$SERIES/pass-0004/print/picture.mp4"
+timeout 90 "$P" -B films/skeleton-dance/units/owl/check-plumage.py "$SERIES/$TAKE/print/picture.mp4"
+```

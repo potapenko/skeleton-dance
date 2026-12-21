@@ -2,6 +2,7 @@
 #include "perch.hpp"
 #include "wings.hpp"
 #include "face.hpp"
+#include "feather-light.hpp"
 
 namespace owl {
 struct Bird: Brush {
@@ -171,6 +172,11 @@ struct Bird: Brush {
         Gradient feather(bodyX-r*.38,crown-3,bodyX+r*.14,seat);
         feather.at(0,style.flat?ink:0x231a38);feather.at(.39,style.flat?ink:0x121027);
         feather.at(.88,ink);feather.at(1,style.flat?ink:0x17132f);
+        // The broad wash becomes visible on the retreat and the intake
+        // of breath. Ease out with the silhouette before the calling pose
+        // shared with the following shot. Leave the mask and rim intact.
+        if(!style.flat && f<606. && r>42.5)
+            featherLight::expose(c,feather,range(r,42.5,54.));
         if(f<519.||style.flat){
             cairo_push_group_with_content(c,CAIRO_CONTENT_ALPHA);
             outline();

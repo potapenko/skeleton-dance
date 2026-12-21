@@ -25,7 +25,9 @@
     {"id":"gape","part":"Both corners when the jaw first drops","frame":382,"neighbours":[373,375,378,380,381,382,383,385,388,390,393,398],"box":[230,126,287,201],"material":"light","levels":[97,110]},
     {"id":"release","part":"The closing silhouette carried into the wind","frame":478,"neighbours":[465,468,470,473,475,476,477,478,479],"box":[184,142,311,273],"material":"dark","levels":[95,113]},
     {"id":"second-slit","part":"Repeated narrow opening before the quiet blink","frame":115,"neighbours":[5,75,90,112,113,114,115,116,117,120,127,130],"box":[0,118,488,220],"material":"light","levels":[112,125]},
-    {"id":"iris-tone","part":"Soft light along the upper and lower iris edges","frame":20,"neighbours":[15,17,19,20,21,27,35,40,42,52,57,62],"box":[0,20,244,330],"material":"light","levels":[92,120]}
+    {"id":"iris-tone","part":"Soft light along the upper and lower iris edges","frame":20,"neighbours":[15,17,19,20,21,27,35,40,42,52,57,62],"box":[0,20,244,330],"material":"light","levels":[92,120]},
+    {"id":"forehead-light","part":"Light between the tufts and the two upper lids","frame":196,"neighbours":[177,181,187,191,192,195,196,197,200,201,206,212],"box":[115,25,366,158],"material":"dark","levels":[76,66]},
+    {"id":"breast-light","part":"Oblique light over the shoulders and breast","frame":196,"neighbours":[182,191,192,195,196,197,200,201,216,235,352,355],"box":[56,180,437,351],"material":"dark","levels":[68,61]}
   ],
   "tracks":[
     {"id":"near-lid","case":"first-light","slots":[0,157],"box":[0,57,245,296],"material":"linework","levels":[62,44]},
@@ -144,7 +146,10 @@
     {"name":"Far iris upper inside tonal step","kind":"quiet","frames":[20,27,35,40,42,52,57,100,145],"box":[309,65,310,67],"max_span":8},
     {"name":"Far iris upper outside tonal step","kind":"quiet","frames":[20,27,35,40,42,52,57,100,145],"box":[462,77,463,79],"max_span":8},
     {"name":"Far iris lower inside tonal step","kind":"quiet","frames":[20,27,35,40,42,52,57,100,145],"box":[259,221,260,223],"max_span":5},
-    {"name":"Far iris lower outside tonal step","kind":"quiet","frames":[20,27,35,40,42,52,57,100,145],"box":[472,221,473,223],"max_span":5}
+    {"name":"Far iris lower outside tonal step","kind":"quiet","frames":[20,27,35,40,42,52,57,100,145],"box":[472,221,473,223],"max_span":5},
+    {"name":"Brow between the upper lids before the next scale change","kind":"quiet","interval":[192,206],"box":[236,118,251,127],"max_span":2},
+    {"name":"Breast shading on the approach to the held 528 pose","kind":"quiet","interval":[196,201],"box":[189,290,266,307],"max_span":1},
+    {"name":"Left shoulder light clear of the feather notches","kind":"quiet","interval":[192,206],"box":[108,252,135,265],"max_span":3}
   ],
   "regressions":[
     "ruffled left",
