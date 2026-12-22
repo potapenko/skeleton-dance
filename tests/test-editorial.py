@@ -290,6 +290,45 @@ def window_fixture():
         return select_windows(Plan())
 
 
+class ProjectorQueueTests(unittest.TestCase):
+    def test_window_wait_does_not_open_a_pass(self):
+        import fcntl
+        import os
+        import shutil
+        import subprocess
+        from inspect import getfile, unwrap
+        # The exported kit puts the waiting front end at its root.
+        scripts=ROOT if (ROOT/"take.py").exists() else DEFAULT.parent/"standalone"
+        with TemporaryDirectory() as name:
+            folder=Path(name)
+            film=folder/"project"
+            (film/"engine").mkdir(parents=True)
+            for script in ("take.py","serial.py"):
+                shutil.copyfile(scripts/script,film/script)
+            media=Path(getfile(unwrap(media_slot)))
+            shutil.copyfile(media,film/"engine"/media.name)
+            def attempt(wait):
+                command=[sys.executable,"-B",film/"take.py","--wait",str(wait),
+                         "--source",folder/"input.webm","cycle","w08","--packet",folder/"packet",
+                         "--series",folder/"history","--baseline",folder/"earlier.mp4",
+                         "--scratch",folder/"scratch"]
+                env={k:v for k,v in os.environ.items() if k!='PYTHONPATH'}
+                return subprocess.run(command,cwd=film,env=env,text=True,capture_output=True,timeout=8)
+            fd=os.open(film,os.O_RDONLY)
+            try:
+                fcntl.flock(fd,fcntl.LOCK_EX)
+                bad=attempt(151)
+                self.assertEqual(bad.returncode,2,bad.stderr)
+                for wait in (0,1):
+                    result=attempt(wait)
+                    self.assertEqual(result.returncode,1,result.stderr)
+                    self.assertIn("waiting_resource",result.stderr)
+                    self.assertFalse((folder/"history").exists())
+                    self.assertFalse((folder/"scratch").exists())
+            finally:
+                os.close(fd)
+
+
 class EncodedJoinTests(unittest.TestCase):
     def test_whole_picture_and_partial_ranges_do_not_share_a_receipt(self):
         from joins import screening

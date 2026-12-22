@@ -88,6 +88,25 @@ Without `--wait` a busy lane returns `waiting_resource` immediately. Finish
 the running job before retrying on this machine, including in another copy.
 Never run the workflow itself inside the guard.
 
+On a busy Mac, use `take.py` directly for a window's `check-packet`,
+`story`, `cycle` or `verify` commands. It waits in the same queue and calls
+the same film functions after acquiring the projector. The wait expires
+before any pass folder is opened. A busy response leaves your work in
+place. Reuse the same scratch directory only for identical inputs.
+
+```sh
+timeout 320 "$P" -B take.py --wait 145 --source "$SOURCE" check-packet "$ID" --packet "$PACKET"
+timeout 2600 "$P" -B take.py --wait 145 --source "$SOURCE" cycle "$ID" \
+  --packet "$PACKET" --series "$SERIES" --baseline "$FIRST" --block 24 --scratch "$SCRATCH"
+```
+
+Use the absolute paths from the assignment. `ID` is the window ID, for
+example `w08`. Set `SCRATCH` to a separate private recovery path. Export
+the required controls below. After reviewing the resulting print and
+updating its editor sheet, verify it with
+`timeout 370 "$P" -B take.py --wait 145 --source "$SOURCE" verify "$ID" --series "$SERIES"`.
+Never start a duplicate of a running cycle.
+
 Run these commands in the film checkout with its matching calibration
 files. The hound in w06 needs the measured header at compile time. The
 first cat scene reads `$WORK/w07-study/dare.curves` at launch. Its reply
