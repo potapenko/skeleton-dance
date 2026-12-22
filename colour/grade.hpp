@@ -80,7 +80,14 @@ struct Light {
     }
 };
 
-inline Light lighting(const Section& s,float x,float y,float panX,float panY,float pose) {
+struct Disc {
+    double x=0,y=0,radius=0,exposure=0;
+    bool moved(const Disc& other)const{
+        return x!=other.x||y!=other.y||radius!=other.radius;
+    }
+};
+
+inline Light lighting(const Section& s,float x,float y,float panX,float panY,float pose,Disc disc) {
     Light v;
     const float groundY=y-panY;
     auto lunar=[&](float u,float r,float radius){
@@ -91,7 +98,8 @@ inline Light lighting(const Section& s,float x,float y,float panX,float panY,flo
     switch(s.set){
         case Set::paper:case Set::dawn:return v;
         case Set::moon:
-            if(pose<561.f){
+            if(disc.radius>0)lunar(disc.x,disc.y,disc.radius);
+            else if(pose<561.f){
                 // Follow the opening of the field of view. As the owl
                 // shrinks its pupil highlights must stay distinct.
                 float t=soft(526,561,pose);
@@ -113,6 +121,8 @@ inline Light lighting(const Section& s,float x,float y,float panX,float panY,flo
             v.earth=soft(171,236,y)*(1.f-.90f*v.rock);
             v.lift=46*spot(x,y,184,239,154,48)+18*spot(x,y,354,283,105,50);
             v.shade=1.f-.37f*soft(249,347,y)-.20f*roof;
+            // Backlit mist between the split rails and the horizon.
+            v.warm=soft(152,194,y)*soft(245,215,y);
             break;
         }
         case Set::cats:{
@@ -124,6 +134,9 @@ inline Light lighting(const Section& s,float x,float y,float panX,float panY,flo
                 spot(x,y,239,245,81,101),spot(x,y,358,245,76,101)});
             v.earth=soft(171,228,y)*(1.f-v.rock);
             v.shade=1.f-.21f*contact-.14f*soft(239,315,y);
+            // One continuous patch of sky behind bodies, whiskers and
+            // the gaps between feet. Keep the dark foreground beneath it.
+            v.warm=soft(12,70,y)*soft(242,201,y);
             v.lift=22*spot(x,y,87,231,94,63)+15*spot(x,y,407,235,104,51);
             break;
         }
@@ -184,6 +197,10 @@ public:
         return cairo_image_surface_get_data(plane.get());
     }
     int stride()const {return cairo_image_surface_get_stride(plane.get());}
+    bool covers(const Sheet& frame)const{
+        return cairo_image_surface_get_width(plane.get())==frame.width&&
+               cairo_image_surface_get_height(plane.get())==frame.height;
+    }
 };
 
 class Grade {
@@ -196,6 +213,7 @@ class Grade {
     std::array<Light,columns*rows> field{};
     float previousX=0,previousY=0,previousPose=-1;
     int start=-1;
+    Disc previousDisc;
 
     RGB paint(RGB c,Light t,const Section& s) const {
         const float y=.2126f*c.r+.7152f*c.g+.0722f*c.b;
@@ -205,8 +223,10 @@ class Grade {
         float light=t.moon*soft(103,196,y)*soft(-4,13,c.g-c.b);
         float rock=t.rock;
         if(s.set==Set::chapel){
-            ivory*=soft(199,244,y);
-            light*=soft(104,208,y);
+            // The lit clock and the opening under the bell can overlap
+            // the moon. Solid plaster never receives the lunar pigment.
+            ivory*=soft(199,244,y)*(1.f-rock);
+            light*=soft(104,208,y)*(1.f-rock);
         }
         const float surface=t.earth*(1.f-.78f*rock);
         const float lawn=surface*(.39f+.61f*soft(-7,12,c.g-c.r));
@@ -226,6 +246,24 @@ class Grade {
         // in the new hue. A low-value silhouette stays substantially ink.
         RGB backdrop=mix(c,environment,.88f);
         RGB result=mix(c,backdrop,soft(4,27,y));
+        if(s.set==Set::cats){
+            float keep=t.warm*soft(15,35,y)*(.96f-.71f*soft(67,135,y));
+            float luma=.2126f*result.r+.7152f*result.g+.0722f*result.b;
+            result=result+RGB{.68f,1.066f,1.23f}*(keep*std::max(0.f,y-luma));
+        }
+        if(s.set==Set::chapel){
+            // Equal-luma plaster and slate can contain opposing channel
+            // slopes. Carry each pigment through its own continuous curve.
+            auto hinge=[](float z){
+                if(z<-16.f)return 0.f;
+                return z>16.f?z:(z+16.f)*(z+16.f)/64.f;
+            };
+            RGB wall{4.f+.21f*c.r+.65f*hinge(c.r-114.f),
+                     4.f+.34f*c.g+.40f*hinge(c.g-82.f),
+                     4.f+.50f*c.b+.42f*hinge(c.b-76.f)};
+            result=result+RGB{25,31,30}*(t.warm*soft(80,170,y));
+            result=mix(result,wall,rock*soft(25,46,y)*(1.f-soft(200,236,y)));
+        }
         result=mix(result,c,ivory);
         result=mix(result,mix(c,gold(y+t.disc),.93f),light);
         return result;
@@ -260,8 +298,16 @@ class Grade {
                 throw std::runtime_error("Cannot save drawing witness");
         }
     }
+    static void overlay(Sheet& plate,const Sheet& front){
+        Layer restore(plate.ctx);
+        cairo_identity_matrix(plate.ctx);
+        cairo_set_source_surface(plate.ctx,front.surface,0,0);
+        cairo_paint(plate.ctx);
+        plate.check();
+    }
 public:
     explicit Grade(int h):finish(h*61/45,h){
+        if(h<=0||h%90)throw std::runtime_error("Expected a multiple of the 90-row witness");
         if(const char* file=std::getenv("PLAYPHRASEME_UNGRADED")){
             witness.reset(std::fopen(file,"wbx"));
             if(!witness)throw std::runtime_error("Choose a fresh drawing witness");
@@ -270,9 +316,36 @@ public:
     Sheet& expose(Sheet& source,const Cue& cue,Point camera,
                   const Coverage* actor=nullptr) {
         if(source.width!=finish.width||source.height!=finish.height||
-           source.width%122||source.height%90||source.width/122!=source.height/90)
-            throw std::runtime_error("Colour pass requires the registered 61:45 field");
+           (actor&&!actor->covers(source)))
+            throw std::runtime_error("Unregistered source or actor coverage");
         original(source);
+        return illuminate(source,cue,camera,actor,nullptr,{});
+    }
+    Sheet& layers(Sheet& plate,Sheet& front,const Cue& cue,
+                  const Coverage* walls=nullptr,Disc disc={}){
+        if(plate.width!=finish.width||plate.height!=finish.height||
+           front.width!=finish.width||front.height!=finish.height||
+           (walls&&!walls->covers(plate)))
+            throw std::runtime_error("Unregistered foreground");
+        // The flashes before the owl comes into view are exposures in
+        // their own right. Leave both the dark and light holds intact.
+        const bool hold=disc.radius>0&&disc.exposure<=512.;
+        if(witness||hold){
+            finish.copy(plate);
+            overlay(finish,front);
+            original(finish);
+            if(hold)return finish;
+        }
+        auto& result=illuminate(plate,cue,{0,0},nullptr,walls,disc);
+        if(&result==&plate)finish.copy(plate);
+        overlay(finish,front);
+        return finish;
+    }
+private:
+    Sheet& illuminate(Sheet& source,const Cue& cue,Point camera,
+                      const Coverage* actor,const Coverage* walls,Disc disc) {
+        if(source.width%122||source.height%90||source.width/122!=source.height/90)
+            throw std::runtime_error("Colour pass requires the registered 61:45 field");
         auto step=std::upper_bound(sections.begin(),sections.end(),cue.drawing,
             [](int f,const Section& s){return f<s.first;});
         if(step==sections.begin())throw std::runtime_error("No colour section");
@@ -283,10 +356,12 @@ public:
         const float panX=float(s.set==Set::solo?1350.-camera.x:camera.x);
         const float panY=float(camera.y);
         float time=(s.set==Set::home||s.set==Set::returning||
-                    (s.set==Set::moon&&cue.drawing<562))?float(cue.pose()):0.f;
-        if(start!=s.first||panX!=previousX||panY!=previousY||time!=previousPose){
+                    (s.set==Set::moon&&disc.radius<=0&&cue.drawing<562))?float(cue.pose()):0.f;
+        if(start!=s.first||panX!=previousX||panY!=previousY||time!=previousPose||
+           disc.moved(previousDisc)){
             for(int y=0;y<rows;++y)for(int x=0;x<columns;++x)
-                field[y*columns+x]=lighting(s,4*x,4*y,panX,panY,float(cue.pose()));
+                field[y*columns+x]=lighting(s,4*x,4*y,panX,panY,float(cue.pose()),disc);
+            previousDisc=disc;
             start=s.first;previousX=panX;previousY=panY;previousPose=time;
         }
         const int h=source.height,d=h/90;
@@ -294,6 +369,8 @@ public:
         uint32_t* out=reinterpret_cast<uint32_t*>(finish.data());
         const auto* mask=actor?actor->pixels():nullptr;
         const int stride=actor?actor->stride():0;
+        const auto* church=walls?walls->pixels():nullptr;
+        const int pitch=walls?walls->stride():0;
         for(int y=0;y<h;++y){
             const Light* line=field.data()+(y/d)*columns;
             float f=(y%d+.5f)/d;
@@ -305,6 +382,7 @@ public:
                     float u=(x-j*d+.5f)/d;
                     auto pos=a*(1-u)+b*u;
                     if(mask)pos.moon*=1.f-mask[stride*y+x]/255.f;
+                    if(church)pos.rock=church[pitch*y+x]/255.f;
                     auto pixel=*in++;
                     // Preserve photographic black and the darkest ink
                     // exactly, without introducing texture inside a hold.

@@ -79,6 +79,60 @@ contours remain at native resolution. Check close-up surfaces, contours
 against the sky, teeth, eyelids, fingers and spaces between legs at
 normal speed and on adjacent pictures. Never use a whole-frame blur.
 
+## Keep foreground light and depth independent
+
+The same brightness can belong to the moon, an eyelid or a wall. An
+overall colour transform flattened the owl's breast, tinted a glint,
+lost contrast on the church roof and let a cat's tail join the sky.
+
+- For the pullback, flight and grasp, draw the perch and sky on their
+  own sheet. The camera used for the drawing supplies the centre,
+  radius and held exposures of the disc. The bird, eyes, beak, moving
+  twigs, reaching hand and flying shapes are drawn on transparency by
+  the same C++ actors. Composite them after lighting the set. The two
+  brief changes in the dark keep their original exposure.
+- For the church, isolate the projected building through the depth
+  model. Preserve the open gaps of the tower and the contour of the
+  slate. Carry the red, green and blue gradients through separate
+  continuous curves. Two nearby plaster colours can have nearly equal
+  luma but different channel slopes. Keep enough light across the
+  distant fence to read its three rails. Place the live clock, moving
+  wind, reeds and animals on top.
+- In the cat scenes let the same field of light continue behind both
+  cats and through their openings. Preserve a greater share of the
+  original midtone luminance at the height of the actors. Check the
+  thin whiskers, clear sky beside the elbow, contact under the heel and
+  six transverse cuts through the tail. A bright patch painted inside
+  a hole would slide with the cat.
+
+On a separated shot, the ungraded witness sees both sheets in their
+original order before the light pass. A later layer must never tint a
+previously opaque actor. The small synthetic test covers full opacity,
+uncovered pixels, the moon's held position, opposing plaster slopes,
+separation of ink from sky and rejection of the wrong camera grid.
+
+### Replay the native material regressions
+
+When changing the colour of these sets, run the following check on the
+production machine after the new shots are encoded. Set `REJECTED` to
+the earlier failed colour directory containing the same underlying
+drawings and `PACKET` to the verified first cat packet. Use the
+existing take history for the earlier breast, wall and ground faults.
+The checks compare direct 2160p pictures on the original timeline.
+The negative control must reproduce the named fault. A missing film
+or a program failure cannot stand in for that observation.
+
+```sh
+timeout 1250 "$P" -B serial.py --wait 900 315 "$P" -B colour/test-colour.py surfaces \
+  --prints "$PRINTS" --rejected "$REJECTED" --takes "$HISTORY/takes" --packet "$PACKET"
+```
+
+Inspect both the decoded detail and the neighbouring shots in motion.
+Keep the other scene tests, including the printed title, contacts and
+hands, in their assignment procedures. For a join, pair each example
+with the preceding frame from the same printing. Mixing a new
+background with a rejected actor changes the ink measurement.
+
 ## Try a single exposure
 
 For a first projection you need only the film source, its measured

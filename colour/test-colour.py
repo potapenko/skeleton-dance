@@ -119,6 +119,64 @@ int main(){
     assert(pair(slab,136) && pair(reveal,154));
     for(int y=147;y<172;++y)for(int x=120;x<160;++x)
         assert(slab[y*488+x]==reveal[y*488+x+18]);
+    // The amber moon must not tint a glint or flatten the bird's ink.
+    // A hold can fall on the next raw drawing number during the pull.
+    Sheet plate(488,360),front(488,360);
+    Brush(plate.ctx).paint(0xfff8d1);
+    auto* cast=reinterpret_cast<uint32_t*>(front.data());
+    cast[200*488+244]=0xff19122c;
+    cast[200*488+245]=0xffffffff;
+    cast[200*488+246]=0xffd79854;
+    cairo_surface_mark_dirty(front.surface);
+    auto row=[&](int drawing,colour::Disc disc){
+        auto& out=grade.layers(plate,front,{0,drawing,0,2,true},nullptr,disc);
+        auto ptr=reinterpret_cast<uint32_t*>(out.data())+200*488;
+        for(int n=244;n<247;++n)assert(ptr[n]==cast[200*488+n]);
+        return ptr[247];
+    };
+    assert(row(513,{243,169,600,512})==0xfffff8d1);
+    const auto disc=row(530,{243,169,362,530});
+    assert(disc!=0xfffff8d1);
+    assert(row(531,{243,169,362,530})==disc);
+    assert(row(531,{229,312,134,531.5})!=disc);
+    assert(row(530,{243,169,362,530})==disc);
+    // A photographically near-equal pair of wall values retains a red
+    // slope even when it would collapse in luma. Check a hole in the
+    // architecture separately with the same lunar colour on both sides.
+    colour::Coverage wall(plate);
+    cairo_rectangle(wall.context(),306,79,2,1);
+    cairo_rectangle(wall.context(),370,188,20,40);
+    cairo_fill(wall.context());
+    auto stone=reinterpret_cast<uint32_t*>(plate.data());
+    stone[188*488+379]=0xffaf92a2;
+    stone[216*488+379]=0xff9f98a8;
+    cairo_surface_mark_dirty(plate.surface);
+    auto& house=grade.layers(plate,front,{0,1160,0,2,true},&wall);
+    auto pixel=[&](int x,int y){
+        return colour::rgb(reinterpret_cast<uint32_t*>(house.data())[y*488+x]);
+    };
+    assert(pixel(379,188).r-pixel(379,216).r>=12.f);
+    assert(pixel(308,79).r>pixel(306,79).r+50.f);
+    assert(pixel(308,79).r>pixel(308,79).b+30.f);
+    assert(stone[79*488+306]==0xfffff8d1);
+    // In the cat set, a deep blue lit branch must remain distinct from
+    // the stroke of a whisker or the fur around it.
+    set(44,83,0xff4c3775);
+    set(45,83,0xff100f1a);
+    set(374,150,0xff9469b5);
+    cairo_surface_mark_dirty(sheet.surface);
+    auto backdrop=sample(1590,{0,0});
+    auto luma=[&](int x,int y){
+        auto c=colour::rgb(backdrop[488*y+x]);
+        return .2126f*c.r+.7152f*c.g+.0722f*c.b;
+    };
+    assert(luma(44,83)>55 && luma(45,83)<25 && luma(374,150)>82);
+    Sheet wrong(244,180);
+    colour::Coverage other(wrong);
+    bool caught=false;
+    try{grade.layers(plate,front,{0,1159,0,2,true},&other);}
+    catch(const std::runtime_error&){caught=true;}
+    assert(caught);
 }
 '''
 
@@ -154,4 +212,73 @@ class GradeTests(unittest.TestCase):
                     "-I",ROOT/"engine",p/"fixture.cpp",*shlex.split(flags),"-o",p/"check"],65,small=True)
             compute([p/"check"],18,small=True)
 
-if __name__=="__main__":unittest.main()
+def surfaces(argv):
+    """Replay the earlier failure and the final native colour pass in sequence."""
+    import argparse
+    import re
+    import sys
+    from media import sha
+
+    parser=argparse.ArgumentParser(description="Check the coloured owl, church and cats")
+    for key in ("prints","rejected","takes","packet"):
+        parser.add_argument("--"+key,type=Path,required=True)
+    data=parser.parse_args(argv)
+    current,previous,series,packet=(p.resolve(strict=True) for p in
+                                    (data.prints,data.rejected,data.takes,data.packet))
+    if current==previous:
+        raise ValueError("Keep the earlier printing separate")
+    film=ROOT/"films/skeleton-dance"
+    records={}
+    for key in ("w02","w03","w04","w05","w07"):
+        for folder in (current,previous):
+            d=folder/key
+            receipt=read(d/"render.json")
+            if (receipt["assignment"]["id"]!=key or receipt["rehearsal"] or
+                receipt["candidate"]!=sha(d/"picture.mp4")):
+                raise ValueError("Expected a complete colour print for "+key)
+            records[(folder,key)]=receipt
+        if records[current,key]["before"]!=records[previous,key]["before"]:
+            raise ValueError("The two colours must cover the same drawing for "+key)
+
+    def take(key,index):
+        return series/key/f"pass-{index:04d}/print/picture.mp4"
+
+    def inspect(key,program,signatures,*arguments,earlier=None):
+        prior=earlier or previous/key/"picture.mp4"
+        paths=(prior,current/key/"picture.mp4")
+        for index,path in enumerate(paths):
+            argv=[path if x is None else x for x in arguments]
+            result=subprocess.run([sys.executable,"-B",film/program,*argv],
+                        capture_output=True,text=True,timeout=145)
+            report=result.stdout+result.stderr
+            if index==0:
+                # A missing packet, decoder failure or crash is not a
+                # reproduction of a known defect.
+                if (result.returncode!=1 or "Traceback" in report or
+                        any(not re.search(s,report) for s in signatures)):
+                    raise ValueError(f"Recheck earlier {program}\n{report}")
+            elif result.returncode:
+                raise ValueError(f"Reopen {program}\n{report}")
+            else:
+                print("Verified",key,program,flush=True)
+
+    inspect("w02","units/owl/check-plumage.py",["failed profiles"],None,
+            earlier=take("w02",4))
+    inspect("w03","windows/w03/check-light.py",
+            [r"breast \d+ outside limits",r"profile \d+ outside limits"],None)
+    inspect("w04","windows/w04/check-feather-light.py",
+            ["failed measurements","breast"],None)
+    inspect("w05","windows/w05/check-light.py",["Inspect east, slate"],take("w05",3),None)
+    inspect("w05","windows/w05/check-ground.py",["Revisit rail-contrast"],take("w05",5),None)
+    inspect("w07","windows/w07/check-fur.py",
+            [r"FAIL +\d+ +right whisker width",r"FAIL +\d+ +missing sky beside elbow",
+             r"FAIL +\d+ +tail core error"],
+            "--packet",packet,"--picture",None)
+
+
+if __name__=="__main__":
+    import sys
+    if sys.argv[1:2]==["surfaces"]:
+        surfaces(sys.argv[2:])
+    else:
+        unittest.main()

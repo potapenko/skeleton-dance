@@ -70,6 +70,24 @@ def compile_grade(plan,unit,folder,size,recipe):
     require(not (ROOT/"engine/program.hpp").exists(),"Unexpected global programme")
     shots=unit.folder.parent.parent/"units"
     source=""
+    perch=unit.name in ("w02","w03","w04")
+    if perch:
+        # Run each scene with its actor, eyes and crossings on a clear sheet.
+        # The original sky and supporting bough are exposed below it.
+        source+=include(shots/"owl/perch.hpp")+'''
+namespace owl {
+struct ClearPerch : Perch {
+    using Perch::Perch;
+    void sky(){
+        Layer keep(c);
+        cairo_set_operator(c,CAIRO_OPERATOR_CLEAR);
+        cairo_paint(c);
+    }
+    void bough(){}
+};
+}
+#define Perch ClearPerch
+'''
     if "lawn" in plan.window_rows[unit.name].get("uses",[]):
         # Extend the existing stage before the actor is drawn. The native
         # drawing and its private curves remain the same in both editions.
@@ -85,6 +103,7 @@ def compile_grade(plan,unit,folder,size,recipe):
         if solo:source+="        p.x=1350.-p.x;\n"
         source+="        playphraseme::colour::baseMarks(c,p);\n    }\n};\n}\n"
     source+="#define assignment playphraseme_original\n"+include(unit.folder/"program.hpp")+"#undef assignment\n"
+    if perch:source+="#undef Perch\n"
     lens,position="","playphraseme::Point{0,0}"
     if unit.name in ("w11","w12"):
         source+=include(shots/"lawn/plate.hpp")
@@ -95,9 +114,44 @@ def compile_grade(plan,unit,folder,size,recipe):
         position="cue.drawing<7807 ? world.at(cue) : playphraseme::Point{0,0}"
     source+='#include "grade.hpp"\nnamespace assignment {\nclass Player {\n'
     source+='    playphraseme_original::Player stage;\n    playphraseme::colour::Grade colour;\n    '+lens+'\n'
-    source+='public:\n    explicit Player(int h):stage(h),colour(h) {}\n'
+    if perch:
+        plates="    playphraseme::Sheet sky;\n"
+        ctor=",sky(h*61/45,h) { cairo_scale(sky.ctx,h/360.,h/360.); }"
+    elif unit.name=="w05":
+        plates="    playphraseme::colour::Coverage church;\n"
+        ctor=''',
+        church(stage.still) {
+        midnight::Stage(church.context(),true,{}).paint(true,"church");
+    }'''
+    else:plates,ctor=""," {}"
+    source+=plates+'public:\n    explicit Player(int h):stage(h),colour(h)'+ctor+'\n'
     source+='    playphraseme::Sheet& draw(const playphraseme::Cue& cue) {\n'
-    source+='        auto& original=stage.draw(cue);\n'
+    if perch:
+        frame={"w02":"(cue.drawing>=480&&cue.drawing<=483)?cue.drawing:owl::pullTime(cue.pose())",
+               "w03":"cue.pose()","w04":"865."}[unit.name]
+        source+='        owl::Camera view('+frame+');\n'
+        source+='''
+        owl::Direction light;
+        owl::Perch perch(sky.ctx,view,light);
+        perch.sky();
+        perch.bough();
+        // On the retreat the original clock exposes a held pair before
+        // each advance. The light shares its measured disc, even then.
+        auto& result=colour.layers(sky,stage.draw(cue),cue,nullptr,
+                                   {view.x,view.y,view.r,view.f});
+'''
+    elif unit.name=="w05":
+        source+='''
+        auto& front=stage.frame;
+        {
+            playphraseme::Layer clear(front.ctx);
+            cairo_set_operator(front.ctx,CAIRO_OPERATOR_CLEAR);
+            cairo_paint(front.ctx);
+        }
+        stage.live(front.ctx,cue.drawing==1437?279.:cue.pose()-1158.,{});
+        auto& result=colour.layers(stage.still,front,cue,&church);
+'''
+    else:source+='        auto& original=stage.draw(cue);\n'
     if unit.name in ("w09","w10"):
         # Only the actor can tell us which part of the disc is covered.
         source+='''        using playphraseme::colour::Coverage;
@@ -122,7 +176,7 @@ def compile_grade(plan,unit,folder,size,recipe):
             }else flight::Passage(c,style,f).through();
 '''
         source+='        }\n        auto& result=colour.expose(original,cue,'+position+',mask.get());\n'
-    else:
+    elif not perch and unit.name!='w05':
         source+='        auto& result=colour.expose(original,cue,'+position+');\n'
     if unit.name=="w14":
         # A warm skull crosses the equally warm moon in both directions.
