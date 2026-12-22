@@ -191,6 +191,15 @@ a required detail in a private test and prove the new reading rejects
 it. In w12 this separated the skull and hand from the fence and stone.
 The [repeat rule](specs/windows.md) applies to every subsequent repair.
 
+At 5759–5762 the exposed backs of the two cats stay pale under the
+falling coats. The right back can pick up the moon's gold when the
+colour calculation treats both surfaces as the same material. Inspect
+the whole arch and its outline, including the moon visible below the
+tail. Check the interior of the right shoulder separately at camera
+columns 382–393 and rows 99–108. The shoulder stays light through both
+sides of 5761. Follow it again as the empty coat descends. Keep the
+three stone readings independent of this colour check.
+
 At 9947 the first description suggested a turn to screen right.
 Both contributors independently found the two visible sockets and the
 closed tooth line. The shoulders tilt while the heads keep facing front.

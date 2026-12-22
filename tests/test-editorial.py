@@ -500,6 +500,20 @@ class ProjectorQueueTests(unittest.TestCase):
 
 class EncodedJoinTests(unittest.TestCase):
     @patch("builtins.print")
+    def test_stable_stones_do_not_clear_the_gold_on_the_right_cat(self,_):
+        from joins import check_pale_coat
+        views=np.full((8,360,488,3),(117,196,237),np.uint8)
+        views[:4,99:109,382:394]=(210,242,252)
+        self.assertEqual(check_pale_coat(views),[])
+        for n in range(4):
+            wrong=views.copy()
+            wrong[n,99:109,382:394]=(117,196,237)
+            self.assertEqual(check_pale_coat(wrong),
+                             [f"{5759+n} check the pale cat against the moon"])
+        with self.assertRaises(ValueError):
+            check_pale_coat(views[:3])
+
+    @patch("builtins.print")
     def test_rail_does_not_drag_the_rider_across_the_clearing(self,_):
         from joins import TRAVEL,check_set,lead,delta
         from measure import cv

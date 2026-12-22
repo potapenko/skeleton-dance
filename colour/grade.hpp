@@ -117,7 +117,6 @@ inline Light lighting(const Section& s,float x,float y,float panX,float panY,flo
         }
         case Set::cats:{
             lunar(443,72,74);
-            v.moon*=1.f-soft(2435,2492,pose);
             // Keep cool reflections on the sides of the three foreground
             // stones. The sky remains continuous through both cats.
             float contact=soft(161,215,y)*soft(308,269,y);
@@ -164,6 +163,28 @@ inline Light lighting(const Section& s,float x,float y,float panX,float panY,flo
     }
     return v;
 }
+
+// Draw the performer again as coverage only. The colour transform
+// can then distinguish identical original pigments in front of the moon
+// and on the disc. The matte is local to one cue and never resampled.
+class Coverage {
+    std::unique_ptr<cairo_surface_t,decltype(&cairo_surface_destroy)> plane;
+    std::unique_ptr<cairo_t,decltype(&cairo_destroy)> pencil;
+public:
+    explicit Coverage(const Sheet& sheet):
+        plane(cairo_image_surface_create(CAIRO_FORMAT_A8,sheet.width,sheet.height),
+              cairo_surface_destroy),pencil(cairo_create(plane.get()),cairo_destroy) {
+        cairo_scale(pencil.get(),sheet.width/488.,sheet.height/360.);
+    }
+    cairo_t* context()const {return pencil.get();}
+    const uint8_t* pixels()const {
+        cairo_surface_flush(plane.get());
+        if(cairo_status(pencil.get())||cairo_surface_status(plane.get()))
+            throw std::runtime_error("Incomplete actor coverage");
+        return cairo_image_surface_get_data(plane.get());
+    }
+    int stride()const {return cairo_image_surface_get_stride(plane.get());}
+};
 
 class Grade {
     Ramp sky{night},masonry{stone},grass{meadow},gold{moon},sun{sunrise};
@@ -246,7 +267,8 @@ public:
             if(!witness)throw std::runtime_error("Choose a fresh drawing witness");
         }
     }
-    Sheet& expose(Sheet& source,const Cue& cue,Point camera) {
+    Sheet& expose(Sheet& source,const Cue& cue,Point camera,
+                  const Coverage* actor=nullptr) {
         if(source.width!=finish.width||source.height!=finish.height||
            source.width%122||source.height%90||source.width/122!=source.height/90)
             throw std::runtime_error("Colour pass requires the registered 61:45 field");
@@ -260,7 +282,7 @@ public:
         // 1350. The later roll already gives the left camera position.
         const float panX=float(s.set==Set::solo?1350.-camera.x:camera.x);
         const float panY=float(camera.y);
-        float time=(s.set==Set::home||s.set==Set::cats||s.set==Set::returning||
+        float time=(s.set==Set::home||s.set==Set::returning||
                     (s.set==Set::moon&&cue.drawing<562))?float(cue.pose()):0.f;
         if(start!=s.first||panX!=previousX||panY!=previousY||time!=previousPose){
             for(int y=0;y<rows;++y)for(int x=0;x<columns;++x)
@@ -270,6 +292,8 @@ public:
         const int h=source.height,d=h/90;
         const uint32_t* in=reinterpret_cast<uint32_t*>(source.data());
         uint32_t* out=reinterpret_cast<uint32_t*>(finish.data());
+        const auto* mask=actor?actor->pixels():nullptr;
+        const int stride=actor?actor->stride():0;
         for(int y=0;y<h;++y){
             const Light* line=field.data()+(y/d)*columns;
             float f=(y%d+.5f)/d;
@@ -280,6 +304,7 @@ public:
                 for(int x=j*d;x<(j+1)*d;++x){
                     float u=(x-j*d+.5f)/d;
                     auto pos=a*(1-u)+b*u;
+                    if(mask)pos.moon*=1.f-mask[stride*y+x]/255.f;
                     auto pixel=*in++;
                     // Preserve photographic black and the darkest ink
                     // exactly, without introducing texture inside a hold.

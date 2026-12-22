@@ -27,7 +27,7 @@ int main(){
     set(203,225,0xff05051b);
     set(204,225,0xfffff1cb);
     set(205,225,0xff05051b);
-    set(443,72,0xfffcf8da);
+    for(int x=438;x<449;++x)set(x,72,0xfffcf8da);
     cairo_surface_mark_dirty(sheet.surface);
     std::vector<uint32_t> original(cells,cells+488*360);
     colour::Grade grade(360);
@@ -49,6 +49,28 @@ int main(){
     auto moon=colour::rgb(near[488*72+443]);
     assert(sky.b>sky.g && sky.g>sky.r);
     assert(moon.r>moon.g && moon.g>moon.b+30);
+    // The disc and the pale cat can have identical input colours.
+    // Move two opaque limbs across the disc with a clear gap between.
+    for(int shift:{0,2}){
+        colour::Coverage matte(sheet);
+        auto* c=matte.context();
+        cairo_rectangle(c,439+shift,71,2,3);
+        cairo_rectangle(c,443+shift,71,2,3);
+        cairo_fill(c);
+        auto& picture=grade.expose(sheet,{0,2301,0,2,true},{0,0},&matte);
+        auto row=reinterpret_cast<uint32_t*>(picture.data())+488*72;
+        for(int x=438;x<449;++x){
+            const bool bone=(439+shift<=x && x<441+shift)||(443+shift<=x && x<445+shift);
+            if(bone)assert(colour::rgb(row[x]).b>205);
+            else assert(row[x]==near[488*72+x]);
+        }
+    }
+    // A camera approach cannot recolour the exposed part of the moon.
+    assert(sample(2501,{0,0})[488*72+443]==near[488*72+443]);
+    // The distant marker ends well above the apron.
+    const auto yard=sample(3113,{0,0});
+    auto below=colour::rgb(yard[488*236+237]);
+    assert(below.g>below.r+23);
     assert(colour::rgb(a[488*225+204]).g>205);
     assert(colour::rgb(a[488*225+203]).g<18 && colour::rgb(a[488*225+205]).g<18);
     auto gap=colour::rgb(near[488*200+141]);

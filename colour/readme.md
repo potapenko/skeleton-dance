@@ -37,6 +37,15 @@ morning. Ink and ivory retain the light already on the character.
 The limit between materials is a smooth influence on the existing
 pigment. A screen region alone cannot create a bone or fill a hole.
 
+When the cats jump out of their coats, the right cat crosses the moon.
+A colour key alone made the shoulder take on the disc's gold. The player
+now projects the live contour into a temporary alpha channel using the
+same cue, including the recoil and the return of the coat. Only uncovered
+moonlight receives the gold. The same rule protects the skeleton during
+the approach. When the thrown skull crosses the disc in the later shot,
+its own trajectory and outline protect the ivory. No earlier frame or
+hand-painted mask is needed.
+
 Each row of `sections` gives the first **original drawing**, the set,
 its horizon and four gains for sky, stone, grass and reflected light.
 Consecutive actions on the same set share a recipe. Titles, protected

@@ -83,7 +83,32 @@ def compile_grade(plan,unit,folder,size,recipe):
     source+='public:\n    explicit Player(int h):stage(h),colour(h) {}\n'
     source+='    playphraseme::Sheet& draw(const playphraseme::Cue& cue) {\n'
     source+='        auto& original=stage.draw(cue);\n'
-    source+='        auto& result=colour.expose(original,cue,'+position+');\n'
+    if unit.name in ("w09","w10"):
+        # Only the actor can tell us which part of the disc is covered.
+        source+='''        using playphraseme::colour::Coverage;
+        std::unique_ptr<Coverage> mask;
+        double f=cue.pose();
+        if(f>2272. && (f<2332. || f>2434.)){
+            mask=std::make_unique<Coverage>(original);
+            auto* c=mask->context();
+            cats::Style style;
+            style.flat=true;
+'''
+        if unit.name=="w09":
+            source+='''            if(f<2277.)w09::Recoil(c).face(style,f,true);
+            else cats::Cat(c,style,f,true).perform();
+'''
+        else:
+            source+='''            if(f<=2302.)cats::Cat(c,style,f,true).perform();
+            else if(f<2332.)flight::Escape(c,style,f,true).run();
+            else if(f<2530.){
+                flight::Performance(c,style,f).play();
+                if(f>2509.)flight::Rush(c,style,f,flight::RushPose::sample(f)).play();
+            }else flight::Passage(c,style,f).through();
+'''
+        source+='        }\n        auto& result=colour.expose(original,cue,'+position+',mask.get());\n'
+    else:
+        source+='        auto& result=colour.expose(original,cue,'+position+');\n'
     if unit.name=="w14":
         # A warm skull crosses the equally warm moon in both directions.
         # Replay just that drawing on transparency to protect its ivory.

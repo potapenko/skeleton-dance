@@ -65,6 +65,21 @@ def check_stones(images, n):
     return faults
 
 
+def check_pale_coat(images):
+    """The right cat's raised back crosses a gold disc on a true hold."""
+    require(len(images)==8,"Include the entrance and release of the pale coats")
+    faults=[]
+    for n,image in enumerate(images[:4],5759):
+        # Sample inside the back, away from the moving empty sleeve.
+        # Darkness can hide a missing cat. Gold is bright but loses blue.
+        patch=roi(image,(382,99,394,109))
+        blue,green,red=np.median(patch,axis=(0,1))
+        print(f"{n}   right shoulder   RGB {red:.0f} {green:.0f} {blue:.0f}")
+        if red<210 or green<185 or blue<170 or red-blue>70:
+            faults.append(f"{n} check the pale cat against the moon")
+    return faults
+
+
 def check_pan(images,held,step):
     # Frame 6899 is the held camera. Predict each later view from the
     # measured roll, without fitting a new offset or moving the performer.
@@ -318,7 +333,8 @@ def compare(plan, movie, first, n, out):
             cells.append(np.vstack([labelled(top,f"Drawing {drawing}  /  Frame {begin+i}"),tile(frame)]))
         save(out/f"join-{n}.png",np.vstack((np.hstack(cells[:4]),np.hstack(cells[4:]))))
         if n==1604:return check_release(imgs)
-        if n in (4630,5280,5761):return check_stones(imgs,n)
+        if n in (4630,5280):return check_stones(imgs,n)
+        if n==5761:return check_stones(imgs,n)+check_pale_coat(imgs)
         if n==6902:
             require(ids[0]==2757 and ids[3]==2758,"Wrong camera phase at the step")
             return check_pan(imgs,refs[0],refs[1])
