@@ -306,7 +306,7 @@ class ProjectorQueueTests(unittest.TestCase):
                 (series/"pass-0002").mkdir()
                 yield
 
-            with patch.dict(sys.modules,{"serial":SimpleNamespace(reserve=changing_print)}), \
+            with patch.dict(sys.modules,{"serial":SimpleNamespace(reserve=changing_print,wait_seconds=int)}), \
                  patch.object(sys,"path",sys.path.copy()):
                 front=runpy.run_path(str(scripts/"take.py"))
             args=front["parse"](["--wait","12","--source","unneeded.webm","note","w08",
@@ -343,8 +343,9 @@ class ProjectorQueueTests(unittest.TestCase):
             fd=os.open(film,os.O_RDONLY)
             try:
                 fcntl.flock(fd,fcntl.LOCK_EX)
-                bad=attempt(151)
-                self.assertEqual(bad.returncode,2,bad.stderr)
+                for wait in (-1,901):
+                    bad=attempt(wait)
+                    self.assertEqual(bad.returncode,2,bad.stderr)
                 for wait in (0,1):
                     result=attempt(wait)
                     self.assertEqual(result.returncode,1,result.stderr)
@@ -353,6 +354,14 @@ class ProjectorQueueTests(unittest.TestCase):
                     self.assertFalse((folder/"scratch").exists())
             finally:
                 os.close(fd)
+            # A long queue allowance does not extend the child runtime
+            # or create another worker. The short checks above retain
+            # their immediate and one-second failure behaviours.
+            probe=[sys.executable,"-B",film/"serial.py","--wait","900","6",
+                   sys.executable,"-B","-c","print('one projection')"]
+            proof=subprocess.run(probe,cwd=film,capture_output=True,text=True,timeout=10)
+            self.assertEqual(proof.returncode,0,proof.stderr)
+            self.assertEqual(proof.stdout.strip(),"one projection")
 
 
 class EncodedJoinTests(unittest.TestCase):

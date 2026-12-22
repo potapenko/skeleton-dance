@@ -6,12 +6,12 @@ import sys
 
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT))
-from serial import reserve
+from serial import reserve,wait_seconds
 
 
 def parse(argv):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--wait",type=int,default=145,help="Wait up to 150 seconds before returning busy")
+    parser.add_argument("--wait",type=wait_seconds,default=145,help="Queue deadline in seconds (0–900)")
     parser.add_argument("--source",type=Path,required=True)
     commands=parser.add_subparsers(dest="command",required=True)
     for action in ("check-packet","story","cycle","verify","note"):
@@ -29,10 +29,7 @@ def parse(argv):
             sub.add_argument("--baseline",type=Path,required=True)
             sub.add_argument("--scratch",type=Path)
             sub.add_argument("--block",type=int,default=24)
-    args=parser.parse_args(argv)
-    if not 0<=args.wait<=150:
-        parser.error("Choose a queue wait between 0 and 150 seconds")
-    return args
+    return parser.parse_args(argv)
 
 
 def observed_pass(series):

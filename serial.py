@@ -11,6 +11,15 @@ root=Path(__file__).resolve().parent
 sys.path.insert(0,str(root/"engine"))
 from media import compute,media_slot
 
+MAX_WAIT=900
+
+
+def wait_seconds(text):
+    value=int(text)
+    if not 0<=value<=MAX_WAIT:
+        raise argparse.ArgumentTypeError(f"Choose a queue wait between 0 and {MAX_WAIT} seconds")
+    return value
+
 
 @contextlib.contextmanager
 def reserve(wait):
@@ -36,12 +45,12 @@ def reserve(wait):
 
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--wait",type=int,default=0,help="Maximum seconds to wait for the shared CPU")
+    cli.add_argument("--wait",type=wait_seconds,default=0,help="Queue deadline in seconds (0–900)")
     cli.add_argument("seconds",type=int,help="Maximum job runtime after acquiring the lane")
     cli.add_argument("command",nargs=argparse.REMAINDER)
     args=cli.parse_args()
-    if not args.command or not 1<=args.seconds<=2400 or not 0<=args.wait<=150:
-        cli.error("Supply a command, 1–2400 runtime seconds and 0–150 wait seconds")
+    if not args.command or not 1<=args.seconds<=2400:
+        cli.error("Supply a command and 1–2400 runtime seconds")
     os.umask(0o077)
     for key in ("OPENBLAS_NUM_THREADS","OMP_NUM_THREADS","VECLIB_MAXIMUM_THREADS",
                 "MKL_NUM_THREADS","RAYON_NUM_THREADS"):

@@ -107,6 +107,17 @@ updating its editor sheet, verify it with
 `timeout 370 "$P" -B take.py --wait 145 --source "$SOURCE" verify "$ID" --series "$SERIES"`.
 Never start a duplicate of a running cycle.
 
+When several contributors are projecting full scenes, a short wait can
+expire before the next opening. Both commands allow up to 900 seconds
+of queue time. This preserves one waiting request through a longer job.
+Check progress every two or three minutes. The queued process owns no
+picture slot while waiting. The runtime limit starts after acquisition.
+Include the wait in the outer timeout. For example, a 150-second isolated
+job can use `timeout 1070 "$P" -B serial.py --wait 900 150 COMMAND`. A
+window cycle can use `timeout 3350 "$P" -B take.py --wait 900` followed
+by the same source and cycle arguments. Keep one pending request per
+contributor, with the original guards, checks and recovery folder.
+
 To record a finding on the print you reviewed, use
 `timeout 325 "$P" -B take.py --wait 145 --source "$SOURCE" note "$ID" --series "$SERIES" --id "$ISSUE" --frame "$FRAME" --text "$OBSERVATION"`.
 Give the actual global frame, a unique short issue ID and the visible
