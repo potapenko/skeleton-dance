@@ -188,6 +188,23 @@ dark regions gives the wrong answer there. Check the eight 60 fps slots,
 including the last intermediate lift. Keep the roles in entrance order
 separate from the current left-to-right order of 1, 3, 4, 2.
 
+At 10846 the four dancers crouch before they spring apart. The stone
+and tree can match while the line suddenly thickens across four sets of
+ribs and hands. Compare drawings 4333–4335. On the camera grid use
+rows 218 through 352 and divide the row at columns 117, 243 and 364.
+Measure each position separately because the negative darkens to the
+right. Count the dark cores below 52 in the source and below 36 in the
+decoded colour print. Each column must also retain a highlight above
+165. These levels apply to this view alone.
+
+The source changes by less than a tenth in each position on the first
+step. An earlier print added more than two fifths of the previous ink
+area at every position. Flag an extra gain or loss above a quarter of
+the previous area. Test both the new drawing and the halfway lift at
+10847, then inspect the hand openings, lower ribs, teeth and toes in
+the full eight-frame strip. Never change the drawing to hit an area
+target. A count cannot tell which finger or opening is missing.
+
 Before agreeing on a handoff, have each contributor describe the poses
 from the photographs. Resolve contrary readings together. Pass the
 corrected wording to both sides. The source controls the action even if

@@ -57,6 +57,15 @@ repeated event and its intervening slots. Compare the same rules on the
 previous and new take in one run. Stop on a failed step, repair the cause
 and restart the entire sequence. Preserve the failing example.
 
+At a continuous handoff, compare the ink on each performer across the
+last support, first new drawing and first moving interval. Look at the
+ink under the light fill, the outline and the openings separately.
+Two figures can gain and lose the same area while the total stays
+unchanged. Compare changes in the original and the print in each
+position. Recheck both ends when a repair affects a whole shot.
+The [quartet check](first-wave.md#what-reaches-the-director) shows how
+to calibrate one view. Choose fresh regions for a different view.
+
 Repair the cause. Regenerate the affected prints and compare again.
 If a defect passed a test, add a check that rejects the faulty version.
 Keep all other controls. Correcting the ear must not move the eye.

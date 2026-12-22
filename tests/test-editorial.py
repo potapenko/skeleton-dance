@@ -441,6 +441,47 @@ class ProjectorQueueTests(unittest.TestCase):
 
 class EncodedJoinTests(unittest.TestCase):
     @patch("builtins.print")
+    def test_low_row_checks_each_figure_and_the_first_lift(self,_):
+        from joins import check_row_ink
+        # Darker at the right of the negative. The actual rise uncovers
+        # more of the hands on dancer 3, starting in the in-between.
+        original=np.full((4,360,488),110,np.uint8)
+        print_frames=np.full((8,360,488,3),124,np.uint8)
+        for j,x in enumerate((52,172,297,417)):
+            original[:,240:260,x:x+18]=180
+            print_frames[:,240:260,x:x+18]=212
+            original[:,270:310,x:x+14+j*3]=47
+            print_frames[:,270:310,x:x+20]=24
+        original[2:,270:310,317:337]=47
+        print_frames[3,270:310,317:327]=24
+        print_frames[4:,270:310,317:337]=24
+        self.assertEqual(check_row_ink(print_frames,original),[])
+        # Identical total ink, but opposite errors in two separate figures.
+        swapped=print_frames.copy()
+        swapped[2,270:310,72:82]=24
+        swapped[2,270:310,172:182]=124
+        self.assertEqual(swapped[2].sum(),print_frames[2].sum())
+        self.assertEqual(check_row_ink(swapped,original),
+                         [f"10846 changed ink on dancer {i} from the left" for i in (1,2)])
+        # A good anchor cannot hide an error one frame later.
+        delayed=print_frames.copy()
+        delayed[3,270:310,317:327]=124
+        self.assertEqual(check_row_ink(delayed,original),
+                         ["10847 changed ink on dancer 3 from the left"])
+        missed=print_frames.copy()
+        missed[1,270:310,417:437]=124
+        self.assertEqual(check_row_ink(missed,original),
+                         ["10845 missing light or ink on dancer 4 from the left"])
+        missed=print_frames.copy()
+        missed[2,:,364:]=0
+        self.assertEqual(check_row_ink(missed,original),
+                         ["10846 missing light or ink on dancer 4 from the left"])
+        with self.assertRaises(ValueError):
+            check_row_ink(print_frames[:3],original)
+        with self.assertRaises(ValueError):
+            check_row_ink(print_frames,np.full_like(original,110))
+
+    @patch("builtins.print")
     def test_static_graves_do_not_clear_a_bone_colour_jump(self,_):
         from joins import BONE_FIELDS,check_rib_light
         hold=np.zeros((8,360,488,3),np.uint8)

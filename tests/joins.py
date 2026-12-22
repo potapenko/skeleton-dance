@@ -155,6 +155,42 @@ def check_quartet(images,anchors):
     return faults
 
 
+def check_row_ink(images,anchors):
+    """Track each dancer's ink through the last crouch and start of the lift."""
+    require(len(images)==8 and len(anchors)==4,"Include the full rise from the low row")
+    # The right side of this negative is darker. Compare changes over
+    # time within each column, never raw totals across dancers or prints.
+    # The lower strip includes the feet and hands but excludes the stones.
+    edges=(0,117,243,364,488)
+
+    def ink(image,threshold):
+        strip=mono(image)[218:353]
+        columns=(strip[:,left:right] for left,right in zip(edges,edges[1:]))
+        return [np.count_nonzero(area<threshold) if area.size and area.max()>165 else 0
+                for area in columns]
+
+    original=np.array([ink(frame,52) for frame in anchors[:3]]).T
+    colour=np.array([ink(frame,36) for frame in images[:4]]).T
+    faults=[]
+    for dancer,((a,b,c),areas) in enumerate(zip(original,colour),1):
+        require(min(a,b,c)>0,"Missing light or ink on an original dancer")
+        # 10844 and 10845 approach the low pose. 10846 is exposure 4334.
+        # At 10847 the hands are already lifting towards exposure 4335.
+        early,before,after,lift=areas
+        if min(areas)==0:
+            faults.extend(f"{n} missing light or ink on dancer {dancer} from the left"
+                          for n,value in enumerate(areas,10844) if not value)
+            continue
+        if abs(before/early-1)>.25:
+            faults.append(f"10845 changed ink on dancer {dancer} from the left")
+        for frame,value,expected in ((10846,after,b),(10847,lift,(b+c)/2)):
+            change=value/before-expected/a
+            print(f"{frame}   dancer {dancer}   ink {before} to {value}   excess {change:+.3f}")
+            if abs(change)>.25:
+                faults.append(f"{frame} changed ink on dancer {dancer} from the left")
+    return faults
+
+
 # Inspect only visible, actor-free portions of the registered set.
 # The exposed flower stays put even when a stick crosses the trunk.
 YARD=(("flower",(14,179,69,232)),("cap",(9,94,65,154)))
@@ -274,6 +310,9 @@ def compare(plan, movie, first, n, out):
         if n==9947:
             require(ids==[3974,3974,3975,3975,3975,3976,3976,3977],"Changed first lift")
             return check_set(imgs,n)+check_quartet(imgs,refs)
+        if n==10846:
+            require(ids==[4333,4333,4334,4334,4335,4335,4335,4336],"Changed low row")
+            return check_set(imgs,n)+check_row_ink(imgs,refs)
         if n==17330:return check_set(imgs,n)+check_rib_light(imgs)
         if n in FIXED or n in TRAVEL:return check_set(imgs,n)
         require(n==2165,"A new continuation needs a review procedure")
