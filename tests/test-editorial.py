@@ -356,6 +356,24 @@ class ProjectorQueueTests(unittest.TestCase):
 
 
 class EncodedJoinTests(unittest.TestCase):
+    def test_shoulder_tilt_does_not_hide_an_eye(self):
+        from joins import check_quartet,bridge_slots
+        poses=bridge_slots()
+        images=np.full((8,180,488),205,np.uint8)
+        for frame,centres in enumerate(poses):
+            for x,y in centres:
+                images[frame,y-4:y+4,x-13:x-2]=14
+                images[frame,y-4:y+4,x+2:x+13]=14
+        anchors=images[[0,2,5,7]]
+        self.assertEqual(check_quartet(images,anchors),[])
+        for i,centres in enumerate(poses):
+            for actor,(x,y) in enumerate(centres,1):
+                for a,b,value in ((-13,-2,205),(2,13,205),(-4,4,14)):
+                    spoiled=images.copy()
+                    spoiled[i,y-5:y+5,x+a:x+b]=value
+                    self.assertEqual(check_quartet(spoiled,anchors),
+                                     [f"{9945+i} inspect both sockets on dancer {actor} from the left"])
+
     def test_whole_picture_and_partial_ranges_do_not_share_a_receipt(self):
         from joins import screening
         with TemporaryDirectory() as tmp:

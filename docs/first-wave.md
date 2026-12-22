@@ -171,6 +171,20 @@ a required detail in a private test and prove the new reading rejects
 it. In w12 this separated the skull and hand from the fence and stone.
 The [repeat rule](specs/windows.md) applies to every subsequent repair.
 
+At 9947 the first description suggested a turn to screen right.
+Both contributors independently found the two visible sockets and the
+closed tooth line. The shoulders tilt while the heads keep facing front.
+On drawings 3974–3977 inspect each dark opening and the bridge between
+them. The nose can meet an opening in a worn print. Counting connected
+dark regions gives the wrong answer there. Check the eight 60 fps slots,
+including the last intermediate lift. Keep the roles in entrance order
+separate from the current left-to-right order of 1, 3, 4, 2.
+
+Before agreeing on a handoff, have each contributor describe the poses
+from the photographs. Resolve contrary readings together. Pass the
+corrected wording to both sides. The source controls the action even if
+the first written brief was wrong.
+
 The director can give one screenshot or time. The coordinator finds the
 take and drawing and checks the neighbouring action.
 

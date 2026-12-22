@@ -102,6 +102,59 @@ def check_pan(images,held,step):
     return faults
 
 
+# Centres of the nasal bridges on the photographed frontal lift. These
+# stay in camera space. The shoulders tilt while both sockets remain open.
+FACE_POINTS=(
+    ((54,146),(173,147),(300,146),(418,147)),
+    ((53,144),(173,146),(299,144),(417,144)),
+    ((53,141),(173,141),(299,140),(417,140)),
+    ((57,133),(176,135),(302,133),(420,135)),
+)
+
+
+def quartet_face(image,centres,threshold):
+    y=mono(image)
+    values=[]
+    for x,row in centres:
+        left=y[row-3:row+3,x-11:x-4]
+        right=y[row-3:row+3,x+4:x+11]
+        bridge=y[row-4:row+1,x-3:x+4]
+        crown=y[row-12:row-6,x-7:x+8]
+        values.append((np.count_nonzero(left<threshold),np.count_nonzero(right<threshold),
+                       float(bridge.mean(axis=0).max()),float(crown.mean())))
+    return values
+
+
+def bridge_slots():
+    result=[]
+    for j,length in enumerate([2,3,2]):
+        for phase in range(length):
+            result.append(tuple((round(x+(a-x)*phase/length),round(y+(b-y)*phase/length))
+                                for (x,y),(a,b) in zip(FACE_POINTS[j],FACE_POINTS[j+1])))
+    return result+[FACE_POINTS[-1]]
+
+
+def check_quartet(images,anchors):
+    faults=[]
+    # The two openings can touch the nose on a worn print. Component
+    # counts alone then lose a socket. Check the two dark troughs, the
+    # bridge between them and the light forehead at the same time.
+    for i,(image,points) in enumerate(zip(anchors,FACE_POINTS)):
+        for left,right,bridge,crown in quartet_face(image,points,85):
+            require(min(left,right)>=25 and bridge>=105 and crown>=140,
+                    f"Unexpected reference face at drawing {3974+i}")
+    require(len(images)==8 and len(anchors)==4,"Include the full first lift")
+    for frame,(image,points) in enumerate(zip(images,bridge_slots()),9945):
+        # Allow for the moving edge at fractional times. At every
+        # photographed pose require a majority in each 7 by 6 opening.
+        minimum=25 if frame in (9945,9947,9950,9952) else 14
+        for actor,values in enumerate(quartet_face(image,points,90),1):
+            left,right,bridge,crown=values
+            if min(left,right)<minimum or bridge<105 or crown<140:
+                faults.append(f"{frame} inspect both sockets on dancer {actor} from the left")
+    return faults
+
+
 # Inspect only visible, actor-free portions of the registered set.
 # The exposed flower stays put even when a stick crosses the trunk.
 YARD=(("flower",(14,179,69,232)),("cap",(9,94,65,154)))
@@ -183,6 +236,9 @@ def compare(plan, movie, first, n, out):
         if n==6902:
             require(ids[0]==2757 and ids[3]==2758,"Wrong camera phase at the step")
             return check_pan(imgs,refs[0],refs[1])
+        if n==9947:
+            require(ids==[3974,3974,3975,3975,3975,3976,3976,3977],"Changed first lift")
+            return check_set(imgs,n)+check_quartet(imgs,refs)
         if n in FIXED or n in TRAVEL:return check_set(imgs,n)
         require(n==2165,"A new continuation needs a review procedure")
         print(f"{n}   inspect moving hand, neck, twig and light in the contact sheet and movie")
