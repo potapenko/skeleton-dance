@@ -157,6 +157,14 @@ predict two positions of the moving set on opposite runs of the camera.
 Inspect the changing formation, hand grips, head contact, striking
 motions and layers at the grave on the actual film as well.
 
+In the rib performance both settings can hold while the bones change
+light. At 17330 the arms and sticks travel, but the lower performer stays
+low. The test measures the interior colour of the forehead, jaw, rear
+legs and feet independently, excluding the ink. The first joint print
+lost light on the forehead and gained it on the legs. Averaging the
+figure would hide those opposing changes. Compare the two outgoing
+frames with the four incoming ones in the assembled print.
+
 To replay a private 150-frame panorama trial, use
 `--trial "$PRINT" --first 6842` in place of `--assembly "$SCREEN"`.
 The early mismatched background must fail at the rail, tree, skyline and

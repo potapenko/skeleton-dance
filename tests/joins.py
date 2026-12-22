@@ -175,6 +175,41 @@ TRAVEL={
 }
 
 
+BONE_FIELDS={
+    "forehead":(430,262,461,278),
+    "jaw":(433,302,475,326),
+    "rear legs":(235,232,277,309),
+    "feet":(235,311,305,337),
+}
+
+
+def bone_tone(image,box):
+    patch=roi(image,box)
+    b,g,r=cv.split(patch)
+    inside=(r>=176)&(g>=147)&(b>=117)&(r>b)
+    core=cv.erode(inside.astype(np.uint8),np.ones((3,3),np.uint8)).astype(bool)
+    if np.count_nonzero(core)<16:return None
+    return np.median(patch[core],axis=0)[::-1]
+
+
+def check_rib_light(images):
+    # The lower partner holds contact while the sticks move above it.
+    # Screen the last two samples and the first four on the other side.
+    # Compare each surface to itself. The toes are in a different light
+    # from the crown. Keep the high-contrast ink out of the colour sample.
+    require(len(images)==8,"Check the full rib transition")
+    faults=[]
+    for name,box in BONE_FIELDS.items():
+        samples=[bone_tone(picture,box) for picture in images[:6]]
+        if any(v is None for v in samples):
+            faults.append(f"17330 missing lit {name}")
+            continue
+        peak=float(np.max(np.ptp(samples,axis=0)))
+        print(f"17330   {name} colour range {peak:.1f}")
+        if peak>8.:faults.append(f"17330 changed light on {name}")
+    return faults
+
+
 def check_set(images,n):
     faults=[]
     if n in FIXED:
@@ -239,6 +274,7 @@ def compare(plan, movie, first, n, out):
         if n==9947:
             require(ids==[3974,3974,3975,3975,3975,3976,3976,3977],"Changed first lift")
             return check_set(imgs,n)+check_quartet(imgs,refs)
+        if n==17330:return check_set(imgs,n)+check_rib_light(imgs)
         if n in FIXED or n in TRAVEL:return check_set(imgs,n)
         require(n==2165,"A new continuation needs a review procedure")
         print(f"{n}   inspect moving hand, neck, twig and light in the contact sheet and movie")

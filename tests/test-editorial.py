@@ -440,6 +440,24 @@ class ProjectorQueueTests(unittest.TestCase):
 
 
 class EncodedJoinTests(unittest.TestCase):
+    @patch("builtins.print")
+    def test_static_graves_do_not_clear_a_bone_colour_jump(self,_):
+        from joins import BONE_FIELDS,check_rib_light
+        hold=np.zeros((8,360,488,3),np.uint8)
+        for index,box in enumerate(BONE_FIELDS.values()):
+            l,t,r,b=box
+            hold[:,t:b,l:r]=(169+index,200+index,228+index)
+        hold[2,270:272,432:438]=0
+        self.assertEqual(check_rib_light(hold),[])
+        for part,(l,t,r,b) in BONE_FIELDS.items():
+            altered=hold.copy()
+            altered[2:,t:b,l:r,0]+=20
+            self.assertEqual(check_rib_light(altered),[f"17330 changed light on {part}"])
+            altered[3,t:b,l:r]=0
+            self.assertEqual(check_rib_light(altered),[f"17330 missing lit {part}"])
+        with self.assertRaises(ValueError):
+            check_rib_light(hold[:4])
+
     def test_shoulder_tilt_does_not_hide_an_eye(self):
         from joins import check_quartet,bridge_slots
         poses=bridge_slots()
