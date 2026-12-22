@@ -20,7 +20,7 @@ feathers rise and fold in response to each breath.
 | What happens between two drawings | [Exposure clock](engine/clock.hpp) and [motion curves](engine/scene.hpp) |
 | How to check a missing ear | [Comparison method](engine/readme.md) and [regression tests](tests/test-editorial.py) |
 | How the owl calls | [The owl](films/skeleton-dance/units/owl/readme.md) and [facial construction](docs/form.md) |
-| How to work on one passage | [First twelve assignments](docs/first-wave.md) and [window rules](docs/specs/windows.md) |
+| How to work on one passage | [All thirty assignments](docs/first-wave.md) and [window rules](docs/specs/windows.md) |
 
 ## Play the studies
 
@@ -70,7 +70,9 @@ A full-film plan or an assignment is not a completed animation.
 The [first twelve assignments](docs/first-wave.md) cover frames 0 through
 7539, just over two minutes. Every player runs on the same 60 fps clock.
 The first seven end at 4629 during the cats' exchange. Keep the next frame
-with w08, including the moving tail and the stars.
+with w08, including the moving tail and the stars. Four subsequent groups
+cover [7540, 19861). Use the [release order](docs/first-wave.md#remaining-groups)
+for the named scenes and their neighbours.
 
 In the film checkout, set `P` to the private Python executable, `PACKETS`
 to the folder containing the source and assignment directories, and `WORK`
@@ -91,6 +93,10 @@ files. The hound in w06 needs the measured header at compile time. The
 first cat scene reads `$WORK/w07-study/dare.curves` at launch. Its reply
 has a separate set of contours. Both solo passages share the
 [travelling background](films/skeleton-dance/units/lawn/readme.md).
+The [procession camera](films/skeleton-dance/units/procession/readme.md)
+tracks that set through the quartet, balance and return to the grave.
+The [percussion yard](films/skeleton-dance/units/percussion/readme.md)
+is a second C++ setting shared across the two rib passages.
 
 ```sh
 set -eu
@@ -101,6 +107,7 @@ SERIAL="$PWD/serial.py"
 export CPLUS_INCLUDE_PATH="$WORK/w06-study/include${CPLUS_INCLUDE_PATH:+:$CPLUS_INCLUDE_PATH}"
 export W08_CURVES="$WORK/w08-study/answer.curves"
 export PLAYPHRASEME_LAWN="$WORK/lawn-study/survey.bin"
+export PLAYPHRASEME_PROCESSION="$WORK/procession-study/camera.bin"
 export PLAYPHRASEME_W11_CURVES="$WORK/w11-study/solo.curves"
 export PLAYPHRASEME_W12="$WORK/w12-study/stride.bin"
 timeout 120 "$P" -B engine/workflow.py --source "$SOURCE" windows

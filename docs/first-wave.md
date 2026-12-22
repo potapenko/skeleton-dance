@@ -62,9 +62,13 @@ follow the sticks through 14069 and the collapse at 17330. Check the
 whole group, grave and remaining momentum at 18989 before the final
 card. Compare both sides of every cut separately.
 
-The table assigns time only. A shared set, measured curves, an
-acceptance decision or a reference drawing from one scene cannot be
-silently substituted for another. Let the coordinator resolve any
+The table assigns time only. The [procession](../films/skeleton-dance/units/procession/readme.md)
+uses the same roll for all six consecutive windows from w16 through
+w21. Its camera also covers w24–w26 and the run into the grave in
+w29–w30. The [percussion yard](../films/skeleton-dance/units/percussion/readme.md)
+belongs to w22, w23, w27 and the portion of w28 before the rooster.
+Read the declared dependencies in the current assignment. Keep their
+measurements separate from the performer's own registration. Let the coordinator resolve any
 conflict before sealing a shared boundary. Recheck the affected window,
 adjacent poses, lighting and final encoded join after a repair.
 
@@ -124,8 +128,9 @@ explain which decision would change the drawing. Time alone grants no approval.
 
 Show the reel, then short loops for decisions. For the moving joins run
 `timeout 180 "$P" -B tests/joins.py --source "$SOURCE" --assembly "$SCREEN" --out "$NEW"`.
-Check the decoded picture across all eleven boundaries. Read the
-real cut or continuation from the assignment. A match at the boundary
+Check the decoded picture across all eleven boundaries of the opening
+and all 29 window boundaries in the complete picture. Read the real cut
+or continuation from the assignment. A match at the boundary
 alone cannot protect the first moving frame after a hold.
 
 | Frames to inspect | What must carry across |
@@ -142,6 +147,15 @@ For the pan it predicts the background from the measured camera motion
 at 6899–6903. It checks the foot against the photographed anchors
 independently. A matching set cannot hide an off-ground foot. The test
 does not assess the cats' expressions or the owl's reaction for you.
+
+For the complete assignment assembly the test reads `joins.json`.
+For a consecutive excerpt it reads `screen.json`. Use separate output
+folders. Every continuing action receives an eight-frame sheet with the
+corresponding source drawings. The late checks use the fixed branch,
+stone, flower and fence patches at six joins. At 12197 and 12848 they
+predict two positions of the moving set on opposite runs of the camera.
+Inspect the changing formation, hand grips, head contact, striking
+motions and layers at the grave on the actual film as well.
 
 To replay a private 150-frame panorama trial, use
 `--trial "$PRINT" --first 6842` in place of `--assembly "$SCREEN"`.

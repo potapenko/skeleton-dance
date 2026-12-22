@@ -280,13 +280,57 @@ def window_fixture():
         anchors.extend(start+round((end-start)*j/(b-a)) for j in range(b-a))
     owl=(DEFAULT.parent/"units/owl/clock.hpp").read_text().split("starts={",1)[1].split("};",1)[0]
     anchors[449:642]=[1124+int(s) for s in re.findall(r"\d+",owl)]
-    anchors[865]=2165
+    # A nominal rate can move an internal handoff by a frame. Pin the
+    # exposed window boundaries to the source, including the first step.
+    for index,frame in ((865,2165),(1850,4630),(2758,6902),(3975,9947),
+                        (4594,11496),(5134,12848),(5622,14069),(6925,17330)):
+        anchors[index]=frame
     anchors[2110:2303]=plan.anchors[2110:2303]
     with patch("units.anchors",return_value=anchors):
         return select_windows(Plan())
 
 
 class EncodedJoinTests(unittest.TestCase):
+    def test_whole_picture_and_partial_ranges_do_not_share_a_receipt(self):
+        from joins import screening
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            whole=root/"joins.json"
+            part=root/"screen.json"
+            write(whole,dict(bounds=None))
+            self.assertIsNone(screening(root)["bounds"])
+            whole.rename(part)
+            with self.assertRaises(ValueError):screening(root)
+            part.unlink()
+            write(part,dict(bounds=["w16","w21"]))
+            self.assertEqual(screening(root)["bounds"],["w16","w21"])
+            write(whole,dict(bounds=None))
+            with self.assertRaises(ValueError):screening(root)
+
+    @patch("builtins.print")
+    def test_returning_sets_and_both_directions(self,_):
+        from joins import FIXED,TRAVEL,lead,check_set
+        from measure import cv
+        plan=window_fixture()
+        opening={1604,2165,4630,5280,5761,6902}
+        self.assertEqual(set(FIXED)|set(TRAVEL)|opening,set(plan.handoffs))
+        y,x=np.indices((360,488))
+        tex=np.stack([((x//5+2*y//11)%3)*72]*3,axis=2).astype(np.uint8)
+        for frame,patches in FIXED.items():
+            batch=np.repeat(tex[None],8,axis=0)
+            self.assertEqual(check_set(batch,frame),[])
+            name,(x0,y0,x1,y1)=patches[-1]
+            batch[lead(frame)+1,y0:y1,x0:x1]=0
+            self.assertIn(f"{frame+1} moved the held {name}",check_set(batch,frame))
+        for frame,(movement,patches) in TRAVEL.items():
+            batch=np.repeat(tex[None],8,axis=0)
+            self.assertTrue(check_set(batch,frame))
+            for dt,dx,dy in movement:
+                batch[lead(frame)+dt]=cv.warpAffine(tex,np.float32([[1,0,dx],[0,1,dy]]),(488,360))
+            self.assertEqual(check_set(batch,frame),[])
+            batch[lead(frame)]=batch[0]
+            self.assertIn(f"{frame} lost the travelling {patches[0][0]}",check_set(batch,frame))
+
     @patch("builtins.print")
     def test_hold_checks_each_stone(self,_):
         from joins import check_stones

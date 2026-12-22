@@ -1,4 +1,4 @@
-"""Inspect each continuing action in the first twelve assignments on the encoded film."""
+"""Inspect the fourteen continuing actions in the encoded film or a contiguous excerpt."""
 import argparse
 from dataclasses import replace
 from pathlib import Path
@@ -102,8 +102,64 @@ def check_pan(images,held,step):
     return faults
 
 
+# Inspect only visible, actor-free portions of the registered set.
+# The exposed flower stays put even when a stick crosses the trunk.
+YARD=(("flower",(14,179,69,232)),("cap",(9,94,65,154)))
+FIXED={
+    9947:(("left bough",(15,4,157,54)),("tree",(333,13,402,76))),
+    10846:(("upper forks",(60,8,123,100)),("bevel",(130,93,225,157))),
+    11496:(("forks",(65,4,111,49)),("right bough",(436,0,485,44))),
+    14069:YARD,17330:YARD,
+    18989:(("rail",(288,84,471,154)),("root",(314,187,375,245)))
+}
+# Displacements are from the last photographed pose to the first two
+# incoming anchors, measured in camera units, before any re-projection.
+TRAVEL={
+    12197:(((0,8.1875,0.),(3,21.,0.)),
+           (("left tree",(39,18,153,98)),("right stone",(406,98,473,153)))),
+    12848:(((0,-22.5625,.6875),(2,-40.875,.875)),
+           (("rail",(8,94,130,151)),("trunk",(298,8,409,134))))
+}
+
+
+def check_set(images,n):
+    faults=[]
+    if n in FIXED:
+        for name,box in FIXED[n]:
+            baseline=roi(images[0],box)
+            if mono(baseline).std()<3.:
+                faults.append(f"{n} missing {name}")
+            peak,frame=max((delta(images[0],img,box),i+n-lead(n))
+                           for i,img in enumerate(images[1:],1))
+            print(f"{n}   held {name}   peak {peak:.3f} at {frame}")
+            if peak>1.5:faults.append(f"{frame} moved the held {name}")
+    else:
+        shifts,regions=TRAVEL[n]
+        for offset,dx,dy in shifts:
+            expected=cv.warpAffine(images[0],np.float32([[1,0,dx],[0,1,dy]]),(488,360))
+            observed=images[lead(n)+offset]
+            for name,box in regions:
+                error=delta(expected,observed,box)
+                if mono(roi(expected,box)).std()<5.:
+                    faults.append(f"{n+offset} missing travelling {name}")
+                print(f"{n+offset}   travelling {name}   error {error:.3f}")
+                if error>4.:faults.append(f"{n+offset} lost the travelling {name}")
+    return faults
+
+
+def screening(folder):
+    folder=folder.resolve()
+    subset=within(folder,"screen.json")
+    full=within(folder,"joins.json")
+    require(subset.is_file()!=full.is_file(),"Need one screening or whole-film record")
+    info=read(subset if subset.is_file() else full)
+    require(("bounds" in info) and (info["bounds"] is None)==full.is_file(),
+            "Wrong scope for this screening")
+    return info
+
+
 def lead(n):
-    return 3 if n==6902 else 2
+    return 3 if n in (6902,12848) else 2
 
 
 def compare(plan, movie, first, n, out):
@@ -127,6 +183,8 @@ def compare(plan, movie, first, n, out):
         if n==6902:
             require(ids[0]==2757 and ids[3]==2758,"Wrong camera phase at the step")
             return check_pan(imgs,refs[0],refs[1])
+        if n in FIXED or n in TRAVEL:return check_set(imgs,n)
+        require(n==2165,"A new continuation needs a review procedure")
         print(f"{n}   inspect moving hand, neck, twig and light in the contact sheet and movie")
         return []
 
@@ -146,7 +204,7 @@ def main():
         if args.assembly:
             require(args.first is None,"Screenings supply their own clock")
             folder=outside(args.assembly)
-            info=read(within(folder,"screen.json"))
+            info=screening(folder)
             movie=within(folder,"review.mp4")
             units=select_range(plan,info["bounds"])
             first,end=info["slots"]
@@ -160,9 +218,8 @@ def main():
         require(end<=plan.data["frames"],"Invalid screening clock")
         check_movie(movie,plan,replace(plan.get("w02"),start=first,end=end),True)
         joins=[j for j,kind in transitions(plan) if kind=="join" and
-               j in (1604,2165,4630,5280,5761,6902) and
                first<=j-lead(j) and j-lead(j)+8<=end]
-        require(joins,"Include the neighbouring frames of at least one first-wave join")
+        require(joins,"Include the neighbouring frames of at least one continuing action")
         out=outside(args.out)
         out.mkdir(mode=0o700)
         faults=[]
