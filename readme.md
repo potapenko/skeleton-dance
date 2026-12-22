@@ -212,6 +212,37 @@ current files. It allows a documented change in material selection, crop
 or component isolation. The visual evidence and the reason for that
 change still need a review. No selection command approves the film.
 
+## Listen to C++ v3 on the production Mac
+
+Use **FR-4.2 Full Orchestra** by default. Set `TRACK` to the private
+`full-orchestra.json` configuration. It selects the complete new score
+and effects without historical sound. For the alternate listening copy,
+select **Native 03 Repeat** with `sound.json`. This mix includes the
+1929 recording once. The isolated additions omit phrases and cannot
+serve as either edition. Keep the silent picture separately. All source
+registrations, sound files and screenings stay outside this project.
+
+Set `TRACK` to the private animation handoff JSON. Its three fields are
+`wave` (a local path relative to the JSON or absolute), `sha256` (the
+agreed WAV digest) and `title` (the mix label). Set `SCREEN` to the
+private screening and choose a fresh MP4 path for `VIEW`.
+
+```sh
+timeout 3360 "$P" -B sync-print.py --wait 900 --config "$TRACK" \
+  --picture "$SCREEN/review.mp4" --out "$VIEW"
+```
+
+For a single passage use `--picture "$PASS/print/picture.mp4"`. The
+[listening copy tool](sync-print.py) reads the absolute interval from
+the matching ledger. It crops the stereo WAV once, encodes one AAC
+track and copies the H.264 packets intact. It checks timing, the level
+and alignment of both decoded channels, and decodes the complete file
+before exposing the output. The last 60 Hz interval has 648 samples
+of sound at 48 kHz. Leave the final fraction silent. See
+[the picture contract](docs/specs/picture.md) for the handoff rules.
+To switch editions, use the other agreed configuration on the same
+silent print and choose a new file name. Each file has one soundtrack.
+
 ## Scope of the package
 
 This repository contains source and documentation. It excludes reference footage,

@@ -290,6 +290,65 @@ def window_fixture():
         return select_windows(Plan())
 
 
+class ListeningCopyTests(unittest.TestCase):
+    def setUp(self):
+        import runpy
+        directory=ROOT if (ROOT/"sync-print.py").exists() else DEFAULT.parent/"standalone"
+        self.sync=runpy.run_path(str(directory/"sync-print.py"))
+
+    def test_absolute_audio_clock_includes_the_last_partial_interval(self):
+        span=self.sync["sample_range"]
+        self.assertEqual(span(0,19861),(0,15888648))
+        self.assertEqual(span(5280,5761),(4224000,4608800))
+        self.assertEqual(span(19860,19861),(15888000,15888648))
+        for start,stop in ((-1,1),(0,0),(9,8),(0,19862),(1.5,4),(False,2)):
+            with self.assertRaises(ValueError):
+                span(start,stop)
+
+    def test_sound_is_bound_to_the_requested_picture_and_source(self):
+        with TemporaryDirectory() as tmp:
+            folder=Path(tmp)
+            movie=folder/"picture.mp4"
+            movie.write_bytes(b"test fixture")
+            write(folder/"render.json",dict(assignment=dict(slots=[5280,5761]),
+                                           candidate=sha(movie),rehearsal=False))
+            self.assertEqual(self.sync["bounds"](movie),[5280,5761])
+            movie.write_bytes(b"different print")
+            with self.assertRaises(ValueError):
+                self.sync["bounds"](movie)
+            screen=folder/"review.mp4"
+            screen.write_bytes(b"silent screening")
+            write(folder/"screen.json",dict(movie=sha(screen),slots=[6902,9947]))
+            self.assertEqual(self.sync["bounds"](screen),[6902,9947])
+            write(folder/"joins.json",dict(movie=sha(screen),slots=[0,19861]))
+            with self.assertRaises(ValueError):
+                self.sync["bounds"](screen)
+            config=folder/"sound.json"
+            write(config,dict(wave="track.wav",sha256="0"*64,title="Test"))
+            (folder/"track.wav").write_bytes(b"other take")
+            with self.assertRaisesRegex(ValueError,"handoff has changed"):
+                self.sync["handoff"](config)
+
+    def test_stereo_alignment_after_a_nonzero_start(self):
+        import wave
+        with TemporaryDirectory() as tmp:
+            wav=Path(tmp)/"test.wav"
+            raw=Path(tmp)/"decoded.f32"
+            stereo=np.random.default_rng(9).integers(-8388608,8388608,
+                                                      size=(25800,2),dtype=np.int32)
+            with wave.open(str(wav),"wb") as audio:
+                audio.setparams((2,3,48000,0,"NONE",""))
+                audio.writeframes(stereo.astype("<i4").view(np.uint8).reshape(-1,4)[:,:3].tobytes())
+            expected=(stereo[800:]/8388608.).astype("<f4")
+            expected.tofile(raw)
+            check=self.sync["agreement"]
+            np.testing.assert_allclose(check(wav,raw,800,25800),[1.,1.])
+            for bad in (expected[:,::-1],np.roll(expected,1,axis=0),expected*.5,expected[:-1]):
+                bad.tofile(raw)
+                with self.assertRaises(ValueError):
+                    check(wav,raw,800,25800)
+
+
 class SelectedTakeTests(unittest.TestCase):
     def setUp(self):
         import runpy

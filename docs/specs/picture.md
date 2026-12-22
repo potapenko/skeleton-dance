@@ -1,6 +1,6 @@
 # The Skeleton Dance · C++ picture
 
-Leaf picture@3 · Active · Evolving · FR-9. On 21 December 2026 the owner
+Leaf picture@4 · Active · Evolving · FR-9. On 21 December 2026 the owner
 approved the cat movement, asked for the method to become standard and
 requested the complete run. This supersedes the earlier stop at the pilot
 for this edition alone. The owner then identified the jaw lighting seam.
@@ -67,3 +67,18 @@ defines the 31 sections. The separate Moonlight transfer stays paused.
   Preserve differences between these scenes and the earlier solo.
   Declare each shared input in the affected windows and recheck its
   assignment. Unrelated reviews retain their original identities.
+- **D9 · FR-9.2.** On 22 December 2026 the owner chose the complete
+  FR-4.2 Full Orchestra performance without historical sound as the
+  default for C++ v3. The alternative, Logic Pro Native 03 Repeat,
+  already includes the 1929 recording. Keep the existing D4 copies
+  and earlier sound choices. New v3 screenings take one stereo 24-bit
+  48 kHz WAV from the agreed private handoff. Choose exactly one mix
+  per file. Both must use the same video packets. An isolated layer of
+  additions is ineligible. Start at sample zero, use 800 sample
+  frames per picture and stop at sample 15,888,648 exclusive. The last
+  picture contains 648 samples followed by silence. For an excerpt,
+  select the absolute interval once. Keep the rate, dynamics, picture
+  and silent master unchanged. Verify the local source digest, copied
+  video packets, presentation clocks and decoded stereo against the WAV.
+  This adds a listening copy only. Sound production and approval remain
+  separate. Keep all media and the private configuration on the Mac.
