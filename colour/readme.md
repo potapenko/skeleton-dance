@@ -1,0 +1,122 @@
+# The Skeleton Dance · printing the night scenes
+
+Use [picture D10](../docs/specs/picture.md) together with the
+review procedure. The original black-and-white
+copy controls the acting, camera and shutter. The first Restored-60fps
+edition is the owner's colour reference. The new palette interprets that
+reference. A 1937 production cannot establish lost colours from 1929.
+
+## From a pose to the print
+
+1. Read the original clock and the signed window. Verify the source,
+   player, measured inputs, previous decisions and open notes.
+2. Compile the same player, this time with [grade.hpp](grade.hpp)
+   between its native Cairo drawing and the Rec. 709 converter. Work
+   on a separate sheet so the colour pass cannot stain a saved set.
+3. Set the light from the named scene, existing pigment, tonal value,
+   position and measured camera. Evaluate colours continuously between
+   the stops. Keep silhouettes, glints and gaps distinct. The source
+   player's object order, drawing and coverage stay intact.
+4. Encode once. At every slot compare the original drawing with the
+   previous approved print and compare the new colour drawing with its
+   decoded H.264 picture. These checks use 122 × 90 luma witnesses.
+   They can reveal a changed pose or a dropped picture. They cannot
+   certify a single tooth, a colour or a moving edge. Inspect the
+   registered details and larger comparisons separately.
+
+The programme never reads a previous movie as artwork. The original
+WebM supplies presentation times. Previous prints are read only for
+comparison, verification and history. The calibrated curves are private.
+
+## The recipe
+
+In [recipe.json](recipe.json), the ramp inputs increase from 0 to 255.
+Each other row of pigments uses RGB values at the same tonal stops.
+The five ramps describe air, stone, grass, the moon and the light of
+morning. Ink and ivory retain the light already on the character.
+The limit between materials is a smooth influence on the existing
+pigment. A screen region alone cannot create a bone or fill a hole.
+
+Each row of `sections` gives the first **original drawing**, the set,
+its horizon and four gains for sky, stone, grass and reflected light.
+Consecutive actions on the same set share a recipe. Titles, protected
+lightning and the rooster's sunrise retain their own colour pass.
+Each pool has a centre, horizontal and vertical radii and a light
+increment. Coordinates use the 488 × 360 camera grid. On the travelling
+set the horizontal origin wraps over the 1,973-unit roll. The solo
+camera reports movement from the mark at 1,350. The later camera reports
+the left edge directly. Changing their signs would slide the light in
+the opposite direction to the ground.
+
+The broad light field is evaluated before rounding. The original
+contours remain at native resolution. Check close-up surfaces, contours
+against the sky, teeth, eyelids, fingers and spaces between legs at
+normal speed and on adjacent pictures. Never use a whole-frame blur.
+
+## Try a single exposure
+
+For a first projection you need only the film source, its measured
+calibration and a private Python environment with the listed packages.
+Run in the film root. Set `FRAME` to a new PNG path outside the project.
+The player starts cold at the global picture slot, including a position
+between two exposures. This example covers the two cats and a visitor.
+It needs neither a signed take nor an earlier colour movie.
+
+```sh
+timeout 1120 "$P" -B colour/print.py --wait 900 --source "$SOURCE" \
+  --calibration "$CALIBRATION" still 5641 --out "$FRAME"
+```
+
+## One checked window
+
+Run in the film root, on the single CPU lane. Use the supplied private
+Python interpreter as `P`, the original WebM as `SOURCE`, and the
+unpacked private calibration directory as `CALIBRATION`. The production
+owner supplies the verified series, including any approved replacement.
+Keep output, previous versions and recovery files outside the checkout.
+
+```sh
+set -eu
+umask 077
+ID=w09
+SERIES="$HISTORY/takes/$ID"
+mkdir -p "$PRINTS" "$SCRATCH"
+timeout 320 "$P" -B serial.py --wait 145 150 "$P" -B colour/test-colour.py
+timeout 3350 "$P" -B colour/print.py --wait 900 --source "$SOURCE" \
+  --calibration "$CALIBRATION" render "$ID" --series "$SERIES" \
+  --scratch "$SCRATCH" --out "$PRINTS/$ID" --block 24
+```
+
+The render command locks the same CPU lane as the other picture tools.
+A change to the programme, colour settings, measured book or reference
+changes the recovery identity. Leave completed outputs intact. If the
+process is stopped by memory pressure, allow it to release the lane and
+resume with identical inputs. A completed unit contains `picture.mp4`
+and `render.json`. A rendered unit is still subject to picture review.
+
+## Project a screening
+
+Use the private verified selection from the main instructions.
+For a shorter screening add the same inclusive `--range w07 w10` to
+both commands. Each unit in the range needs a current graded print.
+
+```sh
+timeout 3550 "$P" -B colour/print.py --wait 900 --source "$SOURCE" \
+  --calibration "$CALIBRATION" assemble --packages "$SELECTION" \
+  --prints "$PRINTS" --screen "$SCREEN"
+```
+
+Compare every transition with both sides of the photographed action.
+Reopen any damaged contour, flash, gradient, expression or timing change.
+Use the encoded join tests and the [acceptance cycle](../docs/first-wave.md).
+Enter observations only after viewing the actual screening. An earlier
+approval does not transfer to new colour.
+
+```sh
+timeout 3550 "$P" -B colour/print.py --wait 900 --source "$SOURCE" \
+  --calibration "$CALIBRATION" check --packages "$SELECTION" \
+  --prints "$PRINTS" --screen "$SCREEN"
+```
+
+Keep the silent picture. Make a separate listening copy
+with Full Orchestra. Select Native 03 separately for comparison.

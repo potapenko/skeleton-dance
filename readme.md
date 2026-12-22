@@ -212,6 +212,15 @@ current files. It allows a documented change in material selection, crop
 or component isolation. The visual evidence and the reason for that
 change still need a review. No selection command approves the film.
 
+## Finish the picture in colour
+
+The owner selected Restored-60fps as the guide to the blue night, golden
+moon and reflected light on the grass. The [colour pass](colour/readme.md)
+draws from the same C++ players and clocks as the reviewed animation.
+It reads the [editable palette](colour/recipe.json) and measured camera
+coordinates. No frame of the earlier edition enters the renderer. Keep
+the signed source passes, the new colour print and their reviews separate.
+
 ## Listen to C++ v3 on the production Mac
 
 Use **FR-4.2 Full Orchestra** by default. Set `TRACK` to the private

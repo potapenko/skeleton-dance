@@ -3,7 +3,7 @@
 Leaf owl@4 · Active · Evolving · FR-11. The owner accepted the transfer
 exercise and asked to test the workflow on another section. This study
 takes the first eight seconds after the lightning. Follow [editorial@9](editorial.md)
-E1–E13, [story@3](story.md) S1–S6, [picture@4](picture.md) D1–D6 and
+E1–E13, [story@3](story.md) S1–S6, [picture@5](picture.md) D1–D6 and
 the [shot ledger](../moonlight/shots.md) sections 3, 4 and 5. The cat
 study remains the example for style, light and acceptance.
 

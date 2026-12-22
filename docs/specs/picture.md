@@ -1,6 +1,6 @@
 # The Skeleton Dance · C++ picture
 
-Leaf picture@4 · Active · Evolving · FR-9. On 21 December 2026 the owner
+Leaf picture@5 · Active · Evolving · FR-9. On 21 December 2026 the owner
 approved the cat movement, asked for the method to become standard and
 requested the complete run. This supersedes the earlier stop at the pilot
 for this edition alone. The owner then identified the jaw lighting seam.
@@ -82,3 +82,18 @@ defines the 31 sections. The separate Moonlight transfer stays paused.
   video packets, presentation clocks and decoded stereo against the WAV.
   This adds a listening copy only. Sound production and approval remain
   separate. Keep all media and the private configuration on the Mac.
+- **D10 · FR-9.3.** On 22 December the owner chose the first
+  Restored-60fps print as the colour reference for the C++ edition.
+  Keep its midnight blues, pools of turquoise light, warm moon and
+  ivory highlights. Respect the approach of day. The 1937 film supplies
+  historical context only. Neither edition supplies a picture layer.
+  Use a separate editable C++ colour pass on the full-resolution drawing
+  before video conversion. Keep stable colours over a held drawing and
+  light on the ground registered to the set during a pan. Preserve
+  lettering, subdued lightning, blackout, action and all exposure times.
+  Keep original prints and their reviews. Compare source, first colour,
+  ungraded C++ and new C++ at matching positions. Check negative space,
+  light, fine features and motion again on the encoded results. Bind
+  the new screening to the reviewed drawings, current recipe and actual
+  private calibration inputs. A change reopens the affected intervals
+  and joins. Use D9 on the checked silent result.
