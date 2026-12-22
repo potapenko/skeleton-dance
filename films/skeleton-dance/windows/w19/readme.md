@@ -20,7 +20,7 @@ The sound supplied with the assignment is a timing reference. A high phrase fall
 
 ## Private inputs and rebuild
 
-Use the checked w19 packet, the common master beside it, the allocated baseline and the private lawn and procession controls. Keep all of them outside Git. Use the interpreter, compiler and media tools in [the engine guide](../../../engine/readme.md). Run from the film root, with `PACKET`, `WORK` and `P` set by the operator. The following variable names assume a new output location or an exact regeneration of the specified files.
+Use the checked w19 packet, the common master beside it, the allocated baseline and the private lawn and procession controls. Keep all of them outside Git. Use the interpreter, compiler and media tools in [the engine guide](../../../../engine/readme.md). Run from the film root, with `PACKET`, `WORK` and `P` set by the operator. The following variable names assume a new output location or an exact regeneration of the specified files.
 
 ```sh
 set -eu
@@ -66,7 +66,7 @@ timeout 1070 "$P" -B serial.py --wait 900 150 "$P" -B "$D/compare.py" \
     --packet "$PACKET" --earlier "$FIRST" --picture "$PRINT" --out "$PASS/comparison.mp4"
 ```
 
-Use `Player::inspect` with the original cue and `flat`, `set`, `first`, `second`, `third`, `fourth` or `grip` to examine the unlit and isolated views. The last group is the joint between the raised legs and the carrier's hands. The ordinary `draw` entry always projects the complete lit picture. Inspect all case sheets, the subject nominations, the exposure neighbours, the set and consecutive decoded pictures at both sizes. Revisit the first motion after each hold. Use the [shot procedure](../../../docs/editorial.md) and write a fresh contributor record in the private review folder. No command can supply a visual verdict.
+Use `Player::inspect` with the original cue and `flat`, `set`, `first`, `second`, `third`, `fourth` or `grip` to examine the unlit and isolated views. The last group is the joint between the raised legs and the carrier's hands. The ordinary `draw` entry always projects the complete lit picture. Inspect all case sheets, the subject nominations, the exposure neighbours, the set and consecutive decoded pictures at both sizes. Revisit the first motion after each hold. Use the [shot procedure](../../../../docs/editorial.md) and write a fresh contributor record in the private review folder. No command can supply a visual verdict.
 
 ```sh
 timeout 1100 "$P" -B take.py --wait 900 --source "$SOURCE" verify w19 --series "$SERIES"
