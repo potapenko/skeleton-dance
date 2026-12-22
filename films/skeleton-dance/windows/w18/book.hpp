@@ -74,7 +74,7 @@ public:
         require(in.good());
         char tag[8];
         in.read(tag,8);
-        require(in.good() && !std::memcmp(tag,"FR18CUR1",8));
+        require(in.good() && !std::memcmp(tag,"FR18CUR2",8));
         std::uint64_t sum;
         in.read(reinterpret_cast<char*>(&sum),8);
         std::uint64_t check=14695981039346656037ull;

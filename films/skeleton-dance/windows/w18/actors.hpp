@@ -67,42 +67,78 @@ class Dancers {
         cairo_pattern_destroy(coverage);
     }
 public:
-    // view 0 is the print, 1 is unlit, 2 displays identity for the inspection.
-    void paint(cairo_t *ctx, const Cue& cue, int view=0, unsigned actors=15) const {
+    // The inspection projector can isolate either contribution to the
+    // visible ink. Keep the ivory on top in both views.
+    enum class View { lit, flat, roles, plate, stroke, bone };
+
+    void paint(cairo_t *ctx, const Cue& cue, View view=View::lit, unsigned actors=15) const {
         Layer layer(ctx);
         Brush pen(ctx);
         int n=cue.drawing;
         double t=book[n].pose==book[n+1].pose ? 0. : cue.phase();
-        // A change of profile (notably the last far socket) is an exposure
-        // switch. The hand and weight are still moving on the 60 Hz clock.
-        // At the exit the descending forearm is uncovered between the
-        // two figures. Use the arriving contour at that shared half step.
-        bool arriving=t>.5 || (t==.5 && n==4593);
-        int key=n+arriving, other=n+!arriving;
-        double phase=arriving ? 1.-t : t;
-        const auto& page=book[key];
-        const auto& pose=book.pose(key);
-        for (int pass : {0,1,2}) {
-            for (int slot : {1,2,0,3}) {
-                int id=identity(slot,page);
-                if (!(actors & (1u<<id))) continue;
-                Motion move(book,key,other,id,phase);
-                trace(pen,pass?pose.ivory:pose.ink,slot,page,move);
-                pen.color(view ? 0x101010 : 0x0a0820);
-                if (pass==1) {
-                    cairo_set_line_width(ctx,2.55);
-                    cairo_stroke(ctx);
-                } else if (pass==2) {
-                    if (view==1) pen.fill(0xd3d3d3);
-                    else if (view==2) {
-                        constexpr Color cast[]={0xf58e60,0x81def8,0xbdf584,0xec9be6};
-                        pen.fill(cast[id]);
-                    } else {
-                        Point skull=mix(move.from[0],move.to[0],phase);
-                        illuminate(pen,skull);
-                    }
-                } else cairo_fill(ctx);
-            }
+        // At 10847 the wrists lift clear of the knees. A connected drawing
+        // pulled in both directions would stretch the dark webs. Use the
+        // separated contours, carried back to the half-step by the joints.
+        // The far skull and shoulder emerge from behind a nearer back
+        // several times around the ring. Some visits span three frames.
+        // Choose the exposed pair of outlines as soon as the two heads
+        // separate, and keep them until the contact on the reverse turn.
+        auto turn=[&](int a,int b) {
+            return book[n].pose==book[a].pose && book[n+1].pose==book[b].pose;
+        };
+        // At 11495 the descending forearm is uncovered between the figures.
+        bool arriving=t>.5 || (t==.5 && (n==4334 || n==4593 || turn(4372,4373)));
+        if (t>0.) {
+            if (turn(4368,4369) || turn(4374,4375) || turn(4381,4380)) arriving=true;
+            if (turn(4369,4368) || turn(4375,4374) || turn(4380,4381)) arriving=false;
+        }
+        // At the release the two forearms cross in front of the far
+        // skull. Keep that skull occluded until its face comes clear.
+        // The opposite wrist has already emerged from the crossing.
+        auto exposed=[&](int slot) {
+            if (n==4428 && t>0.) return slot==2 || (slot==3 && t>.5);
+            if (n==4429 && t>0.) return slot!=0;
+            return arriving;
+        };
+        enum Pass { plate, stroke, ivory };
+        auto paintPart=[&](int slot,Pass pass) {
+            if (pass==plate && (view==View::stroke || view==View::bone)) return;
+            if (pass==stroke && (view==View::plate || view==View::bone)) return;
+            bool next=exposed(slot);
+            int key=n+next, other=n+!next;
+            double phase=next ? 1.-t : t;
+            const auto& page=book[key];
+            const auto& pose=book.pose(key);
+            int id=identity(slot,page);
+            if (!(actors & (1u<<id))) return;
+            Motion move(book,key,other,id,phase);
+            trace(pen,pass==plate?pose.ink:pose.ivory,slot,page,move);
+            pen.color(view==View::lit ? 0x0a0820 : 0x101010);
+            if (pass==stroke) {
+                // The fill covers the inner half. Leave just under
+                // one camera unit outside a digit or a returning toe.
+                cairo_set_line_width(ctx,1.9);
+                cairo_stroke(ctx);
+            } else if (pass==ivory) {
+                if (view==View::roles) {
+                    constexpr Color cast[]={0xf58e60,0x81def8,0xbdf584,0xec9be6};
+                    pen.fill(cast[id]);
+                } else if (view==View::lit) {
+                    Point skull=mix(move.from[0],move.to[0],phase);
+                    illuminate(pen,skull);
+                } else pen.fill(0xd3d3d3);
+            } else cairo_fill(ctx);
+        };
+        // An original drawing has one continuous covering line.
+        // Moving layers can cross between drawings. Let the nearer
+        // silhouette separate the two skulls at a moving overlap.
+        constexpr int depth[]={1,2,0,3};
+        if (t>0.) {
+            for (int slot : depth)
+                for (Pass pass : {plate,stroke,ivory}) paintPart(slot,pass);
+        } else {
+            for (Pass pass : {plate,stroke,ivory})
+                for (int slot : depth) paintPart(slot,pass);
         }
     }
 };

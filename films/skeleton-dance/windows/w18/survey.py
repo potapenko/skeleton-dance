@@ -392,16 +392,31 @@ def split(bone, labels, scale, response):
     return assigned
 
 
-def cast_paths(mask, labels, scale, response, notes, *, ink=False):
-    # Keep the stroke and the filled contour together across a short
-    # occlusion. A shared elbow can connect the two dancers in projection.
-    if ink and not any(name.startswith('hold-') for name,_,_ in notes):
-        return paths(mask, labels, scale)
+def bone_ownership(mask, labels, scale, response, notes):
+    # A hand can touch a shoulder belonging to a different moving body.
+    # Read the ownership of visible bone before assigning the recessed ink.
     actors = split(mask, labels, scale, response)
     for name,width,points in notes:
         if name.startswith('hold-'):
             chain = np.rint(points*scale-.5).astype(np.int32)
             cv.polylines(actors,[chain],False,int(name[-1])-1,round(width*scale))
+    return actors
+
+
+def ink_ownership(bone, actors):
+    # Carry each section of the underprint with its nearest ivory rim.
+    # A single dark trough can cross several bodies where they meet in
+    # projection. Moving it as one object pulls a dark patch into the set
+    # on the very next sample.
+    _, nearest = cv.distanceTransformWithLabels(
+        1-bone, cv.DIST_L2, 5, labelType=cv.DIST_LABEL_PIXEL)
+    lookup = np.zeros(nearest.max()+1, np.uint8)
+    visible = bone != 0
+    lookup[nearest[visible]] = actors[visible]
+    return lookup[nearest]
+
+
+def cast_paths(mask, labels, scale, actors):
     curves = []
     for slot in range(4):
         part = mask & (actors == slot)
@@ -410,37 +425,48 @@ def cast_paths(mask, labels, scale, response, notes, *, ink=False):
 
 
 def recesses(bone, a, picks, scale):
-    # The sockets, tooth line and dark cage do not reveal the set. Locate
-    # the bottom of the original ink trough between adjacent ivory outlines.
-    fields = np.zeros_like(bone)
+    # Follow the dark centre of each socket and cage. A crescent of ink
+    # continues below the last pair of ribs. Its lower arc can be several
+    # pen widths from the nearest bone and still cover the scenery.
+    coverage = np.zeros_like(bone)
+    middle = np.zeros_like(bone)
     for p in picks:
-        for i, extent in [(0,(19,24)),(1,(22,24))]:
-            x,y = p[i]
-            centre = (int(x*scale), int((y+(6 if i==0 else 0))*scale))
-            cv.ellipse(fields, centre, tuple(d*scale for d in extent), 0, 0, 360, 1, -1)
-    under = cv.dilate(bone, radius(scale))
-    # The dark eye holes are bounded by the cranium. Intercostal ink is
-    # open towards the outside edge, so find it by its local intensity.
-    close = cv.morphologyEx(under, cv.MORPH_CLOSE, radius(6*scale))
-    dark = cv.resize(a, None, fx=scale, fy=scale, interpolation=cv.INTER_CUBIC)<81
-    shading = fields & close & dark
-    shading |= ((cv.dilate(bone, radius(2*scale)) & dark) & fields)
-    count, ids, stats, centers = cv.connectedComponentsWithStats(1-under)
-    enclosed = (stats[:,cv.CC_STAT_AREA]<180*scale*scale)
-    enclosed[0]=False
-    shading |= enclosed[ids].astype(np.uint8)
-    # Continue the ink in the weakly exposed interphalangeal spaces.
-    # Only original dark valleys between adjacent crests qualify.
-    between = cv.morphologyEx(under, cv.MORPH_CLOSE, radius(2*scale))
-    level = cv.resize(a,None,fx=scale,fy=scale,interpolation=cv.INTER_CUBIC)
-    shading |= between & (level<106)
-    shading |= fields & (level<58) & cv.dilate(under,radius(4*scale)) & close
-    shading = cv.erode(shading,radius(1))
-    shading = cv.morphologyEx(shading,cv.MORPH_CLOSE,radius(2*scale))
-    shade = cv.morphologyEx(shading,cv.MORPH_OPEN,radius(scale))
-    # The actor's outer pen is already drawn in Cairo. Keep the wider
-    # cavity fill inside that contour.
-    return shade & cv.erode(close,radius(1))
+        for index, dx, dy, offset in [(0, 19, 24, 6), (1, 23, 25, 0)]:
+            x, y = p[index]
+            centre = (round(x*scale), round((y+offset)*scale))
+            cv.ellipse(coverage, centre, (dx*scale, dy*scale), 0, 0, 360, 1, -1)
+        x, y = p[1]
+        down = p[2]-p[1]
+        angle = float(np.degrees(np.arctan2(-down[0], down[1])))
+        cv.ellipse(middle, (round(x*scale), round(y*scale)), (17*scale, 22*scale),
+                   angle, 0, 360, 1, -1)
+
+    level = cv.resize(a, None, fx=scale, fy=scale, interpolation=cv.INTER_CUBIC)
+    edge = cv.dilate(bone, radius(scale-1))
+    envelope = cv.morphologyEx(edge, cv.MORPH_CLOSE, radius(6*scale))
+    field = coverage & envelope
+    troughs = (field & (level<71)) | (middle & (level<66))
+    dark = cv.morphologyEx(troughs, cv.MORPH_CLOSE, radius(scale))
+
+    # A folded knee can enclose a small patch of lawn. Keep a recess
+    # only when the negative has ink in the opening itself.
+    rooms = cv.dilate(bone, radius(round(.8*scale)))
+    count, ids, stats, _ = cv.connectedComponentsWithStats(1-rooms)
+    sizes = stats[:, cv.CC_STAT_AREA]
+    small = sizes < 180*scale**2
+    small[0] = False
+    deposit = np.bincount(ids[small[ids] & (level<78)], minlength=count)
+    enclosed = small & (deposit > sizes*.31)
+    dark |= enclosed[ids].astype(np.uint8)
+
+    # Between adjacent fingers a trough can be wider than the pen.
+    # Leave the actual perimeter stroke to Cairo.
+    between = cv.morphologyEx(edge, cv.MORPH_CLOSE, radius(2*scale))
+    dark |= between & (level<58)
+    inside = dark | (field & bone)
+    inside = cv.morphologyEx(inside, cv.MORPH_CLOSE, radius(scale))
+    inside = cv.morphologyEx(inside, cv.MORPH_OPEN, radius(scale))
+    return cv.erode(inside, radius(1))
 
 
 def pack_curves(curves, f):
@@ -459,7 +485,8 @@ def corrections(path):
         if fields:
             n, kind, width, *points = fields
             if kind not in ('trim', 'recover', 'divide', 'expose',
-                            'front-1','front-2','front-3','front-4','hold-2'):
+                            'front-1','front-2','front-3','front-4',
+                            'hold-1','hold-2','hold-3','hold-4','window'):
                 raise ValueError('Unknown retouch')
             table.setdefault(int(n), []).append(
                 (kind, float(width), np.array(points, float).reshape(-1, 2)))
@@ -483,9 +510,36 @@ def local_ink(signal, raw, measures):
         signal[roi] = np.where(near,grid,signal[roi])
 
 
+def read_windows(bone, a, readings, scale):
+    # Inside each picked region read the local pale crest at its own
+    # exposure. A tooth, fingertip or toe can be much dimmer than the
+    # vault above it. The region limits the search, the light determines
+    # the edge. The short hand readings in refine() follow this step.
+    windows = [(level, points) for op, level, points in readings if op=='window']
+    if not windows:
+        return
+    lit = a+.38*(a-cv.GaussianBlur(a, (5, 5), .85))
+    sample = cv.resize(lit, None, fx=scale, fy=scale, interpolation=cv.INTER_CUBIC)
+    for level, points in windows:
+        if (not 0 < level < 255 or len(points)<2 or not np.isfinite(points).all()
+                or (points<0).any() or (points>[488,360]).any()):
+            raise ValueError('Bad local exposure window')
+        bounds = np.rint(points*scale-.5).astype(np.int32)
+        if len(bounds)==2:
+            (x, y), (r, b) = bounds
+            bounds = np.array([(x,y), (r,y), (r,b), (x,b)], np.int32)
+        x, y, w, h = cv.boundingRect(bounds)
+        target = np.s_[y:y+h, x:x+w]
+        area = bone[target]
+        support = np.zeros_like(area)
+        cv.fillPoly(support, [bounds-np.array([x,y], np.int32)], 1)
+        inside = support.astype(bool)
+        area[inside] = sample[target][inside]>level
+
+
 def refine(bone, readings, scale):
     for op, width, steps in readings:
-        if op=='expose' or op.startswith(('front-', 'hold-')):
+        if op in ('expose','window') or op.startswith(('front-', 'hold-')):
             continue
         points = np.rint(steps*scale-.5).astype(np.int32)
         for a,b in zip(points, points[1:]):
@@ -510,18 +564,25 @@ def write_book(source, picks, edits, destination):
     transforms = {}
     scale = 3
     with destination.open('x+b') as f:
-        f.write(b'FR18CUR1'+bytes(8))
+        f.write(b'FR18CUR2'+bytes(8))
         for key, cast in picks.items():
             a, tx = register(source, key)
             transforms.update(tx)
             response, materials = separate(a, plate, cast)
             local_ink(response, a, edits.get(key, []))
-            bone = refine(bone_mask(response, scale, materials), edits.get(key, []), scale)
+            notes = edits.get(key, [])
+            bone = bone_mask(response, scale, materials)
+            del materials
+            read_windows(bone, a, notes, scale)
+            bone = refine(bone, notes, scale)
             ink = recesses(bone, a, cast, scale)
-            labels = ownership(cast, edits.get(key, []))
+            labels = ownership(cast, notes)
             f.write(cast.astype('<f4').tobytes())
-            pack_curves(cast_paths(ink, labels, scale, response, edits.get(key, []), ink=True), f)
-            pack_curves(cast_paths(bone, labels, scale, response, edits.get(key, [])), f)
+            actors = bone_ownership(bone, labels, scale, response, notes)
+            shadows = ink_ownership(bone, actors)
+            pack_curves(cast_paths(ink, labels, scale, shadows), f)
+            pack_curves(cast_paths(bone, labels, scale, actors), f)
+            del a, response, bone, ink, labels, actors, shadows
         for n in range(FIRST, STOP+1):
             f.write(struct.pack('<II', list(picks).index(pose(n)), quarter(n)%4))
             f.write(transforms[n].astype('<f4').tobytes())

@@ -3,16 +3,22 @@
 // The survey and all resulting drawings stay with the private print.
 #include "program.hpp"
 #include <iostream>
+#include <map>
 #include <string>
 
 int main(int argc, char** argv) try {
     using namespace playphraseme;
-    if (argc!=4) throw std::invalid_argument("study HEIGHT set|flat|lit|roles MASK");
+    if (argc!=4) throw std::invalid_argument("study HEIGHT set|flat|lit|roles|plate|stroke|bone MASK");
     int height=std::stoi(argv[1]);
     std::string view=argv[2];
     unsigned mask=std::stoul(argv[3]);
+    using View=quartet::Dancers::View;
+    const std::map<std::string,View> styles={
+        {"flat",View::flat},{"lit",View::lit},{"roles",View::roles},
+        {"plate",View::plate},{"stroke",View::stroke},{"bone",View::bone}
+    };
     if ((height!=360 && height!=720 && height!=2160) || mask>15 ||
-            (view!="set" && view!="flat" && view!="lit" && view!="roles"))
+            (view!="set" && !styles.count(view)))
         throw std::invalid_argument("Check projection settings");
     assignment::Player player(height);
     int globalFrame,drawing,step,interval;
@@ -30,10 +36,7 @@ int main(int argc, char** argv) try {
             cairo_scale(sheet.ctx,height/360.,height/360.);
             if (view=="set" || view=="lit") player.stage.paint(sheet.ctx,cue);
             else Brush(sheet.ctx).paint(0x737373);
-            if (view!="set") {
-                int style=view=="flat"?1:view=="roles"?2:0;
-                player.dancers.paint(sheet.ctx,cue,style,mask);
-            }
+            if (view!="set") player.dancers.paint(sheet.ctx,cue,styles.at(view),mask);
         }
         sheet.check();
         auto file=std::fopen(path.c_str(),"wbx");
