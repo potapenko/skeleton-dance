@@ -1,0 +1,1261 @@
+{
+  "format": "FrameRevival.Review.1",
+  "baseline_sha256": "7fa1280f207c18585d24a000825b41e5ff204cfd30f63a21760d01eedcf7b6c8",
+  "cases": [
+    {
+      "id": "knees-under-palms",
+      "part": "knee hinges",
+      "frame": 0,
+      "box": [
+        97,
+        235,
+        398,
+        291
+      ],
+      "neighbours": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ]
+    },
+    {
+      "id": "palm-stack",
+      "part": "crossed arms",
+      "frame": 7,
+      "box": [
+        201,
+        222,
+        302,
+        278
+      ],
+      "neighbours": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ]
+    },
+    {
+      "id": "arm-reversal",
+      "part": "crossed arms",
+      "frame": 15,
+      "box": [
+        195,
+        155,
+        306,
+        234
+      ],
+      "neighbours": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ]
+    },
+    {
+      "id": "crossed-shins",
+      "part": "feet and split",
+      "frame": 17,
+      "box": [
+        58,
+        225,
+        434,
+        349
+      ],
+      "neighbours": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ]
+    },
+    {
+      "id": "finger-ends",
+      "part": "crossed arms",
+      "frame": 20,
+      "box": [
+        379,
+        239,
+        468,
+        291
+      ],
+      "neighbours": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "material": "linework",
+      "levels": [
+        82,
+        79
+      ]
+    },
+    {
+      "id": "outward-hinges",
+      "part": "knee hinges",
+      "frame": 47,
+      "box": [
+        57,
+        236,
+        437,
+        344
+      ],
+      "neighbours": [
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ]
+    },
+    {
+      "id": "lift-off",
+      "part": "crossed arms",
+      "frame": 155,
+      "box": [
+        165,
+        159,
+        335,
+        268
+      ],
+      "neighbours": [
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ]
+    },
+    {
+      "id": "far-socket",
+      "part": "upper recovery",
+      "frame": 170,
+      "box": [
+        205,
+        25,
+        301,
+        126
+      ],
+      "neighbours": [
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173
+      ],
+      "material": "light",
+      "levels": [
+        118,
+        123
+      ]
+    },
+    {
+      "id": "swing-right",
+      "part": "upper recovery",
+      "frame": 180,
+      "box": [
+        215,
+        112,
+        383,
+        247
+      ],
+      "neighbours": [
+        177,
+        178,
+        179,
+        180,
+        181,
+        182,
+        183,
+        184,
+        185
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ]
+    },
+    {
+      "id": "toe-turn",
+      "part": "feet and split",
+      "frame": 187,
+      "box": [
+        148,
+        280,
+        349,
+        360
+      ],
+      "neighbours": [
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ]
+    },
+    {
+      "id": "swing-left",
+      "part": "upper recovery",
+      "frame": 195,
+      "box": [
+        106,
+        96,
+        290,
+        246
+      ],
+      "neighbours": [
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ]
+    },
+    {
+      "id": "closed-teeth",
+      "part": "upper recovery",
+      "frame": 208,
+      "box": [
+        208,
+        17,
+        298,
+        119
+      ],
+      "neighbours": [
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211
+      ],
+      "material": "light",
+      "levels": [
+        118,
+        123
+      ]
+    },
+    {
+      "id": "sweep",
+      "part": "crossed arms",
+      "frame": 223,
+      "box": [
+        15,
+        106,
+        480,
+        223
+      ],
+      "neighbours": [
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        226,
+        227,
+        228,
+        229
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ]
+    },
+    {
+      "id": "return-stack",
+      "part": "crossed arms",
+      "frame": 338,
+      "box": [
+        199,
+        212,
+        310,
+        274
+      ],
+      "neighbours": [
+        335,
+        336,
+        337,
+        338,
+        339,
+        340,
+        341,
+        342
+      ],
+      "material": "light",
+      "levels": [
+        158,
+        143
+      ]
+    },
+    {
+      "id": "high-cut",
+      "part": "upper recovery",
+      "frame": 449,
+      "box": [
+        133,
+        0,
+        410,
+        131
+      ],
+      "neighbours": [
+        444,
+        445,
+        446,
+        447,
+        448,
+        449
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ]
+    }
+  ],
+  "tracks": [
+    {
+      "id": "dancer",
+      "case": "high-cut",
+      "slots": [
+        0,
+        450
+      ],
+      "box": [
+        25,
+        0,
+        475,
+        357
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ]
+    },
+    {
+      "id": "wrists",
+      "case": "arm-reversal",
+      "slots": [
+        0,
+        450
+      ],
+      "box": [
+        28,
+        0,
+        470,
+        292
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ]
+    },
+    {
+      "id": "legs",
+      "case": "crossed-shins",
+      "slots": [
+        0,
+        450
+      ],
+      "box": [
+        65,
+        167,
+        430,
+        357
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "west-knee",
+      "kind": "centre",
+      "box": [
+        106,
+        248,
+        163,
+        281
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ],
+      "frames": [
+        0
+      ],
+      "max_distance": 3.5,
+      "area_ratio": [
+        0.71,
+        1.38
+      ]
+    },
+    {
+      "name": "east-knee",
+      "kind": "centre",
+      "box": [
+        340,
+        245,
+        403,
+        281
+      ],
+      "material": "light",
+      "levels": [
+        127,
+        143
+      ],
+      "frames": [
+        0
+      ],
+      "max_distance": 3.5,
+      "area_ratio": [
+        0.71,
+        1.38
+      ]
+    },
+    {
+      "name": "covered-knees",
+      "kind": "shape",
+      "box": [
+        218,
+        239,
+        274,
+        268
+      ],
+      "material": "light",
+      "levels": [
+        138,
+        143
+      ],
+      "frames": [
+        7
+      ],
+      "min_iou": 0.63,
+      "max_edge": 3
+    },
+    {
+      "name": "under-jaw",
+      "kind": "shape",
+      "box": [
+        212,
+        171,
+        288,
+        224
+      ],
+      "material": "light",
+      "levels": [
+        148,
+        139
+      ],
+      "frames": [
+        15
+      ],
+      "min_iou": 0.58,
+      "max_edge": 3.2
+    },
+    {
+      "name": "two-shins",
+      "kind": "bands",
+      "box": [
+        142,
+        298,
+        378,
+        299
+      ],
+      "material": "light",
+      "levels": [
+        163,
+        143
+      ],
+      "frames": [
+        17
+      ],
+      "min_width": 3,
+      "count": 2,
+      "max_distance": 8
+    },
+    {
+      "name": "two-ankles",
+      "kind": "bands",
+      "box": [
+        180,
+        330,
+        324,
+        331
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ],
+      "frames": [
+        47
+      ],
+      "min_width": 3,
+      "count": 2,
+      "max_distance": 7
+    },
+    {
+      "name": "west-tips",
+      "kind": "visibility",
+      "box": [
+        35,
+        265,
+        70,
+        289
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ],
+      "interval": [
+        17,
+        28
+      ],
+      "area": [
+        43,
+        201
+      ]
+    },
+    {
+      "name": "east-tips",
+      "kind": "visibility",
+      "box": [
+        430,
+        259,
+        465,
+        288
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ],
+      "interval": [
+        17,
+        28
+      ],
+      "area": [
+        46,
+        212
+      ]
+    },
+    {
+      "name": "separate-arms",
+      "kind": "shape",
+      "box": [
+        204,
+        183,
+        286,
+        225
+      ],
+      "material": "light",
+      "levels": [
+        147,
+        139
+      ],
+      "frames": [
+        155,
+        395
+      ],
+      "min_iou": 0.54,
+      "max_edge": 3.1
+    },
+    {
+      "name": "turned-skull",
+      "kind": "shape",
+      "box": [
+        215,
+        21,
+        295,
+        118
+      ],
+      "material": "light",
+      "levels": [
+        120,
+        125
+      ],
+      "frames": [
+        170
+      ],
+      "min_iou": 0.84,
+      "max_edge": 2
+    },
+    {
+      "name": "far-aperture",
+      "kind": "visibility",
+      "box": [
+        270,
+        76,
+        287,
+        94
+      ],
+      "material": "dark",
+      "levels": [
+        78,
+        71
+      ],
+      "interval": [
+        162,
+        173
+      ],
+      "area": [
+        51,
+        247
+      ]
+    },
+    {
+      "name": "hip-right",
+      "kind": "centre",
+      "box": [
+        292,
+        170,
+        353,
+        235
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ],
+      "frames": [
+        180
+      ],
+      "max_distance": 3.3,
+      "area_ratio": [
+        0.76,
+        1.31
+      ]
+    },
+    {
+      "name": "west-toes",
+      "kind": "shape",
+      "box": [
+        171,
+        323,
+        219,
+        356
+      ],
+      "material": "light",
+      "levels": [
+        127,
+        143
+      ],
+      "frames": [
+        187
+      ],
+      "min_iou": 0.51,
+      "max_edge": 3.2
+    },
+    {
+      "name": "east-toes",
+      "kind": "shape",
+      "box": [
+        277,
+        323,
+        324,
+        357
+      ],
+      "material": "light",
+      "levels": [
+        127,
+        143
+      ],
+      "frames": [
+        187
+      ],
+      "min_iou": 0.51,
+      "max_edge": 3.2
+    },
+    {
+      "name": "hip-left",
+      "kind": "centre",
+      "box": [
+        143,
+        165,
+        203,
+        226
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ],
+      "frames": [
+        195
+      ],
+      "max_distance": 3.3,
+      "area_ratio": [
+        0.76,
+        1.31
+      ]
+    },
+    {
+      "name": "chin-ivory",
+      "kind": "seam",
+      "box": [
+        228,
+        37,
+        271,
+        102
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ],
+      "frames": [
+        208
+      ],
+      "rows": [
+        [
+          37,
+          52
+        ],
+        [
+          91,
+          102
+        ]
+      ],
+      "floor": 138,
+      "minimum": 55,
+      "max_shift": 17
+    },
+    {
+      "name": "chin-arc",
+      "kind": "shape",
+      "box": [
+        226,
+        68,
+        288,
+        111
+      ],
+      "material": "light",
+      "levels": [
+        125,
+        126
+      ],
+      "frames": [
+        208
+      ],
+      "min_iou": 0.79,
+      "max_edge": 2
+    },
+    {
+      "name": "west-fan",
+      "kind": "extent",
+      "box": [
+        16,
+        157,
+        86,
+        189
+      ],
+      "material": "linework",
+      "levels": [
+        193,
+        163
+      ],
+      "frames": [
+        223
+      ],
+      "side": "left",
+      "max_distance": 4
+    },
+    {
+      "name": "east-fan",
+      "kind": "extent",
+      "box": [
+        402,
+        150,
+        465,
+        182
+      ],
+      "material": "linework",
+      "levels": [
+        193,
+        163
+      ],
+      "frames": [
+        223
+      ],
+      "side": "right",
+      "max_distance": 4
+    },
+    {
+      "name": "west-sole",
+      "kind": "visibility",
+      "box": [
+        151,
+        333,
+        243,
+        347
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ],
+      "interval": [
+        0,
+        170
+      ],
+      "area": [
+        330,
+        822
+      ]
+    },
+    {
+      "name": "east-sole",
+      "kind": "visibility",
+      "box": [
+        254,
+        333,
+        344,
+        347
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ],
+      "interval": [
+        0,
+        170
+      ],
+      "area": [
+        301,
+        822
+      ]
+    },
+    {
+      "name": "exit-crown",
+      "kind": "shape",
+      "box": [
+        218,
+        12,
+        294,
+        110
+      ],
+      "material": "light",
+      "levels": [
+        123,
+        125
+      ],
+      "frames": [
+        448,
+        449
+      ],
+      "min_iou": 0.84,
+      "max_edge": 2
+    },
+    {
+      "name": "exit-fingers",
+      "kind": "visibility",
+      "box": [
+        332,
+        1,
+        373,
+        35
+      ],
+      "material": "light",
+      "levels": [
+        171,
+        143
+      ],
+      "interval": [
+        445,
+        450
+      ],
+      "area": [
+        130,
+        562
+      ]
+    },
+    {
+      "name": "leading-palm",
+      "kind": "shape",
+      "material": "light",
+      "frames": [
+        7
+      ],
+      "box": [
+        218,
+        240,
+        252,
+        257
+      ],
+      "levels": [
+        141,
+        143
+      ],
+      "min_iou": 0.63,
+      "max_edge": 3
+    },
+    {
+      "name": "wrist-over-belt",
+      "kind": "shape",
+      "material": "light",
+      "frames": [
+        155,
+        395
+      ],
+      "box": [
+        215,
+        190,
+        280,
+        223
+      ],
+      "levels": [
+        147,
+        143
+      ],
+      "min_iou": 0.54,
+      "max_edge": 3.1
+    },
+    {
+      "name": "pelvic-bridge",
+      "kind": "visibility",
+      "material": "light",
+      "frames": [
+        12,
+        32,
+        72,
+        92,
+        132
+      ],
+      "box": [
+        234,
+        210,
+        262,
+        230
+      ],
+      "levels": [
+        142,
+        143
+      ],
+      "area": [
+        184,
+        550
+      ]
+    },
+    {
+      "name": "no-stone-in-ribs",
+      "kind": "visibility",
+      "material": "light",
+      "frames": [
+        208,
+        210,
+        212,
+        215,
+        448,
+        449
+      ],
+      "box": [
+        290,
+        143,
+        296,
+        157
+      ],
+      "levels": [
+        182,
+        171
+      ],
+      "area": [
+        0,
+        6
+      ]
+    },
+    {
+      "name": "cropped-turn",
+      "kind": "visibility",
+      "frames": [
+        208,
+        448,
+        449
+      ],
+      "box": [
+        155,
+        0,
+        178,
+        6
+      ],
+      "material": "light",
+      "levels": [
+        142,
+        140
+      ],
+      "area": [
+        12,
+        55
+      ]
+    },
+    {
+      "name": "west-spine-end",
+      "kind": "visibility",
+      "frames": [
+        193,
+        195,
+        197,
+        433,
+        435,
+        438
+      ],
+      "box": [
+        196,
+        176,
+        207,
+        187
+      ],
+      "material": "light",
+      "levels": [
+        142,
+        140
+      ],
+      "area": [
+        5,
+        30
+      ]
+    },
+    {
+      "name": "east-spine-end",
+      "kind": "visibility",
+      "frames": [
+        178,
+        180,
+        182,
+        418,
+        420,
+        423
+      ],
+      "box": [
+        320,
+        183,
+        328,
+        191
+      ],
+      "material": "light",
+      "levels": [
+        142,
+        140
+      ],
+      "area": [
+        4,
+        30
+      ]
+    },
+    {
+      "name": "rib-hook",
+      "kind": "visibility",
+      "frames": [
+        15,
+        30,
+        75,
+        90,
+        135,
+        255,
+        270,
+        315,
+        330,
+        375
+      ],
+      "box": [
+        265,
+        191,
+        274,
+        201
+      ],
+      "material": "light",
+      "levels": [
+        142,
+        140
+      ],
+      "area": [
+        15,
+        54
+      ]
+    },
+    {
+      "name": "fan-root",
+      "kind": "visibility",
+      "frames": [
+        155,
+        395
+      ],
+      "box": [
+        278,
+        219,
+        284,
+        229
+      ],
+      "material": "light",
+      "levels": [
+        142,
+        140
+      ],
+      "area": [
+        19,
+        40
+      ]
+    }
+  ],
+  "repeat": [
+    {
+      "case": "palm-stack",
+      "box": [
+        207,
+        223,
+        291,
+        275
+      ],
+      "min_correlation": 0.76,
+      "min_matches": 4,
+      "apply": [
+        "covered-knees",
+        "leading-palm"
+      ]
+    },
+    {
+      "case": "crossed-shins",
+      "box": [
+        65,
+        215,
+        433,
+        334
+      ],
+      "min_correlation": 0.78,
+      "min_matches": 12,
+      "apply": [
+        "two-shins",
+        "west-tips",
+        "east-tips"
+      ]
+    },
+    {
+      "case": "far-socket",
+      "box": [
+        215,
+        23,
+        293,
+        118
+      ],
+      "min_correlation": 0.89,
+      "min_matches": 3,
+      "apply": [
+        "turned-skull",
+        "far-aperture"
+      ]
+    },
+    {
+      "case": "closed-teeth",
+      "box": [
+        221,
+        18,
+        292,
+        109
+      ],
+      "min_correlation": 0.9,
+      "min_matches": 2,
+      "apply": [
+        "chin-arc",
+        "chin-ivory"
+      ]
+    }
+  ],
+  "regressions": [
+    "east-tips",
+    "west-sole"
+  ]
+}
