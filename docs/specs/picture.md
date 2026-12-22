@@ -12,7 +12,7 @@ local, motion and private picture dependencies. The [shot ledger](../moonlight/s
 defines the 31 sections. The separate Moonlight transfer stays paused.
 
 - **D1 · Scope.** One local operator assembles ten blocks. For the approved
-  group, [windows@2](windows.md) W7–W10 governs assignment ownership,
+  group, [windows@2](windows.md) W7–W14 governs assignment ownership,
   persistent findings and subset screenings. The film runs from lettering to
   the last exposure. All 7,936 source positions, 22 cuts and eight joins
   have to remain on the original time grid. Preserve the intentional
@@ -55,3 +55,15 @@ defines the 31 sections. The separate Moonlight transfer stays paused.
   Inspect the set alone at the hold, entering step and moving returns,
   then recheck it behind the actor. Keep the source geometry private.
   A dissolve or registration correction to one actor cannot repair a set.
+- **D8 · FR-12.7.** For the remaining groups, identify repeated scenery
+  by matching landmarks in the supplied exposures. One camera carries
+  the cemetery across w16–w21 and the run into the grave in w29–w30.
+  The laughing skull, fiddle and split use their own camera positions
+  on that roll. The two rib performances use a separate view. Keep the
+  performers, contacts and moving props with their respective windows.
+  Check the set alone, the repeated poses over it and both encoded
+  neighbours of each handoff. A camera measurement describes the scenery
+  only. It must never move a performer away from the photographed pose.
+  Preserve differences between these scenes and the earlier solo.
+  Declare each shared input in the affected windows and recheck its
+  assignment. Unrelated reviews retain their original identities.
