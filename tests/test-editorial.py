@@ -290,6 +290,81 @@ def window_fixture():
         return select_windows(Plan())
 
 
+class SelectedTakeTests(unittest.TestCase):
+    def setUp(self):
+        import runpy
+        directory=ROOT if (ROOT/"select-takes.py").exists() else DEFAULT.parent/"standalone"
+        self.pick=runpy.run_path(str(directory/"select-takes.py"))
+
+    def test_recalibration_keeps_limits_notes_and_exposures(self):
+        rule=dict(name="toe",box=[10,3,80,16],levels=[151,152],kind="shape",max_edge=2.8)
+        old=dict(assignment={"id":"w16"},edition="film",baseline="earlier",
+                 rules={"tracks":[],"cases":[],"checks":[rule]},
+                 measurements=[{"check":"toe @ 518"},{"check":"toe @ 558"}])
+        active=copy.deepcopy(old)
+        active["rules"]["checks"][0]["largest"]=True
+        self.pick["registration"](old,active)
+        self.assertNotIn("largest",old["rules"]["checks"][0])
+        for field in ("assignment","edition","baseline"):
+            with self.assertRaises(ValueError):
+                self.pick["registration"](old,dict(active,**{field:None}))
+        with self.assertRaisesRegex(ValueError,"measured frames"):
+            self.pick["registration"](old,dict(active,measurements=active["measurements"][:1]))
+        active["rules"]["checks"][0]["max_edge"]=3.
+        with self.assertRaisesRegex(ValueError,"Changed or removed"):
+            self.pick["registration"](old,active)
+        note={"edge":{"frame":9660,"candidate":"old"}}
+        self.pick["retain_notes"](note,dict(note,recheck={"frame":9700}))
+        for changes in ({},{"edge":{"frame":9661,"candidate":"new"}}):
+            with self.assertRaisesRegex(ValueError,"lost finding"):
+                self.pick["retain_notes"](note,changes)
+
+    def test_selection_is_explicit_and_remains_current(self):
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve()
+            takes=root/"takes"
+            ordinary=takes/"w11"
+            ordinary.mkdir(parents=True)
+            (takes/"w12").mkdir()
+            other=root/"registered"/"w12"
+            other.mkdir(parents=True)
+            units=[SimpleNamespace(name=k) for k in ("w11","w12")]
+            choice=("w12",str(other))
+            plan=self.pick["choose"](units,takes,[choice])
+            self.assertEqual(plan,{"w11":ordinary,"w12":other})
+            for bad in ([choice,choice],[("w11",str(other))],[("w13",str(other))]):
+                with self.assertRaises(ValueError):
+                    self.pick["choose"](units,takes,bad)
+            link=root/"w12"
+            link.symlink_to(other,target_is_directory=True)
+            with self.assertRaises(ValueError):
+                self.pick["choose"](units,takes,[("w12",link)])
+            selected=other/"pass-0002"
+            proof=selected/"review"
+            picture=selected/"print"
+            proof.mkdir(parents=True)
+            picture.mkdir()
+            write(proof/"proof.json",{"images":{"edges.png":"linked"}})
+            write(proof/"editor.json",{"reviewer":"unit test"})
+            write(picture/"render.json",{})
+            (picture/"picture.mp4").write_bytes(b"test")
+            (proof/"edges.png").write_bytes(b"evidence")
+            facts={"w12":{"series":str(other),"pass":"pass-0002",
+                         "proof":sha(proof/"proof.json"),"review":sha(proof/"editor.json")}}
+            path=root/"selection"
+            self.pick["bind"](path,facts)
+            self.pick["match"](path,facts)
+            with self.assertRaises(ValueError):
+                self.pick["bind"](path,facts)
+            (other/"notes").mkdir()
+            write(other/"notes/eye.json",{"id":"eye"})
+            with self.assertRaisesRegex(ValueError,"Different evidence"):
+                self.pick["match"](path,facts)
+            (other/"pass-0003").mkdir()
+            with self.assertRaisesRegex(ValueError,"latest pass"):
+                self.pick["match"](path,facts)
+
+
 class ProjectorQueueTests(unittest.TestCase):
     def test_waiting_note_cannot_follow_a_new_pass(self):
         import runpy

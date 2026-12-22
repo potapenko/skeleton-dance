@@ -158,6 +158,60 @@ and a stone. Keep the earlier results under `takes/w12`. Use
 and planted foot separately. A new drawing or reading reopens that
 scene and its joins.
 
+## Selecting recalibrated takes
+
+Keep the original series when a measurement has picked up a different
+object. A pale patch of ground once joined a hand, and a fence entered
+the region for a skull. Recheck the source, the earlier film, the new
+film and a deliberately damaged sample as required by
+[W4](docs/specs/windows.md). The director or coordinator records the
+affected region and agrees on a separate series for that reading.
+
+Use [select-takes.py](select-takes.py) after the contributor checks.
+It accepts a single ordered range or all thirty windows. Give one
+`--registered WINDOW PATH` for each agreed replacement. The directory
+must bear the window ID. Every other window comes from `--takes`.
+No replacement is selected by timestamp or an automatic search.
+
+For the first twelve windows the skull and the hand in w12 have a
+separate registration. Use a new selection and screening directory on
+the production volume. Run these commands from the film checkout.
+
+```sh
+set -eu
+umask 077
+D="$WORK/selection-01"
+R="$WORK/screening-01"
+timeout 1500 "$P" -B select-takes.py --wait 900 --source "$SOURCE" \
+  --takes "$WORK/takes" --registered w12 "$WORK/registered/w12" \
+  --range w01 w12 --out "$D"
+timeout 1700 "$P" -B engine/workflow.py --source "$SOURCE" assemble \
+  --range w01 w12 --packages "$D" --out "$R"
+```
+
+Keep the selection private and read-only in use. It contains hard links
+to the verified files on the same volume. Opening a finding belongs in
+the contributor's original series. Never edit a file through the selection.
+A missing comment, a new pass, an altered review or a changed file
+requires a new selection. Inspect actual movement and both sides of
+every cut. Fill in the observations in the screening directory only.
+
+```sh
+timeout 1500 "$P" -B select-takes.py --wait 900 --source "$SOURCE" \
+  --takes "$WORK/takes" --registered w12 "$WORK/registered/w12" \
+  --range w01 w12 --check "$D"
+timeout 1500 "$P" -B engine/workflow.py --source "$SOURCE" check-joins \
+  --range w01 w12 --assembly "$R"
+```
+
+For the complete film omit the range from both selection commands and
+use `--windows` in place of the range on both workflow commands.
+Declare all agreed replacements explicitly and use fresh paths. The
+selector checks the measured frames, original notes, editorial rules and
+current files. It allows a documented change in material selection, crop
+or component isolation. The visual evidence and the reason for that
+change still need a review. No selection command approves the film.
+
 ## Scope of the package
 
 This repository contains source and documentation. It excludes reference footage,
