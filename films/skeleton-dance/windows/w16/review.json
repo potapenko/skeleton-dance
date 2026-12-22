@@ -1,0 +1,60 @@
+{
+  "format": "FrameRevival.Review.1",
+  "baseline_sha256": "a1bf1b03ea840ca43b0401441584ddfd4aaa24feb9203d788959212fe2c3fe69",
+  "cases": [
+    {"id":"rim","part":"first entrance","frame":0,"box":[188,137,219,181],"material":"linework","levels":[114,120],"neighbours":[0,1,2,4,5,7,9,10]},
+    {"id":"outside","part":"second entrance","frame":60,"box":[259,121,371,224],"material":"light","levels":[164,165],"neighbours":[49,50,54,55,59,60,61,68,74,75]},
+    {"id":"inside","part":"third entrance","frame":100,"box":[160,137,209,218],"material":"linework","levels":[108,120],"neighbours":[80,85,90,95,99,100,101,111,115]},
+    {"id":"arm-out","part":"fourth entrance","frame":140,"box":[260,121,356,220],"material":"light","levels":[158,164],"neighbours":[130,135,139,140,141,151,162,165,170]},
+    {"id":"near-edge","part":"raised foot at the edge","frame":245,"box":[369,194,488,317],"material":"linework","levels":[122,128],"neighbours":[240,242,244,245,246,247,250]},
+    {"id":"stand","part":"edge-on hands and open sockets","frame":260,"box":[124,115,227,295],"material":"dark","levels":[69,77],"neighbours":[255,257,259,260,261,275,285,290,292]},
+    {"id":"lean","part":"paired lean and spread fingers","frame":300,"box":[89,145,237,263],"material":"linework","levels":[123,135],"neighbours":[290,292,295,297,299,300,301,320,322,325]},
+    {"id":"spring","part":"fixed heel and the returning jaw","frame":340,"box":[113,112,234,346],"material":"linework","levels":[122,138],"neighbours":[330,333,335,338,339,340,341,343,345,348,350]},
+    {"id":"grip","part":"fingers reach pelvis","frame":500,"box":[106,142,220,257],"material":"light","levels":[166,169],"neighbours":[490,493,495,498,499,500,501,503,505,508]},
+    {"id":"cross-step","part":"foot spacing","frame":518,"box":[82,220,200,340],"material":"linework","levels":[121,140],"neighbours":[510,513,515,517,518,519,520,523,525]},
+    {"id":"turn","part":"tooth row and far eye in profile","frame":535,"box":[241,93,307,169],"material":"dark","levels":[65,76],"neighbours":[530,533,534,535,536,538,540,543]},
+    {"id":"leap","part":"open hands and flexed feet above ground","frame":613,"box":[106,123,242,300],"material":"linework","levels":[120,135],"neighbours":[605,608,610,612,613,614,615,618,620]},
+    {"id":"lift","part":"next step after landing","frame":803,"box":[111,121,239,346],"material":"linework","levels":[111,134],"neighbours":[790,793,795,798,800,801,802,803,804]}
+  ],
+  "tracks": [
+    {"id":"first","case":"rim","slots":[0,805],"box":[0,73,216,344],"material":"linework","levels":[117,138]},
+    {"id":"second","case":"outside","slots":[0,805],"box":[254,73,488,344],"material":"linework","levels":[117,138]},
+    {"id":"third","case":"inside","slots":[80,805],"box":[91,73,261,344],"material":"linework","levels":[117,138]},
+    {"id":"fourth","case":"arm-out","slots":[80,805],"box":[226,73,389,344],"material":"linework","levels":[117,138]},
+    {"id":"ground","case":"cross-step","slots":[0,805],"box":[0,202,488,355],"material":"linework","levels":[133,158]}
+  ],
+  "checks": [
+    {"name":"left hand beyond marker","kind":"visibility","interval":[0,5],"box":[191,164,206,176],"material":"light","levels":[121,155],"area":[12,90]},
+    {"name":"right hand beyond marker","kind":"visibility","interval":[0,5],"box":[265,164,281,176],"material":"light","levels":[121,155],"area":[12,90]},
+    {"name":"first forehead exposed","kind":"visibility","interval":[20,35],"box":[181,137,205,154],"material":"light","levels":[161,165],"area":[75,300]},
+    {"name":"second forehead exposed","kind":"visibility","interval":[20,35],"box":[266,137,290,154],"material":"light","levels":[161,165],"area":[75,300]},
+    {"name":"second face beyond stone","kind":"shape","frames":[60],"box":[276,130,297,152],"material":"light","levels":[164,165],"min_iou":0.53,"max_edge":3.2},
+    {"name":"inner left return","kind":"visibility","interval":[100,115],"box":[182,139,205,154],"material":"light","levels":[157,165],"area":[60,308]},
+    {"name":"inner right return","kind":"visibility","interval":[100,115],"box":[266,139,290,154],"material":"light","levels":[157,165],"area":[60,308]},
+    {"name":"fourth stops front","kind":"visibility","interval":[140,165],"box":[268,125,295,148],"material":"light","levels":[161,165],"area":[92,352]},
+    {"name":"right foot clears the edge","kind":"shape","frames":[245],"box":[438,269,486,283],"material":"light","levels":[170,165],"min_iou":0.39,"max_edge":4.4},
+    {"name":"first crown held","kind":"visibility","interval":[260,291],"box":[39,123,70,143],"material":"light","levels":[160,175],"area":[246,555]},
+    {"name":"second crown held","kind":"visibility","interval":[260,291],"box":[402,123,432,143],"material":"light","levels":[160,175],"area":[239,555]},
+    {"name":"third left socket","kind":"visibility","interval":[260,291],"box":[158,138,173,151],"material":"dark","levels":[73,68],"area":[45,140]},
+    {"name":"third right socket","kind":"visibility","interval":[260,291],"box":[174,138,190,151],"material":"dark","levels":[73,68],"area":[45,140]},
+    {"name":"fourth teeth and chin share light","kind":"seam","frames":[260,269,274,283,289],"box":[289,148,311,169],"rows":[[148,157],[158,169]],"floor":155,"minimum":19,"max_shift":12},
+    {"name":"both sides of the turning head","kind":"seam","frames":[300,310,319],"box":[321,150,364,196],"rows":[[150,166],[177,196]],"floor":155,"minimum":37,"max_shift":14},
+    {"name":"left profile remains visible","kind":"visibility","interval":[300,321],"box":[111,149,151,178],"material":"light","levels":[157,165],"area":[457,979]},
+    {"name":"return of the jaw","kind":"shape","frames":[340],"box":[163,132,184,171],"material":"light","levels":[135,165],"min_iou":0.60,"max_edge":3.3},
+    {"name":"front arch luma","kind":"quiet","frames":[340],"box":[169,136,179,142],"max_span":19},
+    {"name":"spine between hands","kind":"visibility","interval":[500,511],"box":[154,181,188,222],"material":"light","levels":[159,165],"area":[87,782]},
+    {"name":"ankle under weight","kind":"visibility","interval":[518,521],"box":[107,284,195,340],"material":"light","levels":[150,165],"area":[145,910]},
+    {"name":"far eye persists during stride","kind":"visibility","interval":[530,541],"box":[269,106,292,135],"material":"dark","levels":[64,65],"area":[41,411]},
+    {"name":"lifted outside hands","kind":"visibility","interval":[610,616],"box":[184,168,240,235],"material":"light","levels":[154,175],"area":[50,864]},
+    {"name":"front return after spring","kind":"shape","frames":[800],"box":[163,130,184,171],"material":"light","levels":[146,165],"min_iou":0.64,"max_edge":3.3},
+    {"name":"last foot takes load","kind":"visibility","interval":[803,805],"box":[155,316,219,341],"material":"light","levels":[144,161],"area":[126,552]},
+    {"name":"profile rear face of mandible","kind":"visibility","frames":[535,575,695,735],"box":[269,135,273,142],"material":"light","levels":[137,168],"area":[12,28]},
+    {"name":"profile upright divider","kind":"visibility","frames":[535,575,695,735],"box":[272,135,275,142],"material":"dark","levels":[128,116],"area":[4,15]},
+    {"name":"level sole over shin","largest":true,"kind":"shape","frames":[518,558,678,718],"box":[152,273,181,287],"material":"light","levels":[157,164],"min_iou":0.48,"max_edge":2.8},
+    {"name":"segmented weight bearing heel","kind":"visibility","frames":[518,558,678,718],"box":[139,308,155,314],"material":"light","levels":[157,163],"area":[41,86]}
+  ],
+  "repeat": [
+    {"case":"spring","box":[132,122,212,284],"min_correlation":0.77,"min_matches":4,"apply":["return of the jaw","front arch luma"]}
+  ],
+  "regressions":["left hand beyond marker","right hand beyond marker"]
+}
