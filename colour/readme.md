@@ -57,6 +57,23 @@ camera reports movement from the mark at 1,350. The later camera reports
 the left edge directly. Changing their signs would slide the light in
 the opposite direction to the ground.
 
+### A mark that travels with the scenery
+
+Two light points, one weaker than the other, and a small sloping crest
+are visible beside a distant slab. The marks sit about seven camera
+units apart. The clearest views are on drawings 2733, 2749, 2758, 7658
+and 7691. The object itself cannot be identified. On drawings 2754 and
+3897 a jaw and a rib cage hide the marks completely.
+
+The [set detail](marks.hpp) is registered once on the common roll at
+(1486, 160). The colour printer extends the shared stage just after
+painting the set and before any performer. It uses the same camera
+transform as the stone. The signed actor drawings and their code stay
+unchanged. Compare both dots, the dark gap and the upper stroke across
+the 6902 join. Also check the returning view in the race home. An
+entirely hidden pair must yield the same picture as a blank patch
+behind the actor.
+
 The broad light field is evaluated before rounding. The original
 contours remain at native resolution. Check close-up surfaces, contours
 against the sky, teeth, eyelids, fingers and spaces between legs at

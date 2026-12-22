@@ -69,7 +69,22 @@ def compile_grade(plan,unit,folder,size,recipe):
     # the include path. The original player and its files remain unmodified.
     require(not (ROOT/"engine/program.hpp").exists(),"Unexpected global programme")
     shots=unit.folder.parent.parent/"units"
-    source="#define assignment playphraseme_original\n"+include(unit.folder/"program.hpp")+"#undef assignment\n"
+    source=""
+    if "lawn" in plan.window_rows[unit.name].get("uses",[]):
+        # Extend the existing stage before the actor is drawn. The native
+        # drawing and its private curves remain the same in both editions.
+        solo=unit.name in ("w11","w12")
+        group="panorama" if solo else "procession"
+        path=shots/("lawn" if solo else "procession")/"program.hpp"
+        source+="#define PLAYPHRASEME_EMBED\n#define Stage Underpainting\n"+include(path)
+        source+="#undef Stage\n#undef PLAYPHRASEME_EMBED\n"+include(HERE/"marks.hpp")
+        source+="namespace "+group+" {\n"
+        source+="class Stage : public Underpainting {\npublic:\n"
+        source+="    void paint(cairo_t* c,const playphraseme::Cue& t) const {\n"
+        source+="        Underpainting::paint(c,t);\n        auto p=camera(t);\n"
+        if solo:source+="        p.x=1350.-p.x;\n"
+        source+="        playphraseme::colour::baseMarks(c,p);\n    }\n};\n}\n"
+    source+="#define assignment playphraseme_original\n"+include(unit.folder/"program.hpp")+"#undef assignment\n"
     lens,position="","playphraseme::Point{0,0}"
     if unit.name in ("w11","w12"):
         source+=include(shots/"lawn/plate.hpp")
@@ -210,6 +225,8 @@ def binding(plan,unit,calibration,recipe,base):
     identity={"player":plan.fingerprint(unit,projection=True),"base":sha(base),
               "shader":sha(HERE/"grade.hpp"),"controls":files,
               "recipe":stable_digest(settings(recipe)),"printer":sha(Path(__file__))}
+    if "lawn" in plan.window_rows[unit.name].get("uses",[]):
+        identity["marks"]=sha(HERE/"marks.hpp")
     return stable_digest(identity),fields
 
 def block_files(folder,lo,hi,program):

@@ -15,6 +15,7 @@ from units import read
 
 FIXTURE=r'''
 #include "grade.hpp"
+#include "marks.hpp"
 #include <cassert>
 #include <cstring>
 using namespace playphraseme;
@@ -92,6 +93,32 @@ int main(){
         if(std::abs(colour::rgb(first[488*244+x]).g-q.g)>2)++tracked;
     }
     assert(tracked>25);
+    // An uneven pair registered on the same slab, including the wrap
+    // and the next step in the pan. A nearer occluder must cover it.
+    auto landmarks=[](double x,bool mark,bool hide){
+        Sheet surface(488,360);
+        Brush pen(surface.ctx);
+        pen.paint(0x252442);
+        if(mark)colour::baseMarks(surface.ctx,{x,0});
+        if(hide){
+            cairo_rectangle(surface.ctx,122,140,47,38);
+            pen.fill(0xfff3cb);
+        }
+        auto data=reinterpret_cast<uint32_t*>(surface.data());
+        return std::vector<uint32_t>(data,data+488*360);
+    };
+    auto slab=landmarks(1350,true,false);
+    auto reveal=landmarks(1332,true,false);
+    assert(slab==landmarks(1350.-1973,true,false));
+    assert(landmarks(1350,true,true)==landmarks(1350,false,true));
+    auto pair=[](const std::vector<uint32_t>& data,int x){
+        auto sample=[&](int j){return colour::rgb(data[488*160+x+j]).r;};
+        return sample(0)>140 && sample(7)>95 && sample(3)<42;
+    };
+    assert(!pair(landmarks(1350,false,false),136));
+    assert(pair(slab,136) && pair(reveal,154));
+    for(int y=147;y<172;++y)for(int x=120;x<160;++x)
+        assert(slab[y*488+x]==reveal[y*488+x+18]);
 }
 '''
 
