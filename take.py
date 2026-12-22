@@ -14,13 +14,17 @@ def parse(argv):
     parser.add_argument("--wait",type=int,default=145,help="Wait up to 150 seconds before returning busy")
     parser.add_argument("--source",type=Path,required=True)
     commands=parser.add_subparsers(dest="command",required=True)
-    for action in ("check-packet","story","cycle","verify"):
+    for action in ("check-packet","story","cycle","verify","note"):
         sub=commands.add_parser(action)
         sub.add_argument("unit")
         if action in ("check-packet","cycle"):
             sub.add_argument("--packet",type=Path,required=True)
-        if action in ("cycle","verify"):
+        if action in ("cycle","verify","note"):
             sub.add_argument("--series",type=Path,required=True)
+        if action=="note":
+            sub.add_argument("--id",required=True)
+            sub.add_argument("--frame",type=int,required=True)
+            sub.add_argument("--text",required=True)
         if action=="cycle":
             sub.add_argument("--baseline",type=Path,required=True)
             sub.add_argument("--scratch",type=Path)
@@ -31,12 +35,17 @@ def parse(argv):
     return args
 
 
+def observed_pass(series):
+    # A queued note describes the print already on the director's screen.
+    # While waiting, read its number only. Never create a pass or a note.
+    return max((int(p.name[5:]) for p in series.glob("pass-*") if p.name[5:].isdigit()),default=0)
+
+
 def run(args):
-    # Record the turn only after acquisition. The checks and the pass
-    # history must be read under the same lock as the drawing.
+    expected=observed_pass(args.series) if args.command=="note" else None
     with reserve(args.wait):
         from workflow import (DEFAULT,Plan,select_windows,cycle,verify,next_round,
-                              latest,check_packet,verify_links,notes,outside,require)
+                              latest,check_packet,verify_links,notes,note,outside,require)
         plan=select_windows(Plan(DEFAULT,args.source))
         require(args.unit in plan.units,"Choose an assigned window")
         unit=plan.get(args.unit)
@@ -47,6 +56,12 @@ def run(args):
         elif args.command=="check-packet":
             check_packet(plan,unit,args.packet)
             print(unit.name,"source and assignment verified")
+        elif args.command=="note":
+            series=outside(args.series)
+            require(expected and observed_pass(series)==expected,
+                    "The latest pass changed during the wait. Review the new picture before filing a note.")
+            note(series,unit,args.id,args.frame,args.text)
+            print("Open issue",args.id,"for",args.unit,"on",f"pass-{expected:04d}")
         elif args.command=="verify":
             movie,_=verify(plan,unit,latest(outside(args.series)))
             print("Contributor review checked for",movie)

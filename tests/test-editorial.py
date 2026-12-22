@@ -291,6 +291,32 @@ def window_fixture():
 
 
 class ProjectorQueueTests(unittest.TestCase):
+    def test_waiting_note_cannot_follow_a_new_pass(self):
+        import runpy
+        import workflow
+        from contextlib import contextmanager
+        scripts=ROOT if (ROOT/"take.py").exists() else DEFAULT.parent/"standalone"
+        with TemporaryDirectory() as tmp:
+            series=Path(tmp).resolve()
+            (series/"pass-0001").mkdir()
+
+            @contextmanager
+            def changing_print(wait):
+                self.assertEqual(wait,12)
+                (series/"pass-0002").mkdir()
+                yield
+
+            with patch.dict(sys.modules,{"serial":SimpleNamespace(reserve=changing_print)}), \
+                 patch.object(sys,"path",sys.path.copy()):
+                front=runpy.run_path(str(scripts/"take.py"))
+            args=front["parse"](["--wait","12","--source","unneeded.webm","note","w08",
+                 "--series",str(series),"--id","hand","--frame","5264","--text","Check the fingers."])
+            with patch.object(workflow,"Plan",return_value=window_fixture()),patch.object(workflow,"note") as add:
+                with self.assertRaisesRegex(ValueError,"latest pass changed"):
+                    front["run"](args)
+                add.assert_not_called()
+            self.assertFalse((series/"notes").exists())
+
     def test_window_wait_does_not_open_a_pass(self):
         import fcntl
         import os

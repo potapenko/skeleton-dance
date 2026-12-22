@@ -89,7 +89,7 @@ the running job before retrying on this machine, including in another copy.
 Never run the workflow itself inside the guard.
 
 On a busy Mac, use `take.py` directly for a window's `check-packet`,
-`story`, `cycle` or `verify` commands. It waits in the same queue and calls
+`story`, `cycle`, `note` or `verify` commands. It waits in the same queue and calls
 the same film functions after acquiring the projector. The wait expires
 before any pass folder is opened. A busy response leaves your work in
 place. Reuse the same scratch directory only for identical inputs.
@@ -106,6 +106,12 @@ the required controls below. After reviewing the resulting print and
 updating its editor sheet, verify it with
 `timeout 370 "$P" -B take.py --wait 145 --source "$SOURCE" verify "$ID" --series "$SERIES"`.
 Never start a duplicate of a running cycle.
+
+To record a finding on the print you reviewed, use
+`timeout 325 "$P" -B take.py --wait 145 --source "$SOURCE" note "$ID" --series "$SERIES" --id "$ISSUE" --frame "$FRAME" --text "$OBSERVATION"`.
+Give the actual global frame, a unique short issue ID and the visible
+problem. If a new pass starts during the wait, the command leaves both
+takes unchanged. Inspect the newer take before reporting the issue there.
 
 Run these commands in the film checkout with its matching calibration
 files. The hound in w06 needs the measured header at compile time. The
