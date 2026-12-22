@@ -206,8 +206,10 @@ FIXED={
 TRAVEL={
     12197:(((0,8.1875,0.),(3,21.,0.)),
            (("left tree",(39,18,153,98)),("right stone",(406,98,473,153)))),
+    # The rail and post end before x=94 on both anchors. Beyond them
+    # the warp of 5133 carries a rib cage over newly exposed foliage.
     12848:(((0,-22.5625,.6875),(2,-40.875,.875)),
-           (("rail",(8,94,130,151)),("trunk",(298,8,409,134))))
+           (("rail",(8,94,94,151)),("trunk",(298,8,409,134))))
 }
 
 
@@ -216,6 +218,18 @@ BONE_FIELDS={
     "jaw":(433,302,475,326),
     "rear legs":(235,232,277,309),
     "feet":(235,311,305,337),
+}
+
+# The earlier stroke shares the stage, but the lower performer is still
+# standing. Check the two heads, planted hands and feet at their own
+# registered positions. W23 uses the same marks in its entrance review.
+STRIKE_FIELDS={
+    "lower forehead":(414,202,456,229),
+    "lower jaw":(419,249,464,276),
+    "rear legs":(227,256,300,299),
+    "rear feet":(221,300,327,333),
+    "planted hands":(397,300,485,332),
+    "upper forehead":(182,84,234,111),
 }
 
 
@@ -228,21 +242,22 @@ def bone_tone(image,box):
     return np.median(patch[core],axis=0)[::-1]
 
 
-def check_rib_light(images):
+def check_rib_light(images,frame=17330):
     # The lower partner holds contact while the sticks move above it.
     # Screen the last two samples and the first four on the other side.
     # Compare each surface to itself. The toes are in a different light
     # from the crown. Keep the high-contrast ink out of the colour sample.
-    require(len(images)==8,"Check the full rib transition")
+    require(frame in (14069,17330) and len(images)==8,"Check the full rib transition")
+    fields=STRIKE_FIELDS if frame==14069 else BONE_FIELDS
     faults=[]
-    for name,box in BONE_FIELDS.items():
+    for name,box in fields.items():
         samples=[bone_tone(picture,box) for picture in images[:6]]
         if any(v is None for v in samples):
-            faults.append(f"17330 missing lit {name}")
+            faults.append(f"{frame} missing lit {name}")
             continue
         peak=float(np.max(np.ptp(samples,axis=0)))
-        print(f"17330   {name} colour range {peak:.1f}")
-        if peak>8.:faults.append(f"17330 changed light on {name}")
+        print(f"{frame}   {name} colour range {peak:.1f}")
+        if peak>8.:faults.append(f"{frame} changed light on {name}")
     return faults
 
 
@@ -313,7 +328,7 @@ def compare(plan, movie, first, n, out):
         if n==10846:
             require(ids==[4333,4333,4334,4334,4335,4335,4335,4336],"Changed low row")
             return check_set(imgs,n)+check_row_ink(imgs,refs)
-        if n==17330:return check_set(imgs,n)+check_rib_light(imgs)
+        if n in (14069,17330):return check_set(imgs,n)+check_rib_light(imgs,n)
         if n in FIXED or n in TRAVEL:return check_set(imgs,n)
         require(n==2165,"A new continuation needs a review procedure")
         print(f"{n}   inspect moving hand, neck, twig and light in the contact sheet and movie")

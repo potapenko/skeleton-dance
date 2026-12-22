@@ -500,6 +500,45 @@ class ProjectorQueueTests(unittest.TestCase):
 
 class EncodedJoinTests(unittest.TestCase):
     @patch("builtins.print")
+    def test_rail_does_not_drag_the_rider_across_the_clearing(self,_):
+        from joins import TRAVEL,check_set,lead,delta
+        from measure import cv
+        frame=12848
+        shifts,_=TRAVEL[frame]
+        y,x=np.indices((360,488))
+        bare=np.repeat((((y//7+x//9)%2)*90+30).astype(np.uint8)[:,:,None],3,axis=2)
+        batch=np.repeat(bare[None],8,axis=0)
+        # A bent rider was in front of the distant set. Only the set
+        # follows the camera at the next two anchors.
+        batch[0,98:150,146:170]=240
+        for dt,dx,dy in shifts:
+            slot=lead(frame)+dt
+            motion=np.float32([[1,0,dx],[0,1,dy]])
+            batch[slot]=cv.warpAffine(bare,motion,(488,360))
+        ghost=cv.warpAffine(batch[0],motion,(488,360))
+        self.assertGreater(delta(ghost,batch[slot],(8,94,130,151)),4.)
+        self.assertEqual(check_set(batch,frame),[])
+        for dt,_,_ in shifts:
+            damaged=batch.copy()
+            panel=damaged[lead(frame)+dt,94:151,8:94]
+            panel[:]=np.roll(panel,5,axis=0)
+            self.assertIn(f"{frame+dt} lost the travelling rail",check_set(damaged,frame))
+
+    @patch("builtins.print")
+    def test_first_strike_keeps_each_lit_surface(self,_):
+        from joins import STRIKE_FIELDS,check_rib_light
+        batch=np.zeros((8,360,488,3),np.uint8)
+        for l,t,r,b in STRIKE_FIELDS.values():
+            batch[:,t:b,l:r]=(164,200,235)
+        self.assertEqual(check_rib_light(batch,14069),[])
+        for part,(l,t,r,b) in STRIKE_FIELDS.items():
+            bad=batch.copy()
+            bad[3,t:b,l:r,0]-=15
+            self.assertEqual(check_rib_light(bad,14069),[f"14069 changed light on {part}"])
+            bad[3,t:b,l:r]=0
+            self.assertEqual(check_rib_light(bad,14069),[f"14069 missing lit {part}"])
+
+    @patch("builtins.print")
     def test_low_row_checks_each_figure_and_the_first_lift(self,_):
         from joins import check_row_ink
         # Darker at the right of the negative. The actual rise uncovers

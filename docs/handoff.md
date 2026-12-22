@@ -66,6 +66,13 @@ position. Recheck both ends when a repair affects a whole shot.
 The [quartet check](first-wave.md#what-reaches-the-director) shows how
 to calibrate one view. Choose fresh regions for a different view.
 
+When the camera moves, mark where a performer covers or uncovers the
+scenery. A shifted picture moves every visible layer together. A
+moving arm can then register as a displaced fence. Inspect the original
+and the bare set at both times. Keep the original failed reading,
+measure the visible landmark and check that a deliberate displacement
+still fails. Check the arm against the actor's own motion.
+
 Repair the cause. Regenerate the affected prints and compare again.
 If a defect passed a test, add a check that rejects the faulty version.
 Keep all other controls. Correcting the ear must not move the eye.

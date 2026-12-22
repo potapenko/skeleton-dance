@@ -157,10 +157,22 @@ predict two positions of the moving set on opposite runs of the camera.
 Inspect the changing formation, hand grips, head contact, striking
 motions and layers at the grave on the actual film as well.
 
+On the return pan compare the fence and post at 12848 and 12850. The
+shifted image of drawing 5133 carries the rider's ribs over foliage
+exposed in 5135. Those ribs belong to the moving figure. The visible
+rail and its post stay within columns 8 through 93 at both positions.
+The original measurement continued through column 129. Reproduce the
+discrepancy on the composite, check the bare set over the original box
+and check the exposed rail on the print. The maximum error stays at 4.
+Moving the fence by five rows must fail at either position. Inspect
+the ribs against the photographed rider separately.
+
 In the rib performance both settings can hold while the bones change
-light. At 17330 the arms and sticks travel, but the lower performer stays
-low. The test measures the interior colour of the forehead, jaw, rear
-legs and feet independently, excluding the ink. The first joint print
+light. At 14069 compare both foreheads, the lower jaw, the rear legs
+and feet and the planted hands. At 17330 the arms and sticks travel,
+but the lower performer stays low. The test measures the interior colour
+of the forehead, jaw, rear legs and feet independently, excluding the
+ink. The first joint print
 lost light on the forehead and gained it on the legs. Averaging the
 figure would hide those opposing changes. Compare the two outgoing
 frames with the four incoming ones in the assembled print.
