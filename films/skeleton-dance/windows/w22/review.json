@@ -1,0 +1,58 @@
+{
+  "format":"FrameRevival.Review.1",
+  "baseline_sha256":"ae6c3f6b34d8e32570da9367c1dd8b9f55759020a82d8c33164a2eaa54ecfc45",
+  "tracks":[
+    {"id":"player","case":"two-grips","slots":[0,583],"box":[15,8,438,318],"material":"light","levels":[158,157]},
+    {"id":"partner","case":"weight-on-palms","slots":[0,583],"box":[205,141,488,345],"material":"linework","levels":[105,115]},
+    {"id":"mallets","case":"first-lift","slots":[73,583],"box":[15,10,438,269],"material":"light","levels":[158,157]}
+  ],
+  "cases":[
+    {"id":"weight-on-palms","part":"supporting hands","frame":0,"box":[309,266,452,342],"material":"linework","levels":[78,90],"neighbours":[0,1,13,15,20,25,30,45,60,73,85,90]},
+    {"id":"two-grips","part":"hand grip","frame":60,"box":[204,146,316,271],"material":"light","levels":[138,142],"neighbours":[45,50,55,58,59,60,63,70,71,72,73,75]},
+    {"id":"first-lift","part":"mallet lift","frame":73,"box":[129,115,360,288],"material":"light","levels":[147,150],"neighbours":[70,71,72,73,74,75,76,78,80,83,85,88]},
+    {"id":"front-grin","part":"sockets and teeth","frame":105,"box":[122,21,201,133],"material":"dark","levels":[84,85],"neighbours":[90,95,100,103,104,105,106,108,110,115,120]},
+    {"id":"neck-contact","part":"rib openings","frame":225,"box":[281,150,469,308],"material":"linework","levels":[85,90],"neighbours":[220,221,222,223,224,225,226,227,228,229,230,233]},
+    {"id":"first-rebound","part":"first rebound","frame":240,"box":[210,111,408,271],"material":"light","levels":[147,152],"neighbours":[233,235,237,238,239,240,241,242,243,244,245,248]},
+    {"id":"over-the-crown","part":"arm crossing","frame":270,"box":[91,17,312,261],"material":"light","levels":[149,151],"neighbours":[260,263,265,268,269,270,271,272,273,275,278]},
+    {"id":"low-roll","part":"alternating wrists","frame":435,"box":[244,123,445,290],"material":"linework","levels":[95,103],"neighbours":[428,430,433,434,435,436,438,440,443,445,448,450]},
+    {"id":"last-crossing","part":"handoff","frame":581,"box":[120,24,380,217],"material":"light","levels":[154,155],"neighbours":[571,573,576,577,578,579,580,581,582]},
+    {"id":"nasal-bridge","part":"socket margins","frame":0,"box":[197,133,239,170],"material":"light","levels":[55,87],"neighbours":[0,1,2,5,7,10,13,14,15]}
+  ],
+  "checks":[
+    {"name":"opening-grin","reason":"Measure both sockets, nose and separation of the two tooth rows inside the skull.","kind":"shape","box":[196,136,234,176],"material":"light","levels":[135,150],"frames":[0,2,5,7,10,13],"min_iou":0.81,"max_edge":2},
+    {"name":"grasp","reason":"Follow the ink around both sets of fingertips and their opposing shafts.","kind":"shape","box":[208,187,281,247],"material":"dark","levels":[76,85],"frames":[55,60,63,65,68,70],"min_iou":0.63,"max_edge":2.9},
+    {"name":"free-bones","reason":"Look for the first opening at the knees between the two grips and shins.","kind":"shape","box":[215,170,300,253],"material":"linework","levels":[100,124],"frames":[73,75,78,80],"min_iou":0.65,"max_edge":3.2},
+    {"name":"free-bones-bases","reason":"Preserve both standing lower legs when their tops are exposed.","kind":"shape","box":[232,245,280,304],"material":"linework","levels":[100,124],"frames":[73,75,78,80],"min_iou":0.65,"max_edge":3.2},
+    {"name":"low-hands","reason":"Keep the two rows of phalanges supported before the knees separate.","kind":"shape","box":[315,260,385,334],"material":"linework","levels":[80,90],"frames":[0,15,20,25,30,45,60,73],"min_iou":0.65,"max_edge":3.2},
+    {"name":"low-hands-reach","reason":"The extended forearms carry each palm to the right.","kind":"shape","box":[341,273,402,333],"material":"linework","levels":[80,90],"frames":[75,78,80,83,85,88],"min_iou":0.65,"max_edge":3.2},
+    {"name":"open-smile","reason":"Exclude the rear tree. Read both eyes, cheekbones and open jaw throughout the rise.","kind":"shape","box":[137,47,192,136],"material":"light","levels":[147,146],"frames":[90,95,100,105,110,115,120,125,130,135,140,145,150,165,180,195],"min_iou":0.79,"max_edge":2},
+    {"name":"near-socket","reason":"Measure the larger socket independently at the high pose.","kind":"axis","box":[137,59,179,93],"material":"dark","levels":[89,89],"frames":[105,135,165,195],"seed":[153,72],"max_distance":1.6,"max_angle":18,"max_radius":2},
+    {"name":"stick-over-forehead","reason":"The working shaft crosses the eyes and clears the jaw against the skull.","kind":"shape","box":[143,38,213,147],"material":"light","levels":[146,152],"frames":[203,205,208],"min_iou":0.78,"max_edge":2},
+    {"name":"first-ridge","reason":"The first key below the neck is covered, then each successive key as the stick travels.","kind":"shape","box":[321,227,425,294],"material":"linework","levels":[88,106],"frames":[220,223,225,228,230,233,235,238],"min_iou":0.64,"max_edge":3.2},
+    {"name":"first-ridge-grip","reason":"The near hand turns the rounded end against the neck.","kind":"shape","box":[310,151,407,230],"material":"light","levels":[147,146],"frames":[220,223,225,228,230,233],"min_iou":0.64,"max_edge":3.2},
+    {"name":"return-ridge","reason":"Check the identical neck contact independently on the second sweep.","kind":"shape","box":[321,227,425,294],"material":"linework","levels":[88,106],"frames":[460,463,465,468,470,473,475,478],"min_iou":0.64,"max_edge":3.2},
+    {"name":"release","reason":"Compare the striking ends immediately before and after the second landing.","kind":"shape","box":[290,174,369,258],"material":"linework","levels":[148,170],"frames":[238,240,243,245,478,480,483,485],"min_iou":0.62,"max_edge":3.2},
+    {"name":"release-rise","reason":"The near hand crosses the face and the further arm clears the ridge.","kind":"shape","box":[222,119,318,226],"material":"light","levels":[158,149],"frames":[248,255,488,495],"min_iou":0.62,"max_edge":3.2},
+    {"name":"crown-sweep","reason":"The arch reaches over the skull. Exclude the lip of the tombstone beyond the reach.","kind":"shape","box":[130,20,246,157],"material":"light","levels":[155,146],"frames":[265,268,270,273,275,505,508,511,513,515],"min_iou":0.76,"max_edge":2.1},
+    {"name":"fast-wrists","reason":"Follow the changes in apparent length and the turning fingertips during the roll.","kind":"shape","box":[293,183,418,246],"material":"linework","levels":[103,112],"frames":[428,430,433,435,438,440,443,445,448,450,453,455,458,460,463],"min_iou":0.65,"max_edge":3.2},
+    {"name":"separate-knees","reason":"The arms return but the knees spread farther on the second quick stroke.","kind":"shape","box":[82,196,226,292],"material":"light","levels":[167,142],"frames":[440,443,445,448,450,453,455],"min_iou":0.69,"max_edge":2.6},
+    {"name":"high-crossing","reason":"The last crossing exposes the jaw and teeth under the near forearm.","kind":"shape","box":[150,76,245,169],"material":"light","levels":[152,150],"frames":[573,576,578,581],"min_iou":0.77,"max_edge":2},
+    {"name":"high-crossing-grips","reason":"At the join distinguish the hand from the inclined marker behind the sticks.","kind":"shape","box":[213,74,328,152],"material":"light","levels":[159,157],"frames":[573,576,578,581],"min_iou":0.77,"max_edge":2},
+    {"name":"held-faces","reason":"Neither socket nor the lowered chin vanishes behind changing light.","kind":"visibility","box":[422,227,460,266],"material":"light","levels":[111,146],"interval":[90,583],"area":[482,1180]},
+    {"name":"ground-contact","reason":"Four adjacent phalanges and their base stay visible at the right edge.","kind":"visibility","box":[424,303,488,340],"material":"light","levels":[85,122],"interval":[90,583],"area":[338,860]},
+    {"name":"rear-foot","reason":"Preserve the near foot even when the far hand touches down.","kind":"visibility","box":[245,315,321,339],"material":"light","levels":[116,132],"interval":[90,583],"area":[314,930]},
+    {"name":"light-through-cage","reason":"Seven uneven dark spaces must separate the eight pale runs.","kind":"bands","box":[325,266,402,267],"material":"light","levels":[87,99],"frames":[90,100,195,225,230,240,255,270,285,405,465,480],"count":8,"min_width":1,"max_distance":2},
+    {"name":"chin-warmth","reason":"Keep the forehead and jaw in the same ivory family.","kind":"seam","box":[404,196,466,283],"frames":[90,105,195,225,230,240,245,270,285,315,345,375,405,435,465,480,510,535,556,581,582],"rows":[[213,229],[257,274]],"floor":100,"minimum":24,"max_shift":19},
+    {"name":"lower-skull-light","reason":"The forehead may turn toward shade but cannot take the blue of the clearing.","kind":"material","box":[404,196,466,283],"frames":[90,105,195,225,230,240,245,270,285,315,345,375,405,435,465,480,510,535,556,581,582],"points":[[426,218],[437,224],[420,227]],"max_span":36,"floor":137},
+    {"name":"grass-light","reason":"The clear ground to the right of the raised spine must hold its value.","kind":"quiet","box":[358,181,364,187],"frames":[0,30,60,73,100,105,135,150,175,195,205,210],"max_span":26},
+    {"name":"bridge-near","reason":"The near rim of the nose must remain visible through the opening hold.","kind":"visibility","box":[213,149,219,154],"material":"light","levels":[55,87],"interval":[0,14],"area":[6,16]},
+    {"name":"bridge-far","reason":"The far rim of the nose must remain visible through the opening hold.","kind":"visibility","box":[221,149,227,154],"material":"light","levels":[55,87],"interval":[0,14],"area":[6,16]},
+    {"name":"two-nasal-margins","reason":"Two separate narrow strips of bone must separate the three dark openings.","kind":"bands","box":[210,151,230,152],"material":"light","levels":[55,87],"frames":[0,2,5,7,10,13],"count":2,"min_width":1,"max_distance":1}
+  ],
+  "repeat":[
+    {"case":"front-grin","box":[131,28,199,112],"min_correlation":0.96,"min_matches":5,"apply":["open-smile"]},
+    {"case":"neck-contact","box":[325,241,418,291],"min_correlation":0.92,"min_matches":3,"apply":["first-ridge"]},
+    {"case":"neck-contact","box":[343,165,398,232],"min_correlation":0.92,"min_matches":2,"apply":["first-ridge-grip"]}
+  ],
+  "regressions":["lower-skull-light","ground-contact","bridge-near","bridge-far","two-nasal-margins"]
+}
