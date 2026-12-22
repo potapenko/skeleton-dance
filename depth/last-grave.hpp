@@ -8,6 +8,10 @@ namespace playphraseme::relief {
 inline void rimContact(cairo_t* c,double swell,bool front){
     depth::Turf bed(c,false);
     auto anchor=[=](double x,double y){
+        // The western end is cropped. On the right the corner follows
+        // the rigid end of the stone, not the centre of the flex.
+        if(x<=-5.)return Point{x,y};
+        if(x>=270.)return Point{x+2.*swell,y+4.*swell};
         return Point{x,y+swell*(4.+4.*bell(x,145,95))};
     };
     constexpr Point feet[]={{-5,342},{17,343},{35,346},{53,348},{102,349},

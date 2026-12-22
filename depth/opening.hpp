@@ -27,6 +27,10 @@ public:
         // distant disc can slip behind the locked toes once the zoom ends.
         if(t<558.){
             owl::Perch(landscape.ctx,view,art).sky();
+            // Reach the long-shot softness on the last visible steps
+            // of the retreat. Paired holds share pullTime and its radius.
+            double spread=.31*range(t,539.,558.);
+            if(spread>0.)scatter(landscape,spread*landscape.height/360.,.16);
         }else{
             if(!cached){
                 owl::Perch(sky.ctx,view,art).sky();

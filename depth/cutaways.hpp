@@ -61,9 +61,16 @@ class HidingPlace {
                 depth::Turf(p.ctx,false).fringe({{209,164},{261,161},.94,3869},
                                                 5.3,0x262644,0x68748f,.82);
             });
+        // The drawing uses one seeded stroke sequence for six clumps.
+        // The first five end above 200. The last starts below 220 at
+        // the tree. Evaluate the same sequence on each attached layer.
+        garden->add({"marker-grass",Material::soil,0,Relation::carried,"turf"},
+            {0,90,488,210},0,[&](Sheet& p){call_and_hide::Set(p.ctx).roots();});
         garden->add({"right-tree",Material::timber,.085},field,0,[&](Sheet& p){
-            call_and_hide::Set pen(p.ctx);pen.trunk();pen.roots();
+            call_and_hide::Set(p.ctx).trunk();
         });
+        garden->add({"tree-roots",Material::soil,0,Relation::carried,"right-tree"},
+            {352,210,490,270},0,[&](Sheet& p){call_and_hide::Set(p.ctx).roots();});
     }
 public:
     explicit HidingPlace(int h):back(h*61/45,h),frame(h*61/45,h){
@@ -171,6 +178,22 @@ class Heads {
                     depth::Turf grass(p.ctx,false);
                     grass.fringe({{253,164},{293,159},.9,991},4.,0x434160,0xa6a0ab,.72);
                     grass.fringe({{40,158},{62,154},.66,229},3.,0x393852,0x9e96b3,.75);
+                    // The wide dark tuft and these two short tips in
+                    // Cemetery::weeds(false) meet the right plinth.
+                    // Keep the contact in the projection of its stone.
+                    ink.halo({422,181},52,28,ink.dark(),.39);
+                    ink.loop({{400,187},{405,174},{409,182},{412,176},{411,185},{419,180},
+                              {420,189},{426,187},{425,192},{437,180},{433,196},{426,193},
+                              {414,195},{413,191},{407,197}},.08);
+                    ink.fill(ink.dark(),.33);
+                    ink.blade({428,193},{430,184},{438,180},2.6,ink.dark(),.55);
+                    ink.blade({442,199},{448,185},{448,178},2.2,ink.dark(),.49);
+                    // The last cropped flank disappears into the same
+                    // low bank. Its underside has no exposed bevel.
+                    depth::Foot heel{{455,194},{490,195},1.37,3751};
+                    grass.contact(heel,0x232343,.75);
+                    grass.haze({477,194},27,6,0x4f586b,.56);
+                    grass.fringe(heel,6.,0x303452,0x83949d,.78);
                 }
             });
         scenery->add({"floor",Material::soil,.26},field,0,[&](Sheet& p){
@@ -183,7 +206,9 @@ class Heads {
             }
             ink.lawn(ground);
             if(!close){
-                ink.weeds(false);
+                // The longest blade starts farther down the open
+                // field. Its tip crosses in front of the rooted tuft.
+                ink.blade({410,205},{413,200},{419,186},3,ink.dark(),.35);
                 Layer near(p.ctx);
                 cairo_rectangle(p.ctx,0,288,488,72);ink.clip();
                 ink.distance();

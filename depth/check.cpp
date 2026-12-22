@@ -37,6 +37,12 @@ void checkTime(){
     for(int i=3125;i<3145;++i)expect(at(i,0).travel==0,"Drift while hidden");
     for(int i=3481;i<3485;++i)expect(at(i,0).travel==0,"Drift after the fifth bounce");
     expect(at(6045,572).travel==at(6047,572).travel,"Camera moved on the open jaw hold");
+    for(auto hold:std::array<std::pair<int,int>,8>{{
+            {900,906},{934,938},{966,990},{1019,1029},{1462,1471},
+            {1870,1922},{5929,5930},{6087,6088}}}){
+        for(int i=hold.first;i<=hold.second;++i)
+            expect(at(i,0).travel==at(hold.first,0).travel,"Camera creep on a protected pause");
+    }
     auto check=parallax({3002,1199,1,2,false});
     expect(check.offset(.06)<-4.2&&check.offset(.59)<-1.8&&check.offset(1.)==0,
            "Midnight lens no longer matches the approved study");

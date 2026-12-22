@@ -41,22 +41,18 @@ public:
                     turf.fringe(foot,8.,0x0d122c,0x3d5974,.83);
                 }
                 turf.fringe({{193,323},{279,323},1.25,347},7.,0x101534,0x364967,.75);
-#if PLAYPHRASEME_WINDOW == 8
-                // This reflected bevel is exposed at the wrist on the reply.
-                ink.lineTo({197.,197.5},{275.,199.},1.46,0x51537c,.95);
-#endif
             });
         // The near wood carries the live fork. A canvas translation here
         // would break the painted joint at (27,49).
         planes.add({"near-thicket",Material::soil,.22},field,0,[&](Sheet& page){
             cats::Cemetery ink(page.ctx,style);
             ink.thicket();
-#if PLAYPHRASEME_WINDOW == 7
+            // The photographed hollow continues at all three joins.
+            // A projecting point here belongs to a tail, not to wood.
             ink.move(-1,-1);ink.line(100,-1);ink.line(100,74);
             ink.line(25,78);ink.curve(12,94,22,114,29,128);
             ink.line(100,131);ink.line(100,361);ink.line(-1,361);
             ink.close();ink.clip();
-#endif
             ink.trunk();
         });
     }

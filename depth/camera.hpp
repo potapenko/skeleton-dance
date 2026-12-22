@@ -67,17 +67,21 @@ inline Camera parallax(const Cue& cue,Point left={}){
     switch(shot(cue.drawing).view){
         case View::Perch:
             // The owl, reaching fingers, swaying perch and toe stay registered.
-            return {sweep(t,656,714,761,824,1.8)+sweep(t,900,945,988,1050,-1.3),.16};
+            return {sweep(t,656,714,761,824,1.8)+sweep(t,906,934,990,1019,-1.3),.16};
         case View::Tower:{
             // Match the three-and-a-half-second study, before the first bat.
             double u=(cue.globalFrame-2898)/209.;
             return {4.5*bell(u,.5,.27)*window(u,0,.29,.71,1.),1.};
         }
         case View::Dog:
-            return {sweep(t,1450,1485,1532,1568,1.85),.23};
+            // The high tips turn during the rounded breath. The moon
+            // waits with the muzzle until the body starts rising.
+            return {sweep(t,1472,1491,1532,1568,1.85),.23};
         case View::Cats:
+            // A single lateral accent bookends the second tug. Let the
+            // eight five-drawing rests sit on the same projection.
             return {sweep(t,1680,1747,1793,1842,2.45)
-                   +sweep(t,1857,1918,1930,1994,-2.1)
+                   +sweep(t,1857,1865,1930,1937,-1.55)
                    +sweep(t,2171,2208,2249,2298,2.85),.22};
         case View::Visitor:
             return {sweep(t,2171,2208,2249,2298,2.85),.22};
@@ -95,7 +99,7 @@ inline Camera parallax(const Cue& cue,Point left={}){
             // level hold a change of pose alone cannot move the set.
             return {4.1*std::tanh((left.x+1230.1875)/2250.),.33};
         case View::Laugh:
-            return {sweep(t,5898,5955,6049,6120,2.4),.33};
+            return {sweep(t,5905,5929,6049,6073,2.4),.33};
         case View::Fold:
             return {.146*(left.x-1571.75),.33};
         case View::Gather:case View::Race:case View::Lid:

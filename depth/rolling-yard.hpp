@@ -140,7 +140,12 @@ class RollingYard {
         field.paint(sky);
         across(c,at,[&](double u){field.meadow(u);paper.paint(c);});
 #endif
-        stands.expose(c,movement,at,vertical);
+        stands.expose(c,movement,at,vertical,"far-brush");
+        // The measured tips touch both the front bark and the forks
+        // inked in Details. Their light is softer than the trunk but
+        // the joints have to travel with it through the entire pan.
+        stands.expose(c,{},at,0.,"bare-forks");
+        stands.expose(c,movement,at,vertical,"rail-and-catches");
         across(c,at,[&](double u){
             // Reflect light before the nearer roots and figures. Only the
             // row of stones is behind this air, never the open foreground.
