@@ -5,7 +5,7 @@
 #include "flock.hpp"
 #include "gust.hpp"
 #include "spider.hpp"
-#include "yard.hpp"
+#include "stage.hpp"
 
 namespace assignment {
 // Switches are for studying attachments and the set under an occlusion.
@@ -24,36 +24,39 @@ struct Player {
         auto c=still.ctx;
         cairo_scale(c,zoom,zoom);
         cairo_scale(frame.ctx,zoom,zoom);
-        // Fixed registration of the masonry through both hard cuts.
-        cairo_translate(c,0,-.75);
-        midnight::Night sky(c,v.flat);
-        midnight::Yard field(c,v.flat);
-        midnight::Church church(c,v.flat);
-        sky.sky();
-        sky.copse();
-        field.earth();
-        church.draw();
-        field.rows();
-        field.stones();
-        field.oak();
-        sky.web();
+        midnight::Stage(c,v.flat,{}).paint(v.flat);
         still.check();
+    }
+    void live(cairo_t* c,double t,playphraseme::depth::Camera camera)const{
+        using namespace playphraseme;
+        midnight::Chimes chimes(c,view.flat);
+        midnight::Gust wind(c,view.flat,t);
+        {
+            Layer inTower(c);
+            cairo_translate(c,camera.offset(midnight::Stage::churchPlane),0);
+            if(view.clock)chimes.dial(t);
+            if(view.bell)chimes.bellAt(t);
+        }
+        if(view.branches){
+            Layer onTree(c);
+            cairo_translate(c,camera.offset(midnight::Stage::oakPlane),0);
+            wind.branches();
+        }
+        if(view.reeds){
+            Layer inGrass(c);
+            cairo_translate(c,camera.offset(midnight::Stage::reedPlane),0);
+            wind.reeds();
+        }
+        if(view.flock)midnight::Flock(c,view.flat).draw(t);
+        midnight::Dive(c,view.flat).draw(t,view.lower,view.upper);
+        if(view.spider)midnight::Spider(c,view.flat).draw(t);
     }
     playphraseme::Sheet& draw(const playphraseme::Cue& cue){
         if(cue.drawing<1158||cue.drawing>=1438||cue.globalFrame<2898||cue.globalFrame>=3599)
             throw std::out_of_range("Outside midnight");
         double t=cue.drawing==1437?279.:cue.pose()-1158.;
         frame.copy(still);
-        auto c=frame.ctx;
-        midnight::Chimes chimes(c,view.flat);
-        midnight::Gust wind(c,view.flat,t);
-        if(view.clock)chimes.dial(t);
-        if(view.bell)chimes.bellAt(t);
-        if(view.branches)wind.branches();
-        if(view.reeds)wind.reeds();
-        if(view.flock)midnight::Flock(c,view.flat).draw(t);
-        midnight::Dive(c,view.flat).draw(t,view.lower,view.upper);
-        if(view.spider)midnight::Spider(c,view.flat).draw(t);
+        live(frame.ctx,t,{});
         frame.check();
         return frame;
     }

@@ -1,71 +1,270 @@
 #pragma once
 #include "oak.hpp"
+#include "../../units/depth/fence.hpp"
+#include "../../units/depth/marker.hpp"
 
 namespace midnight {
 struct Yard : Inks {
     using Inks::Inks;
-    void rail(Point a,Point b,double w){
-        lineTo(a+Point{0,1},b+Point{0,1},w+1.43,tone(0x382b54,50));
-        lineTo(a,b,w,tone(0xbec2ba,172));
-        lineTo(a-Point{0,w*.39},b-Point{0,w*.39},.68,tone(0xffe6be,205));
+    void populate(playphraseme::depth::Scene& scene,const playphraseme::depth::Air& mist){
+        using namespace playphraseme::depth;
+        static constexpr Bounds yard{{-5,168},{495,365}};
+        // The stakes and their joints belong to the far bank. The stone
+        // beyond the large chip leans independently of the fence.
+        scene.add({"upper-bank",Material::soil,.81},yard,[this](const Exposure&){ground();});
+        scene.add({"split-rail",Material::timber,0,Relation::planted,"upper-bank"},
+                  {{19,161},{299,252}},[this,mist](const Exposure& view){
+            const std::array<Support,4> posts{{
+                {{54,196},7.9,{{60.3,184.4},{43,213.3},2.45},{{49,187.5},{59.4,218.7},2.9}},
+                {{114,210.5},6.25,{{110,204},{125,230},2.27},{{121.1,202.1},{105.5,228.8},2.32}},
+                {{181.2,202.8},7.1,{{189.3,192.8},{172.4,213.6},2.46},{{174,191.7},{190.2,231},2.71}},
+                {{244.6,217.1},5.95,{{239,209},{250,228},1.97},{{251.3,209.4},{236.8,231.9},2.03}}
+            }};
+            const std::array<Course,3> rails{{{0,.307,.012},{1.04,.255,.018},{1.76,.206,.021}}};
+            Fence fence(c,flat);
+            auto light=view.colour(0xd9d9c8,mist),shadow=view.colour(0x322640,mist);
+            // The first and last spans leave the picture behind wood or ivy.
+            Support left=posts.front(),right=posts.back();
+            left.joint={28,188.9};left.spacing=8.45;
+            right.joint={270.1,221.8};right.spacing=5.46;
+            for(auto course:rails){
+                fence.rail(left,posts.front(),course,light,shadow);
+                fence.rail(posts.back(),right,course,light,shadow);
+            }
+            fence.build(posts,rails,light,shadow,0x909ead);
+        });
+        scene.add({"rear-bed",Material::soil,.704},yard,[this](const Exposure&){swale();});
+        Mason stone(c,flat);
+        constexpr StonePaint far{0xbfcacc,0x3d344c,0x8396a2,{1.06,.31}};
+        constexpr StonePaint pale{0xbdc9ca,0x352d47,0x8b99a2,{1.47,.33}};
+        constexpr StonePaint cool{0x75768e,0x292643,0x555875,{1.62,.32}};
+        stone.plant(scene,"rear-bed",{"west-end",{46.7,223},{51.5,221.5},{60.5,222.4},
+              {{46,236},{59.3,236.8},.6,6109},50.3,.55},far,mist);
+        stone.plant(scene,"rear-bed",{"double-behind",{64.2,221.2},{68,220.2},{74.7,220.4},
+              {{62,232.9},{72.9,233.4},.68,2147},66,.54},far,mist);
+        stone.plant(scene,"rear-bed",{"double-before",{63.7,232.1},{67.6,231.3},{74.2,230.1},
+              {{64.7,243.3},{75,242.8},.87,9244},68.8,.46},far,mist);
+        stone.plant(scene,"rear-bed",{"left-lean",{93.4,222.2},{97.6,221.4},{104,220.6},
+              {{95.4,237.7},{106.6,236.7},.72,7079},99.3,.66},far,mist);
+        stone.plant(scene,"rear-bed",{"right-lean",{115.6,221.9},{120.1,220.8},{128.7,221.8},
+              {{112.6,235.6},{125.5,236.3},.63,7081},117.8,.54},far,mist);
+        stone.plant(scene,"rear-bed",{"between-stalks",{145,226.4},{149.7,225.3},{157.7,224.5},
+              {{145.9,237.7},{158.5,237.2},.73,3361},150.5,.6},far,mist);
+        stone.plant(scene,"rear-bed",{"partly-hidden",{163.3,219.7},{170.1,218.6},{177.5,218.1},
+              {{163.7,234.6},{178.3,233.7},.79,4903},170.6,.55},far,mist);
+        stone.plant(scene,"rear-bed",{"east-lean",{225.7,225.4},{230.1,224.2},{238.6,223.2},
+              {{227.2,238.9},{240.5,236.2},.86,2805},233,.49},far,mist);
+        scene.add({"obelisk",Material::stone,0,Relation::planted,"rear-bed"},
+                  {{181,179},{253,262}},[this,mist](const Exposure& z){obelisk(z,mist);});
+        scene.add({"nave-bed",Material::soil,.615},yard,[this](const Exposure&){wallShadow();});
+        scene.add({"west-bed",Material::soil,.48},yard,[this](const Exposure&){clearing();});
+        stone.plant(scene,"west-bed",{"left-stone",{75.2,238.5},{80.1,237.5},{91.9,237.2},
+              {{75.9,253.4},{92.4,253.3},1.05,4911},80.5,.78},pale,mist);
+        stone.plant(scene,"west-bed",{"middle-stone",{117.2,238.6},{123.2,237.1},{136.8,237.4},
+              {{117.7,254.6},{137.5,254.3},1.21,1581},123.7,.83},pale,mist);
+        stone.plant(scene,"west-bed",{"tall-stone",{158.6,234.3},{167.7,232.8},{183.7,231.6},
+              {{159.5,255.6},{186,254.9},1.17,1509},169,1.13},
+              {0xadb9c1,0x2a253f,0x8797a4,{1.47,.33}},mist);
+
+        scene.add({"shaded-bed",Material::soil,.55},yard,[this](const Exposure&){pathShadow();});
+        stone.plant(scene,"shaded-bed",{"outer-east",{459.8,258.6},{464,257.4},{475.6,258},
+              {{457.6,276.8},{474,276.2},.98,3777},461.9,.79},
+              {0x686e87,0x2c2845,0x545773,{1.6,.31}},mist);
+        stone.plant(scene,"shaded-bed",{"inner-east",{431.6,259.4},{436.8,258.8},{448.3,259.3},
+              {{430.7,279.7},{446.6,280.2},1.05,3901},435.3,.84},cool,mist);
+        stone.plant(scene,"shaded-bed",{"nearest-east",{394.7,262.3},{400.7,261.7},{414.6,261.9},
+              {{394.9,284.6},{414.3,285.3},1.23,4727},400.3,.76},
+              {0x85869a,0x2c2841,0x5f7085,{1.58,.31}},mist);
+        scene.add({"skew-cross",Material::stone,0,Relation::planted,"shaded-bed"},
+                  {{294,234},{379,302}},[this](const Exposure&){cross();});
+        scene.add({"grass-slope",Material::soil,.36},yard,[this](const Exposure&){slope();});
+        scene.add({"broken-corner",Material::stone,0,Relation::planted,"grass-slope"},
+                  {{184,235},{289,310}},[this](const Exposure&){broken();});
+        scene.add({"near-bed",Material::soil,.205},yard,[this](const Exposure&){nearGrass();});
+        scene.add({"inscribed-stones",Material::stone,0,Relation::planted,"near-bed"},
+                  {{85,243},{348,372}},[this](const Exposure&){stones();});
+        scene.add({"foreground",Material::soil,.115},yard,[this](const Exposure&){foreground();});
     }
-    void fence(){
-        for(auto ends:{std::pair<Point,Point>{{29,190},{114,211}},{{114,211},{178,203}},
-                      {{180,201},{244,217}},{{244,217},{270,221}}}){
-            auto [a,b]=ends;rail(a,b,1.8);
-            rail({a.x-1,a.y+8.5},{b.x+1,b.y+7.1},1.51);
-            rail({a.x-2,a.y+13.1},{b.x,b.y+11.8},1.16);
-        }
-        rail({45,209},{61,184},1.8);rail({50,189},{59,218},1.7);
-        rail({105,231},{121,202},1.84);rail({110,204},{125,231},2.02);
-        rail({185,201},{174,192},1.6);rail({175,212},{189,193},2.2);rail({174,192},{190,230},2.14);
-        rail({238,228},{251,209},1.75);rail({239,209},{248,228},1.9);
-    }
-    void slab(double x,double y,double w,double h,double turn,double side,bool bright){
-        Layer save(c);
-        shift(x,y);rotate(turn);
-        Gradient g(0,0,w,h);
-        g.at(0,bright?0xc2d4cf:0x8a819e);g.at(.6,bright?0xaabcc3:0x777499);
-        g.at(1,bright?0x7c95ae:0x495779);
-        poly({{-side,.8},{0,0},{w,-.6},{w+.7,h},{-side+.35,h+1}});
-        washEdge(g,bright?167:109,.84,tone(0x26203e,39));
-        poly({{-side,.8},{-.45,.2},{1.2,h},{-side+.35,h+1}});fill(tone(0x30274b,38));
-        lineTo({.45,.32},{w-1,-.26},.76,tone(bright?0xffeec8:0xb6a5aa,bright?198:126));
-    }
-    void earth(){
-        Gradient ground(141,195,135,358);
-        ground.at(0,0x4d5079);ground.at(.19,0x8c93a6);ground.at(.46,0x526590);
-        ground.at(.74,0x2f446d);ground.at(1,0x151735);
-        move(-5,206);curve(94,199,147,217,186,222);line(492,223);
-        line(492,365);line(-5,365);close();wash(ground,103);
-        haze({104,226},122,63,0xbdd9ca,.71);
-        haze({445,306},245,62,0x85c4cc,.57);
-        haze({207,266},161,58,0x73beba,.47);
-        fence();
-        slab(51,222,9,14,5,4,true);slab(68,220,6.2,12,8,3.7,true);
-        slab(68,231,6.2,11,-3,3.9,true);slab(97,222,7.5,15,-7,4,true);
-        slab(120,221,8.6,14,12,3.9,true);slab(150,225,8,12,2,4,true);
-        slab(170,219,7.4,15,-1,6.8,true);slab(230,224,8.6,13,-9,4.7,true);
-        poly({{195,240},{198,201},{204,192},{210,199},{212.4,241}});
-        fillEdge(tone(0x55547b,83),1.1,tone(0x352645,49));
-        poly({{204,192},{210,199},{212,240},{206,240}});fill(tone(0xb0bccc,160));
-        poly({{198,201},{204,192},{204,200}});fill(tone(0xe2d5bb,180));
-        Gradient bank(148,222,146,251);
-        bank.at(0,0x95c0c1,0);bank.at(.55,0x929ead,.84);bank.at(1,0x8993ad,0);
+    void ground(){
+        // Mist and lawn share the surveyed horizon. The mist is densest
+        // at the low fence, clear of the open sky above the belfry.
         if(!flat){
-            poly({{27,221},{261,226},{298,255},{26,254}});fill(bank);
+            haze({109,212},155,37,0xbfd4cf,.39);
+            haze({193,219},118,33,0xc9c4cc,.25);
         }
-        for(auto p:{Point{82,253},Point{125,254},Point{170,255}}){
-            arc(p,p+Point{27,9},p+Point{59,10},p+Point{106,30},7.7,tone(0xc2ddd2,187),.67);
-            arc(p-Point{7,-1},p+Point{26,13},p+Point{57,16},p+Point{88,28},6,tone(0x34345b,58),.48);
+        move(-8,204.5);curve(47,203,96,209,148,216.1);
+        curve(191,220.5,222,213,264,221);
+        line(494,223);line(496,369);line(-8,369);close();
+        if(flat)fill(0x737373);
+        else {
+            // Let the horizon emerge gradually under the rails. The
+            // upper edge of the meadow must not cut a straight band.
+            cairo_new_path(c);
+            cairo_push_group(c);
+            cairo_rectangle(c,-8,186,507,183);
+            paintSurface(c,[](double x,double y){
+                double ridge=1.9*std::sin(.039*x)+.65*std::cos(.078*x);
+                double v=y-ridge-.044*(x-125);
+                double patch=std::sin(.134*x-.31*y)+.63*std::sin(.263*x+.29*y)
+                    +.43*std::sin(.669*x+.19*y)+.6*std::cos(.097*x+.72*y);
+                auto lawn=Pigment(0x514460).toward(0x737891,range(v,194,224))
+                    .toward(0x435773,range(v,222,267)).toward(0x222540,range(v,258,353));
+                return lawn.toward(0xa0bbbb,.46*bell(x,127,146)*bell(v,231,28))
+                    .toward(0x89afb9,.21*bell(x,194,91)*bell(v,258,29))
+                    .toward(0x80adbb,.48*bell(x,420,136)*bell(y,291,51))
+                    .value(patch*2.03);
+            });
+            cairo_new_path(c);cairo_pop_group_to_source(c);
+            Gradient fade(131,197,128,229);
+            fade.at(0,0xffffff,0);fade.at(.48,0xffffff,.26);
+            fade.at(.83,0xffffff,.92);fade.at(1,0xffffff,1);
+            cairo_mask(c,fade.p);
         }
-        slab(80,237,12,16,.7,4.3,true);slab(123,237,13,17,1.2,5.5,true);
-        slab(167,233,17,22,-2.1,8.9,true);
-        // The lower edge of the church lies in continuous shadow.
-        move(229,243);curve(283,234,349,242,488,238);line(494,277);
-        curve(411,284,364,285,303,269);curve(271,255,250,260,229,243);
-        fill(tone(0x292549,42));
+    }
+    void swale(){
+        if(flat)return;
+        // Thin pools of air follow the undulations behind the first row.
+        haze({74,231},97,16,0xbab9c9,.22);
+        haze({172,226},109,19,0xbdbacc,.23);
+        haze({224,241},60,13,0xb6baca,.14);
+        // The two ends of the rail meet lighter ground. The crescent at
+        // the west leaves the oak rim clear. The last silver patch shows
+        // between the spider's legs when it rebounds from the grass.
+        haze({52,214},36,21,0xc4d1cc,.42);
+        haze({262,224},32,19,0xc7d3c8,.41);
+        for(int j=0;j<8;++j){
+            grass(907+j*5,139,221+3*j,224,11,3.8,0x414e68,0xb3c5bc,740);
+        }
+    }
+
+    void clearing(){
+        // A single patch of moonlight follows the gentle fall of the bank.
+        // The turf breaks the light at the front. Local shadows are cast
+        // independently from each foot by the material renderer.
+        if(!flat){
+            Layer wash(c);
+            shift(153,256);rotate(12.4);
+            haze({0,0},145,16,0xc2cebe,.4);
+            haze({65,1},87,8,0xe2daba,.54);
+            haze({111,2},34,6.8,0xc3d9c9,.26);
+        }
+        if(!flat){
+            grass(723,141,253,199,22,3.6,0x758b99,0xc9d5c7,811);
+            grass(349,193,265,176,27,4.1,0x627a8d,0xadbcc5,499);
+        }
+    }
+    void obelisk(const playphraseme::depth::Exposure& e,const playphraseme::depth::Air& air){
+        using namespace playphraseme::depth;
+        const Foot foot{{195.2,240.3},{212.8,241.2},.84,3047};
+        Turf turf(c,flat);
+        auto cool=e.colour(0x453d5d,air);
+        turf.cast(foot,47,{.93,.28},cool,.39);
+        turf.contact(foot,cool,.78);
+        {
+            Layer clipStone(c);
+            foot.mask(c,187,6);
+            Gradient darkFace(199,202,206,244);
+            darkFace.at(0,cool);darkFace.at(.72,e.colour(0x514862,air));
+            darkFace.at(1,0x7e8599);
+            poly({{195.1,245.8},{197.1,201.5},{204.2,192},{210.4,199.6},{213.1,245.7}});
+            wash(darkFace,71);
+            Gradient face(204.2,192.8,212,244);
+            face.at(0,e.colour(0xcbd2cb,air));face.at(.72,e.colour(0xb4c4c6,air));
+            face.at(1,0x97a6ae);
+            poly({{204.2,192},{210.4,199.6},{213.1,245.7},{206.6,245.4}});wash(face,169);
+            poly({{197.1,201.5},{204.2,192},{204.5,200.3}});fill(tone(e.colour(0xe1d5bf,air),191));
+            if(!flat){
+                band({204.3,192.6},{205,198},{205.1,211},{205.2,220},.25,.53,.38,0);
+                fill(0xffebc9,.69);
+                band({207.8,196.9},{211.7,201},{211.4,228},{212.4,235},.14,.44,.29,0);
+                fill(0x534667,.54);
+            }
+        }
+        turf.fringe(foot,3.4,0x607388,0xb4bdbc,.87);
+    }
+
+    void wallShadow(){
+        // The shading continues beneath the masonry and is interrupted
+        // by small tufts at the far edge of the worn path.
+        Gradient edge(353,242,348,284);
+        edge.at(0,0x231f41);edge.at(.6,0x292746);edge.at(1,0x434465);
+        auto shadow=[&](){
+            move(230,244);curve(284,234,365,245,498,234);line(500,276);
+            curve(465,277,431,283,407,282);curve(387,292,342,276,306,269);
+            curve(275,259,253,259,230,244);wash(edge,42);
+        };
+        playphraseme::depth::Distance::layer(c,flat,{213,220},{500,306},1.73,.18,shadow);
         grass(91,368,255,253,17,6,0x292843,0x423958,860);
+    }
+
+    void pathShadow(){
+        // A single soft band below all three monuments, with openings
+        // for the lighter lawn that breaks between their individual feet.
+        haze({413,276},88,14.8,0x454e6b,.6);
+        grass(851,437,277,120,-4,4.8,0x333957,0x585c7c,488);
+        for(int i=0;i<3;++i){
+            Layer ray(c);shift(405+31.*i,284.-4.1*i);rotate(12.4);
+            haze({33,2},37,5.5,0xc9d9c3,.44);haze({24,-4},39,4.7,0x363654,.38);
+        }
+    }
+
+    void cross(){
+        using namespace playphraseme::depth;
+        const Foot foot{{324.8,276.8},{333.5,275.6},.76,4569};
+        Turf turf(c,flat);
+        turf.cast(foot,26,{1.51,.36},0x22233f,.53);
+        turf.contact(foot,0x252641,.76);
+        {
+            Layer lean(c);foot.mask(c,242,17);
+            shift(3.4,1.1);
+            poly({{314.1,248.4},{322.5,247.1},{322.6,254},{333.6,251.4},{334.6,257.9},
+                  {325.6,260.5},{330.5,279.6},{323.2,280.1},{319.4,262.5},{311.5,265.4},
+                  {310,259.3},{317,256.3}});
+            Gradient salt(314,249,321,277.1);
+            salt.at(0,0xbfc8bf);salt.at(.59,0xafbdc1);salt.at(.86,0xabb9bf);salt.at(1,0x828dac);
+            washEdge(salt,166,1.15,tone(0x2d2648,30));
+            lineTo({312,259.7},{318,257.6},.7,tone(0xffdeae,199));
+        }
+        turf.fringe(foot,3.66,0x4e536a,0xa1b4b8,.77);
+    }
+
+    void broken(){
+        using namespace playphraseme::depth;
+        const Foot foot{{205.6,284.2},{232.6,281.9},1.16,4319};
+        Turf turf(c,flat);
+        turf.cast(foot,28,{1.51,.44},0x303858,.54);
+        turf.contact(foot,0x303751,.95);
+        {
+            Layer buried(c);foot.mask(c,248,7);
+            // Keep the fractured right side exposed. Both flanks continue
+            // past the uneven ground, where the grass hides the cut edge.
+            Gradient face(215,252,221,286);
+            face.at(0,0x98a7b6);face.at(.57,0x8c9db3);face.at(.83,0x8b9aae);face.at(1,0x697e97);
+            poly({{204.6,254},{230,251.6},{232,265.5},{226,269.4},{231.5,269.2},
+                  {233,287},{206,289}});
+            wash(face,137);
+            Gradient cold(204,253,215,284);
+            cold.at(0,0x413857);cold.at(.52,0x2e2b4a);cold.at(.82,0x2b2847);cold.at(1,0x4e5169);
+            poly({{204.6,254},{213,253},{215,288},{205,289}});wash(cold,39);
+            Gradient fracture(230,252,232,284);
+            fracture.at(0,tone(0x292441,39));fracture.at(.56,tone(0x1c1839,27));
+            fracture.at(.9,tone(0x4a465f,73),.43);fracture.at(1,tone(0x4a465f,73),0);
+            move(204.6,254);line(230,251.6);line(232,265.5);line(226,269.4);
+            line(231.5,269.2);line(232.6,284);lineWash(fracture,1.12);
+            lineTo({227.2,269.5},{231.1,266},1.45,tone(0x29223d,32));
+            band({213.5,254.1},{218,253.5},{226,252.9},{229.5,252.4},.34,.71,.44,.11);
+            fill(tone(0xffdfb8,189));
+        }
+        turf.fringe(foot,5.2,0x434b67,0x8c9ca9,.93);
+        if(!flat){
+            Layer grazing(c);shift(231.3,283);rotate(14.8);
+            haze({7.5,.4},24,5.7,0xd0d7bd,.69);
+        }
+    }
+    void nearGrass(){
+        grass(311,216,285,29,-.44,4.6,0x343454,0x64718a,54);
+        grass(332,217,285.8,12,-4.5,5.2,0x192340,0x525c72,69);
+        grass(279,237,286.1,27,3.3,3.15,0x536176,0xafc2bc,67);
     }
     void grass(unsigned seed,double x,double y,double w,double slope,double length,Color lo,Color hi,int count){
         if(flat)return;
@@ -76,37 +275,32 @@ struct Yard : Inks {
             Point p{x+w*u,y+slope*u+rng.between(-.39,.85)*length+wave*1.9};
             Point q=p+Point{rng.between(-.1,.51)*length,-rng.between(.32,1.1)*length};
             auto col=blend(lo,hi,rng.next());
-            band(p,p+Point{.6,-1},mix(p,q,.74),q,rng.between(.15,.84),.72,.31,0,5);
-            fill(col,rng.between(.1,.51));
+            double width=std::min(1.,length*.079);
+            band(p,mix(p,q,.32)+Point{.25*width,.04},mix(p,q,.72),q,
+                 rng.between(.15,.62)*width,.51*width,.25*width,0,6);
+            fill(col,rng.between(.12,.48));
         }
     }
-    void rows(){
-        // Skewed cross and the three markers just beyond the path.
-        { Layer lean(c);shift(3.4,1.1);
-        poly({{314.1,248.4},{322.5,247.1},{322.6,254},{333.6,251.4},{334.6,257.9},
-              {325.6,260.5},{329.6,275},{322.4,276},{319.4,262.5},{311.5,265.4},
-              {310,259.3},{317,256.3}});
-        fillEdge(tone(0xabb8bd,166),1.15,dark());
-        lineTo({312,259.7},{318,257.6},.7,tone(0xffdeae,199));
-        }
-        for(Point p:{Point{400,261},Point{437,259},Point{463,258}}){
-            poly({{p.x,p.y+19},{p.x+15,p.y+17},{p.x+55,p.y+30},{p.x+39,p.y+32}});
-            fill(tone(0x2f3256,61),.89);
-        }
-        slab(463.7,258.1,12.1,17.5,6.7,4.4,false);
-        slab(436.7,259.1,11.9,20.5,4.1,4.9,false);
-        slab(400.8,261.7,14.4,23.7,1.3,6.3,false);
-        arc({320,274},{357,276},{393,289},{488,287},5.9,tone(0x98b7c1,160),.52);
+    void slope(){
         for(int j=0;j<3;++j)grass(211+j,409,286+j*5.,166,9,7.2,0x495d82,0x9cc5c9,504);
         Gradient path(285,268,273,329);
         path.at(0,0xc2c4bd);path.at(.42,0x889eaf);path.at(1,0x59779b);
-        move(221,280);curve(257,284,294,278,335,276);curve(357,282,394,296,440,305);
-        curve(369,314,304,298,277,297);close();wash(path,137);
+        auto lane=[&](){
+            move(221,280);curve(257,284,294,278,335,276);curve(357,282,394,296,440,305);
+            curve(369,314,304,298,277,297);close();wash(path,137);
+        };
+        playphraseme::depth::Distance::layer(c,flat,{210,263},{460,329},2.17,.17,lane);
         grass(77,319,281,198,4,5.6,0x597d94,0xc5d7cc,489);
+        grass(75,328,280,44,2.8,5.6,0x4f637e,0x99afbb,163);
         Gradient fall(191,238,180,358);
         fall.at(0,0x6f82a0);fall.at(.43,0x363855);fall.at(1,0x13142c);
-        move(14,262);curve(126,246,238,276,325,301);curve(359,314,394,321,463,330);
-        curve(481,336,493,330,497,327);line(494,370);line(-4,373);close();wash(fall,58);
+        auto turf=[&](){
+            move(-6,247);curve(59,245,82,259,111,260);curve(139,262,143,265,157,266);
+            curve(179,266,192,272,211,280);curve(246,284,252,293,284,297);
+            curve(324,306,392,314,463,326);curve(481,330,493,330,497,327);
+            line(497,370);line(-6,373);close();wash(fall,58);
+        };
+        playphraseme::depth::Distance::layer(c,flat,{-6,221},{496,370},2.46,.14,turf);
         haze({91,265},87,68,0xa3c2be,.57);
         haze({385,325},151,43,0x88c6be,.5);
         haze({387,297},157,35,0x9cc3c8,.51);
@@ -115,6 +309,10 @@ struct Yard : Inks {
         for(unsigned j=0;j<5;++j){
             grass(107+j,134,270+8*j,205,13,12,0x2d3660,0x94a9b9,601);
             grass(451+j,369,290+9*j,268,29,10,0x465379,0x95b3b9,825);
+        }
+        for(int j=0;j<4;++j){
+            grass(52+j,116,255+3.1*j,140,21,6.1,0x40465d,0x91a8ae,430);
+            grass(68+j,192,274+2.1*j,127,29,6.7,0x384359,0x9fb5bd,450);
         }
         grass(44,311,304,259,45,11,0x494a70,0x8489a2,1053);
     }
@@ -130,16 +328,6 @@ struct Yard : Inks {
         }
     }
     void stones(){
-        // The notch on the middle marker interrupts its right edge.
-        poly({{204.6,254},{230,251.6},{232,265.5},{226,269.4},{231.5,269.2},
-              {232.5,280},{206,284}});fillEdge(tone(0x879ab1,137),1.2,dark());
-        // Keep the side of the stone separate from the much darker wing.
-        Gradient cold(204,253,215,284);
-        cold.at(0,0x413857);cold.at(.52,0x2e2b4a);cold.at(1,0x2b2847);
-        poly({{204.6,254},{213,253},{215,283},{205,285}});wash(cold,39);
-        lineTo({227.2,269.5},{231.1,266},1.52,tone(0x29223d,32));
-        lineTo({214,254},{229,252.7},.84,tone(0xffdfb8,189));
-        grass(311,216,285,29,-.44,4.6,0x242142,0x565979,51);
         // The angled marker behind the spider.
         move(250.5,272.2);curve(250,267,264,263,284,264.5);
         curve(295,264,294,268,297,277);line(302,300);
@@ -166,9 +354,20 @@ struct Yard : Inks {
         line(150,335);close();fill(tone(0x292843,37));
         chain({{150,323},{175,316},{185,317.5}},1.8,dark());
         epitaph({153,285},-8,.97,tone(0x121127,20));
-        move(39,324);curve(97,277,86,366,181,323);curve(204,294,280,302,300,327);
-        curve(323,340,353,348,374,354);
-        line(412,368);line(-2,374);close();fill(tone(0x131126,21),.89);
+    }
+    void foreground(){
+        // The dark ridge conceals both carved bases. A broad brush of
+        // shade underneath it keeps the fine strokes rooted in the same soil.
+        move(39,324);curve(90,295,94,363,175,331);curve(204,295,277,295,301,322);
+        curve(327,340,358,347,374,354);
+        line(412,368);line(-6,374);close();
+        Gradient shade(210,301,208,367);
+        shade.at(0,0x15142b,.78);shade.at(.51,0x121326,.94);shade.at(1,0x100e24);
+        wash(shade,21);
+        if(!flat){
+            haze({151,340},74,17,0x101029,.88);
+            haze({303,334},85,23,0x11112c,.63);
+        }
         haze({252,323},102,35,0x090a21,.97);
         haze({282,316},61,31,0x090a21,.77);
         haze({81,336},70,48,0x0a0a23,.84);
@@ -183,6 +382,10 @@ struct Yard : Inks {
         grass(331,227,351,359,16,12,0x0f0d24,0x282949,1782);
         haze({259,350},160,33,0x080720,.62);
         grass(803,460,329,100,-54,14,0x405b83,0x8bb4bc,640);
+        for(int j=0;j<4;++j){
+            grass(815+j,144,339+3.8*j,107,-18,11.7,0x0b0b20,0x2e2a47,425);
+            grass(1066+j,319,328+3.2*j,98,34,10.4,0x0e1025,0x272940,436);
+        }
         poly({{437,362},{487,339},{497,341},{500,369}});fillEdge(tone(0x818b9d,139),1.3,dark());
         lineTo({445,358},{464,362},1,dark());
     }

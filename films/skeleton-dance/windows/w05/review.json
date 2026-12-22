@@ -24,7 +24,10 @@
     {"id": "upper-fork", "part": "cemetery depth", "frame": 10, "box": [0, 0, 209, 137], "neighbours": [0, 2, 5, 7, 9, 10, 11, 12, 15, 20, 35, 40], "material": "dark", "levels": [45, 36]},
     {"id": "pollard-shoots", "part": "cemetery depth", "frame": 20, "box": [63, 55, 176, 224], "neighbours": [5, 12, 17, 19, 20, 21, 25, 30, 270, 420, 427, 490], "material": "linework", "levels": [80, 116]},
     {"id": "bark-and-knot", "part": "cemetery depth", "frame": 25, "box": [0, 82, 91, 359], "neighbours": [0, 10, 22, 23, 24, 25, 26, 291, 445, 468, 485, 700], "material": "light", "levels": [55, 69]},
-    {"id": "light-on-masonry", "part": "dark church windows", "frame": 12, "box": [268, 77, 488, 264], "neighbours": [9, 10, 11, 12, 13, 23, 24, 438, 440, 533, 678, 700], "material": "linework", "levels": [66, 70]}
+    {"id": "light-on-masonry", "part": "dark church windows", "frame": 12, "box": [268, 77, 488, 264], "neighbours": [9, 10, 11, 12, 13, 23, 24, 438, 440, 533, 678, 700], "material": "linework", "levels": [66, 70]},
+    {"id": "grass-at-the-foot", "part": "cemetery depth", "frame": 435, "box": [33, 154, 316, 291], "neighbours": [10, 17, 412, 423, 433, 434, 435, 436, 437, 438, 440, 490], "material": "linework", "levels": [98, 97]},
+    {"id": "fence-in-the-mist", "part": "cemetery depth", "frame": 10, "box": [39, 178, 273, 239], "neighbours": [0, 8, 9, 10, 11, 12, 24, 25, 288, 343, 435, 564], "material": "linework", "levels": [101, 97]},
+    {"id": "nave-and-grass", "part": "cemetery depth", "frame": 690, "box": [307, 231, 488, 313], "neighbours": [10, 50, 435, 438, 440, 564, 671, 688, 689, 690, 691, 700], "material": "linework", "levels": [90, 94]}
   ],
   "tracks": [
     {"id": "clock", "slots": [0, 701], "case": "opening-hands", "box": [302, 66, 339, 109], "material": "dark", "levels": [93, 101]},
@@ -175,7 +178,16 @@
     {"name": "middle-spray-phase", "kind": "centre", "box": [154, 93, 162, 112], "material": "dark", "levels": [60, 36], "frames": [2, 5, 7, 10, 12, 15, 17, 20, 22, 25, 27, 30, 32, 35, 37, 40], "max_distance": 2.55, "area_ratio": [0.32, 1.8]},
     {"name": "inner-leaf-on-moon", "kind": "shape", "box": [276, 26, 298, 37], "material": "dark", "levels": [126, 120], "frames": [40], "min_iou": 0.46, "max_edge": 2.85},
     {"name": "eleven-shoots", "kind": "bands", "box": [79, 143, 133, 144], "material": "dark", "levels": [85, 73], "frames": [42, 60], "count": 11, "min_width": 1, "max_distance": 2},
-    {"name": "eleven-shoots-in-shade", "kind": "bands", "box": [79, 143, 133, 144], "material": "dark", "levels": [74, 73], "frames": [155, 175], "count": 11, "min_width": 1, "max_distance": 2}
+    {"name": "eleven-shoots-in-shade", "kind": "bands", "box": [79, 143, 133, 144], "material": "dark", "levels": [74, 73], "frames": [155, 175], "count": 11, "min_width": 1, "max_distance": 2},
+    {"name": "obelisk-return", "kind": "shape", "box": [190, 185, 216, 244], "material": "linework", "levels": [105, 99], "frames": [10, 17, 435, 690], "min_iou": 0.56, "max_edge": 3.4},
+    {"name": "planted-west", "kind": "shape", "box": [74, 236, 97, 255], "material": "light", "levels": [158, 158], "frames": [10, 17, 435, 690], "min_iou": 0.46, "max_edge": 4.6},
+    {"name": "middle-exposed", "kind": "shape", "box": [116, 236, 142, 258], "material": "light", "levels": [157, 158], "frames": [10, 690], "min_iou": 0.67, "max_edge": 6.65},
+    {"name": "rail-return", "kind": "shape", "box": [58, 188, 113, 217], "material": "linework", "levels": [101, 97], "frames": [10, 17, 435, 690], "min_iou": 0.60, "max_edge": 7.7},
+    {"name": "open-rail", "kind": "quiet", "box": [64, 195, 90, 217], "frames": [10, 17, 435, 690], "max_span": 124},
+    {"name": "below-notch", "kind": "visibility", "box": [215, 280, 229, 285], "material": "dark", "levels": [48, 47], "frames": [9, 10, 11, 49, 50, 51, 89, 90, 91, 169, 170, 171, 435, 490, 690], "area": [0, 3]},
+    {"name": "under-tall-stone", "kind": "visibility", "box": [170, 252, 183, 256], "material": "dark", "levels": [83, 82], "frames": [10, 11, 12, 13, 14, 15, 16, 17, 20, 25, 30, 35, 50, 51, 58, 60, 170, 435, 490, 691, 698, 699, 700], "area": [0, 3]},
+    {"name": "reed-before-the-foot", "kind": "visibility", "box": [170, 252, 183, 256], "material": "dark", "levels": [83, 82], "frames": [9, 49, 690], "area": [6, 14]},
+    {"name": "clear-rim-east", "kind": "shape", "box": [391, 252, 417, 284], "material": "light", "levels": [99, 96], "frames": [10, 17, 690], "min_iou": 0.61, "max_edge": 7.15}
   ],
   "regressions": ["west-pair", "east-pair", "three-on-leaving", "gaze-before-wing", "gaze-under-wing", "gaze-after-wing"],
   "repeat": [

@@ -154,7 +154,8 @@ struct Night : Inks {
         Gradient bank(95,167,94,215);
         bank.at(0,0x685384);bank.at(.46,0x584571);bank.at(1,0x4e3968);
         if(flat)fill(distant);else fill(bank);
-        pollard();
+    }
+    void bareTree(){
         auto hill=tone(0x24204b,29);
         move(211,225);line(218,207);line(225,203);line(230,190);line(233,194);
         curve(243,167,254,189,267,181);line(287,184);line(299,234);close();fill(hill);
