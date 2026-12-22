@@ -1,11 +1,11 @@
 # Scene depth and contact
 
-Leaf depth@1 · Active · Evolving · FR-13. On 22 December 2026 the owner
+Leaf depth@2 · Active · Evolving · FR-13 and FR-13.1. On 22 December 2026 the owner
 asked for scenery described by its physical role and a reusable way to
 resolve ground contact, depth, mist and the perspective of rails. The
 first application is w05, with a separate experiment in parallax.
 
-Read [picture@5](picture.md) D1–D6, [restoration@2](restoration.md)
+Read [picture@5](picture.md) D1–D10, [restoration@2](restoration.md)
 R1–R3 and R5, [windows@2](windows.md) W1–W5 and W8, and
 [the review procedure](../editorial.md). The measured film clock and
 the original camera govern the restoration. Keep the approved palette.
@@ -56,7 +56,7 @@ same set may respond to a small camera displacement. Project an attached
 part and its support together. Carry the planted contact, cast shadow and
 grass in the same plane. At zero displacement recover the registered
 picture. Never introduce parallax on a cut or across a held exposure.
-A future moving shot needs its own camera measurement and approval.
+For the separate complete edition Z6–Z8 govern the camera.
 
 ## Z5 · Verify
 
@@ -71,3 +71,30 @@ the unlit scene and the empty set. Check native samples, reduced views,
 motion, restarts and both shot boundaries. Verify that the new opt-in
 leaves unrelated packet and source identities unchanged. Keep the earlier
 prints, new private packet and review records outside Git.
+
+## Z6 · A separate complete edition
+
+On 22 December 2026 the owner extended the w05 method to the film and
+selected gentle parallax in suitable fixed compositions as well as pans.
+Keep the previous camera, approved players, calibration, palette, music
+and screenings available. Only this edition may add that displacement.
+Use the [section readings](../depth-scenes.md) and the [depth printer](../../depth/readme.md)
+to expose the set from the same C++ drawings before lighting and encoding.
+Name each new dependency in the print identity. No previous film supplies paint.
+
+## Z7 · Connect the planes
+
+Derive a pan from the unwrapped camera of the shot. Carry one projection
+through a continuous action. In a locked composition use only a restrained
+move supported by the action. Pin the performance and its contact plane.
+Hold the view through still poses and black, including the closing iris.
+Leave lettering, flashes, individual facial features and timing intact.
+Use projected terrain and occlusion before adding atmospheric softness.
+
+## Z8 · Check the result
+
+Check all 31 sections, the 30 window prints, their internal transitions
+and all 29 assembly boundaries. Compare the same source, ordinary colour
+and new depth at adjacent poses. Check cold starts, movement, open spaces,
+contact and final decode. Keep the silent edition and a separate local
+listening copy. A comparison or a completed encode cannot approve a print.

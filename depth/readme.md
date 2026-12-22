@@ -1,0 +1,143 @@
+# Depth on the film clock
+
+This is the separate complete edition governed by [depth@2](../docs/specs/depth.md).
+Start with the [31 section readings](../docs/depth-scenes.md). The
+ordinary [night print](../colour/readme.md) and the approved drawing
+histories remain available. Do not replace their records or render a
+movie on top of a previous frame.
+
+## What is measured and what is a choice
+
+The original positions, scale changes and support contours come from the
+existing C++ scenes and the verified calibration. The [camera](camera.hpp)
+assigns each exposure a subject, a support and a background. The depths,
+scattering and short camera excursions are interpretations for this edition.
+A lightweight change of position may separate the oak and the tower.
+Moving the talons relative to their perch would change the action.
+
+The [plane stack](planes.hpp) uses the [midnight module](../films/skeleton-dance/units/depth/readme.md)
+to register support and to sample isolated premultiplied paint. Native
+surfaces are generated from geometry. The frame contains no earlier
+image, trained weights or external artwork. The filter reads through a
+full margin around every strip. It cannot sample a moving actor in front
+of the set. A narrow gap limits the radius independently for its surface.
+
+- [Opening](opening.hpp) places the disc behind the perch and calls the
+  original wings and face on transparency. The same projection moves the
+  church, its colour coverage, the hands and the bell. The grounded hound
+  keeps the two lower openings and the original bank.
+- [Three stones](cats.hpp) separates the rear growth and willow from the
+  landing faces. The old timing of the sleeve, wrist and twig survives.
+- [Rolling cemetery](rolling-yard.hpp) uses the paper displacement before
+  wrapping it at 1,973 units. The original camera still carries the grass,
+  catch marks and supports. The two calibrated origins differ. On the
+  split the far growth also follows the measured vertical rise.
+- [Cutaways](cutaways.hpp) keeps the moon still in both replies and the
+  two intervals of empty ground after the dive and roll. The sight line
+  across the far fence differs from the lip where fingers appear.
+- [Percussion](percussion.hpp) exposes the taller cluster behind the low
+  flower and the changing arches of ribs. Both performances hold the same
+  camera. The [closing grave](last-grave.hpp) carries its own contact under
+  the flexing cover. The iris and cards belong to the screen.
+- [Player](player.hpp) selects each registered player at compile time,
+  preserves the masking decisions of the colour pass and composes the
+  result before native video conversion. The [empty view](empty.hpp)
+  suppresses the cast for a geometry check. Fixed props remain present.
+
+## Prepare
+
+Use the [same prerequisites and selection](../readme.md) as the colour
+edition. Set `P`, `SOURCE`, `CALIBRATION`, `SELECTION`, `COLOUR` and
+`TRACK` to the Python executable, supplied WebM, isolated calibrated
+books, checked selection, complete directory of matching colour prints
+and approved Full Orchestra configuration. `COLOUR/w05/` for example
+contains its own render record and silent picture. The artist's w11
+book is supplied under its calibrated name `w11-study/solo.curves`.
+Confirm it against the accepted colour binding. No path or private book
+is part of this source distribution.
+
+Choose a fresh private directory `R` outside Git. Use one CPU process
+group with one encoder. Check pressure and disk space before each
+stage. The printer and comparison commands acquire the project lock.
+Only use the serializer for commands without their own lock.
+
+```sh
+set -eu
+umask 077
+sysctl -n kern.memorystatus_vm_pressure_level
+memory_pressure -Q
+df -h "$R"
+mkdir -p "$R/prints" "$R/panels" "$R/scratch"
+timeout 250 "$P" -B serial.py --wait 145 90 c++ -std=c++17 -O2 -Wall -Wextra -Werror \
+  depth/check.cpp $(pkg-config --cflags --libs cairo) -o "$R/test-planes"
+timeout 190 "$P" -B serial.py --wait 145 30 "$R/test-planes"
+timeout 560 "$P" -B serial.py --wait 145 385 "$P" -B depth/check-motion.py \
+  --source "$SOURCE" --calibration "$CALIBRATION"
+timeout 420 "$P" -B depth/print.py --wait 145 --source "$SOURCE" \
+  --calibration "$CALIBRATION" still 7775 --empty --out "$R/marker.png"
+```
+
+A still without `--empty` shows the full composition. The camera test
+compares separately launched frames against an uninterrupted projection.
+It also checks the bare stage on original held positions. The film
+ledger and each calibration select the correct global cue after a restart.
+
+## Render and compare
+
+Run the following for one window at a time from w01 to w30. Use its
+actual two-digit ID in `ID`. Stop at a failed check. Preserve a rejected
+pass and use a fresh output after a code change. When resuming identical
+input, keep the block size and scratch path.
+
+```sh
+timeout 3350 "$P" -B depth/print.py --wait 900 --source "$SOURCE" \
+  --calibration "$CALIBRATION" render "$ID" --block 24 \
+  --series "$SELECTION/$ID" --colour "$COLOUR" \
+  --scratch "$R/scratch" --out "$R/prints/$ID"
+timeout 1550 "$P" -B depth/compare.py --wait 900 --source "$SOURCE" \
+  --prints "$R/prints" --panels "$R/panels" pair "$ID" \
+  --colour "$COLOUR" --packages "$SELECTION"
+```
+
+[Projection](projection.py) binds the enabled sources, recipe, measured
+inputs and ordinary print. The [printer](print.py) verifies the signed
+series and replays its original camera against its own decoded drawing
+samples. It then checks the new projection against each decoded block
+and the complete print. A new position of the background is an intended
+difference between editions. The original camera check still applies to
+the underlying drawing. Keep the original controls and compare the
+new materials, known bad examples and contact sites separately.
+
+The [comparison](compare.py) pairs the source and earlier colour above
+the equal blend and new depth. Its source exposures are held on the
+actual time grid. Check it at speed. Inspect the edges at full resolution
+on the silent print, including the first moving position after each join.
+
+## Assemble
+
+```sh
+timeout 3550 "$P" -B depth/print.py --wait 900 --source "$SOURCE" \
+  --calibration "$CALIBRATION" assemble --packages "$SELECTION" \
+  --colour "$COLOUR" --prints "$R/prints" --screen "$R/silent"
+timeout 2100 "$P" -B depth/compare.py --wait 900 --source "$SOURCE" \
+  --prints "$R/prints" --panels "$R/panels" assemble --out "$R/comparison.mp4"
+timeout 600 "$P" -B tests/joins.py --source "$SOURCE" \
+  --assembly "$R/silent" --out "$R/check-joins"
+```
+
+Review the original, colour, depth, overlays, whole film and each cut
+and continuation. Record the actual observations in the private ledger
+only after that viewing. Follow the [editorial procedure](../docs/editorial.md).
+A typed approval cannot be produced by a scoring program.
+
+```sh
+timeout 3550 "$P" -B depth/print.py --wait 900 --source "$SOURCE" \
+  --calibration "$CALIBRATION" check --packages "$SELECTION" \
+  --colour "$COLOUR" --prints "$R/prints" --screen "$R/silent"
+timeout 3360 "$P" -B sync-print.py --wait 900 --config "$TRACK" \
+  --picture "$R/silent/review.mp4" --out "$R/full-orchestra.mp4"
+```
+
+The check verifies packet identity in all 30 pieces. The last command
+takes the existing stereo performance without changing the silent H.264.
+Keep both files locally. No director approval or distribution follows.
