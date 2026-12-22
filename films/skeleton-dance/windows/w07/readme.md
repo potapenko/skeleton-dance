@@ -8,22 +8,23 @@ cut is hard. The stars are still travelling on the last two frames.
 
 Use the project root and the [engine guide](../../../../engine/readme.md).
 The owner provides the private production volume as `WORK`, the verified
-`w07-the-first-dare` folder as `PACKET`, the Python executable as `P` and
-the path to the production CPU guard as `SERIAL`. Export WORK for the C++
+`w07-the-first-dare` folder as `PACKET`, and the Python executable as `P`.
+Use the project guard for one shared CPU slot. Export WORK for the C++
 projector. No private path is compiled into the scene.
 
 ```sh
 set -eu
 umask 077
 export WORK
+SERIAL=serial.py
 SOURCE="$PACKET/../source.webm"
 FIRST="$WORK/baselines/w07.mp4"
 SERIES="$WORK/takes/w07"
 sysctl -n kern.memorystatus_vm_pressure_level
 memory_pressure -Q
 df -h "$WORK"
-timeout 160 "$P" -B engine/workflow.py --source "$SOURCE" check-packet w07 --packet "$PACKET"
-timeout 120 "$P" -B engine/workflow.py --source "$SOURCE" story w07
+timeout 320 "$P" -B take.py --wait 145 --source "$SOURCE" check-packet w07 --packet "$PACKET"
+timeout 280 "$P" -B take.py --wait 145 --source "$SOURCE" story w07
 ```
 
 The projector expects the preserved control points in
@@ -36,9 +37,10 @@ the exact 284 camera samples with handles before fitting the owned poses.
 
 ```sh
 R="$(mktemp -d "${TMPDIR%/}/w07-rebuild-XXXXXXXX")"
-timeout 160 "$P" -B "$SERIAL" 150 "$P" -B "$WORK/w07-study/rebuild/rebuild.py" \
+timeout 310 "$P" -B "$SERIAL" --wait 145 150 "$P" -B "$WORK/w07-study/rebuild/rebuild.py" \
     --source "$SOURCE" --out "$R/w07-study"
 cmp "$R/w07-study/dare.curves" "$WORK/w07-study/dare.curves"
+cmp "$R/w07-study/inventory.json" "$WORK/w07-study/inventory.json"
 ```
 
 The following command uses the fresh book with the same production inputs
@@ -48,9 +50,9 @@ per revision. Retry the identical revision with the same scratch directory.
 Complete the review procedure before running verify.
 
 ```sh
-WORK="$R" timeout 2400 "$P" -B engine/workflow.py --source "$SOURCE" cycle w07 \
+WORK="$R" timeout 2600 "$P" -B take.py --wait 145 --source "$SOURCE" cycle w07 \
     --packet "$PACKET" --series "$SERIES" --baseline "$FIRST" --block 24 --scratch "$R/chunks"
-timeout 180 "$P" -B engine/workflow.py --source "$SOURCE" verify w07 --series "$SERIES"
+timeout 370 "$P" -B take.py --wait 145 --source "$SOURCE" verify w07 --series "$SERIES"
 ```
 
 ## Direction
@@ -80,11 +82,52 @@ the isolated right outline on all 100 stretched drawings, including holds.
 With the original WORK exported and the temporary R from above, run
 
 ```sh
-timeout 160 "$P" -B "$SERIAL" 150 clang++ -std=c++17 -O2 -Wall -Wextra -Werror \
+timeout 310 "$P" -B "$SERIAL" --wait 145 150 clang++ -std=c++17 -O2 -Wall -Wextra -Werror \
     films/skeleton-dance/windows/w07/check-grip.cpp \
     $(pkg-config --cflags --libs cairo) -o "$R/check-grip"
-timeout 160 "$P" -B "$SERIAL" 150 "$R/check-grip"
+timeout 310 "$P" -B "$SERIAL" --wait 145 150 "$R/check-grip"
 ```
 
 Recheck the whole printed motion from the initial hook to the release.
 The first shared-pose observation belongs to the separate join review.
+
+## Check the coat and the small strokes
+
+The opening profiles each show two whiskers. The tails rise in two
+different pitches, with repeated groups of hairs in front of the twigs
+and the moon. The spines flare independently. During recoil, distinguish
+the tail from the vertical stems behind it. The free paw keeps four
+unequal points and a small triangle of sky between its upper fingers.
+
+The second reading stores a root, bend, tip and widths for each isolated
+stroke. The coat, nose and these hairs take the same weak, broad reflection
+from the moon. Colour is accumulated before rounding and applied once to
+their coverage. There is no edge light on the coat. The actor check follows
+the moving roots, tips and negative spaces at every real camera interval.
+It catches the little island above the rising right tail that appeared in
+an intermediate drawing when an old opening moved outside the silhouette.
+
+Run the following from the project root, using the paths from Rebuild.
+The final command reads the actual encoded picture. Use the same command
+on the fourth print to see the original failures. The seventh print
+also demonstrates the short edge of the slab caught on the left foot
+and the small double point behind its ankle. Check all eight returns of
+that fourth step at the same camera position.
+
+```sh
+W=films/skeleton-dance/windows/w07
+timeout 310 "$P" -B "$SERIAL" --wait 145 150 clang++ -std=c++17 -O2 -Wall -Wextra -Werror \
+    "$W/check-ink.cpp" $(pkg-config --cflags --libs cairo) -o "$R/check-ink"
+awk -F, '$8 ~ /^owned/{print $2,$5,$6}' "$PACKET/timeline.csv" | \
+    timeout 310 "$P" -B "$SERIAL" --wait 145 150 "$R/check-ink"
+timeout 310 "$P" -B "$SERIAL" --wait 145 150 "$P" -B "$W/check-fur.py" \
+    --packet "$PACKET" --picture "$TAKE"
+```
+
+Here TAKE names the chosen pass's print/picture.mp4. The negative is
+sampled at the original 488 by 360 camera. The width of the opaque
+tail is separate from its finer broken strokes at six times that scale.
+Measure the upper cleft of the right paw just inside the ink. Check the
+diagonal colour profiles on the paw and back separately, as well as the
+held sky and the restart between 4626 and 4627. Repeat the visual comparison
+on both arches and the hiss, through the recoil and across the join.

@@ -13,7 +13,12 @@ using namespace playphraseme;
 using Path = std::vector<Point>;
 using Pins = std::map<std::string, Point>;
 
+struct Filament {
+    Point root, control, tip;
+    double base, middle;
+};
 struct Cat {
+    std::vector<Filament> hairs;
     Path coat;
     std::vector<Path> gaps, eyes, lids, teeth;
     Pins joints;
@@ -51,7 +56,7 @@ class Score {
         std::string bytes{std::istreambuf_iterator<char>(file),{}};
         std::uint64_t stamp=14695981039346656037ULL;
         for(unsigned char x:bytes) stamp=(stamp^x)*1099511628211ULL;
-        if(stamp!=0xf1441c22f18d0b2bULL) throw std::runtime_error("Different w07 drawing book");
+        if(stamp!=0x39e127207548f381ULL) throw std::runtime_error("Different w07 drawing book");
         return bytes;
     }
     std::array<int,261> exposure{};
@@ -69,7 +74,7 @@ public:
         auto path=[&](){Path p(count());points(p);return p;};
         std::string name;
         in>>name;
-        if(name!="dare-1") throw std::runtime_error("Unknown w07 geometry");
+        if(name!="dare-2") throw std::runtime_error("Unknown w07 geometry");
         exposure.fill(-1);
         poses.resize(count());
         for(std::size_t i=0;i<poses.size();++i){
@@ -94,6 +99,11 @@ public:
                     else if(name.find("fold")==0) cat.lids.push_back(path());
                     else if(name.find("ivory")==0) cat.teeth.push_back(path());
                     else throw std::runtime_error("Unknown cat part");
+                }
+                cat.hairs.resize(count());
+                for(auto& hair:cat.hairs){
+                    in>>hair.root.x>>hair.root.y>>hair.control.x>>hair.control.y
+                      >>hair.tip.x>>hair.tip.y>>hair.base>>hair.middle;
                 }
                 if(cat.coat.empty()||cat.eyes.empty()) throw std::runtime_error("Lost a cat or eye");
             }

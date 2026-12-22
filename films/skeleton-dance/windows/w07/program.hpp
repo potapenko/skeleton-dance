@@ -5,10 +5,11 @@ namespace assignment {
 class Player {
     const cats::Style style;
     const dare::Score score;
+    const dare::Ink ink;
     playphraseme::Sheet set, frame;
 public:
     explicit Player(int height,cats::Style look={})
-        :style(look),set(height*61/45,height),frame(height*61/45,height){
+        :style(look),ink(height,look),set(height*61/45,height),frame(height*61/45,height){
         const double scale=height/360.;
         for(auto c:{set.ctx,frame.ctx})cairo_scale(c,scale,scale);
         cats::Cemetery cemetery(set.ctx,style);
@@ -33,7 +34,7 @@ public:
         if(cue.globalFrame<3979||cue.globalFrame>=4630)
             throw std::out_of_range("Outside the first challenge");
         frame.copy(set);
-        dare::Performance actors(frame.ctx,style,score,cue);
+        dare::Performance actors(frame.ctx,style,score,cue,ink);
         dare::Secondary effects(frame.ctx,score,cue,style);
         effects.branch();
         if(!style.flat){

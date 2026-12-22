@@ -1,5 +1,6 @@
 #pragma once
 #include "score.hpp"
+#include "ink.hpp"
 
 namespace dare {
 inline double norm2(Point p){ return p.x*p.x+p.y*p.y; }
@@ -54,11 +55,29 @@ class Gesture {
     int drawing;
     Point socket{}, pull{};
     bool hasSocket=false;
+    bool onLeftCap=false;
+    double roll=0.;
 public:
     Gesture(const Cat& a,const Cat& z,const Cue& cue,bool far)
         :gaze(a.joints.at("gaze")),gazeChange(z.joints.at("gaze")-gaze),
          phase(&a==&z?0.:cue.phase()),right(far),drawing(cue.drawing) {
         if(phase==0.)return;
+        // During the reach the heel stays loaded while the front of
+        // that foot rolls. Follow the two measured turns on the near
+        // marker. The free wrists are already beyond its exposed toe.
+        onLeftCap=!right && drawing>=1788 && drawing<1844;
+        if(onLeftCap){
+            auto leading=[](const Cat& actor){
+                double tip=0.;
+                for(auto p:actor.coat){
+                    if(p.x>114. && p.x<130. && p.y>=197. && p.y<=204.)
+                        tip=std::max(tip,p.x);
+                }
+                if(tip==0.)throw std::runtime_error("Missing planted toe");
+                return tip;
+            };
+            roll=(leading(z)-leading(a))*phase;
+        }
         auto socketHere=a.joints.find("socket");
         auto socketNext=z.joints.find("socket");
         if(socketHere!=a.joints.end()){
@@ -113,9 +132,13 @@ public:
             }
         }
         bool planted=right ? p.x<397&&(p.x>347||drawing<1773)
-                           : p.x>79&&(p.x<123||drawing<1787);
+                           : p.x>79&&(p.x<(onLeftCap?130.:123.)||drawing<1787);
         if(right&&drawing>=1733&&drawing<=1735&&p.x<311)planted=false;
-        if(planted)drift=drift*(1.-range(p.y,179,200));
+        if(planted){
+            double lock=range(p.y,179,200);
+            drift=drift*(1.-lock);
+            if(onLeftCap)drift.x+=roll*range(p.x,114.,124.)*lock;
+        }
         return p+drift;
     }
     Path bend(const Path& src) const {
@@ -136,8 +159,9 @@ struct Performance : Pen {
     const cats::Style& style;
     const Pose &here,&next;
     const Cue& cue;
-    Performance(cairo_t* context,const cats::Style& s,const Score& data,const Cue& time)
-        :Pen(context),style(s),here(data[time.drawing]),next(data[time.drawing+1]),cue(time){}
+    const Ink& ink;
+    Performance(cairo_t* context,const cats::Style& s,const Score& data,const Cue& time,const Ink& pigment)
+        :Pen(context),style(s),here(data[time.drawing]),next(data[time.drawing+1]),cue(time),ink(pigment){}
 
     // The right fist hides the stretched nose. It is still attached to
     // the left muzzle and crosses the moon in one unbroken stroke.
@@ -189,6 +213,11 @@ struct Performance : Pen {
             crest=std::min(crest,p.y);
         }
         const auto link=right?Path{}:stretch();
+        for(const auto& hair:cat.hairs){
+            const auto p=gesture.movePoint(hair.tip);
+            left=std::min(left,p.x);rightEdge=std::max(rightEdge,p.x);
+            crest=std::min(crest,p.y);
+        }
         Layer keep(c);
         if(!link.empty()){
             for(auto p:link){rightEdge=std::max(rightEdge,p.x);crest=std::min(crest,p.y);}
@@ -202,6 +231,16 @@ struct Performance : Pen {
             for(auto& v:cat.gaps)loop(gesture.bend(v));
             fill(white);
             if(!link.empty()){loop(link);fill(white);}
+            // Real negative space separates adjacent strokes. Keep the
+            // moving roots in the same coverage as the tail or muzzle.
+            for(const auto& hair:cat.hairs){
+                auto root=gesture.movePoint(hair.root);
+                auto control=gesture.movePoint(hair.control);
+                auto tip=gesture.movePoint(hair.tip);
+                band(root,mix(root,control,2./3.),mix(tip,control,2./3.),tip,
+                     hair.base,hair.middle,hair.middle,.055,12);
+                fill(white);
+            }
             if(right&&cue.drawing==1734&&cue.step>0){
                 // Show the elbow taking the hand round the chin, behind the
                 // head. The near edge stays at least a forearm wide.
@@ -235,52 +274,15 @@ struct Performance : Pen {
             return v;
         };
         for(auto& v:eyes)v=lids(v);
-        // Match the direction and two transmission lengths of the pilot.
-        // The clipped group is continuous over the wrist, jaw and heel.
-        if(style.flat){
-            cairo_push_group_with_content(c,CAIRO_CONTENT_ALPHA);
-            shape();
-            auto mask=cairo_pop_group(c);
-            color(0x101010);cairo_mask(c,mask);
-            cairo_pattern_destroy(mask);
-        }else{
-            // The tail lifts before the body. Lighting the back from the
-            // top of the moving silhouette would dim the held head.
-            auto back=[&](const Cat& pose){
-                auto joint=pose.joints.find("spine");
-                return joint==pose.joints.end()?118.:joint->second.y-12.;
-            };
-            double h=lerp(back(cat),back(next.cast[right]),cue.phase());
-            if(right&&cue.drawing>=1734)h=std::min(h,110.);
-            const double centre=right?362.:123.;
-            Gradient fur(centre,h,centre+(right?-12.:12.),213);
-            fur.at(0,right?0x2a2241:0x292044);
-            fur.at(.33,right?0x18132e:0x15122f);
-            fur.at(.74,0x0a0920);fur.at(1,0x0d0c24);
-            silhouette(shape,fur,{style.fromRight()?-.67:.67,.84},
-                       right?0xf5bfb1:0xcab6ee,.87);
-        }
-        if(cue.drawing<1608){
-            // Two whiskers on each side. An inward rim on both edges of
-            // a hair nearly as fine as the ink line would erase the hair.
-            auto strokeHair=[&](Point root,Point control,Point tip,double width){
-                m(gesture.movePoint(root));
-                b(gesture.movePoint(control),gesture.movePoint(control),gesture.movePoint(tip));
-                stroke(width,cats::pen);
-            };
-            if(right){
-                strokeHair({296.,195.7},{292.,195.1},{289.6,195.8},1.05);
-                strokeHair({295.,197.7},{289.,199.4},{286.5,201.8},1.19);
-            }else{
-                strokeHair({176.,194.6},{182.1,194.4},{186.4,193.3},1.16);
-                strokeHair({175.,196.5},{178.,197.6},{180.,198.8},.98);
-            }
-        }
+        cairo_push_group_with_content(c,CAIRO_CONTENT_ALPHA);
+        shape();
+        auto mask=cairo_pop_group(c);
+        ink.cover(c,mask);
+        cairo_pattern_destroy(mask);
         for(const auto& eye:eyes){
             Point at{};
             for(auto p:eye)at=at+p;
             at=at*(1./eye.size());
-            if(!style.flat)halo(at,11,12,0xffb966,.13);
             loop(eye);
             if(style.flat)fill(0xf5f5f5);
             else{
