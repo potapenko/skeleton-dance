@@ -49,7 +49,7 @@ struct Player {
         midnight::Gust wind(c,view.flat,t);
         if(view.clock)chimes.dial(t);
         if(view.bell)chimes.bellAt(t);
-        if(view.branches){wind.upper();wind.middle();}
+        if(view.branches)wind.branches();
         if(view.reeds)wind.reeds();
         if(view.flock)midnight::Flock(c,view.flat).draw(t);
         midnight::Dive(c,view.flat).draw(t,view.lower,view.upper);

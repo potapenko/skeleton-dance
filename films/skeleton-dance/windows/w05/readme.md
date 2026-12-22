@@ -26,7 +26,23 @@ timeout 2400 "$P" -B engine/workflow.py --source "$SOURCE" cycle w05 \
   --packet "$PACKET" --series "$SERIES" --baseline "$FIRST" --block 24
 ```
 
-After watching and annotating that print, run the local handoff check.
+On revisions of the oak and church, keep the third pass as a separate
+counterexample. Set `TAKE` to the new pass directory and `SERIAL` to
+the coordinator's bounded launcher for private media checks. Run the
+[native light test](check-light.py) before watching and annotating the
+print. Never wrap the workflow itself in another media lock.
+
+```sh
+timeout 310 "$P" -B "$SERIAL" 150 "$P" -B films/skeleton-dance/windows/w05/check-light.py \
+  "$SERIES/pass-0003/print/picture.mp4" "$TAKE/print/picture.mp4"
+```
+
+The test compares four-pixel changes across the direction of the wash,
+contrast across each full strip and local grain. It samples adjacent frames,
+block restarts and the final hold. Keep the dark lower bars, luminous upper
+bays and distinct edge of the passing wing in the visual review. Check
+the actual picture at full size and again at the smaller screening size.
+After the review, run the local handoff check.
 
 ```sh
 timeout 180 "$P" -B engine/workflow.py --source "$SOURCE" verify w05 --series "$SERIES"
@@ -45,11 +61,20 @@ are hand-authored. Colours are inferred from the approved studies.
   independent set. The two belfry openings show the moon behind the beams.
   Check both pairs of front lancets, the corner growth and receding windows.
   The marks on the stones preserve their grouping. No inscription is certain.
+- [Oak](oak.hpp) follows the split reflection over the bends in the bark
+  and around the hollow. Its contour also hides the moving shoots. The
+  smaller cut tree stands behind it. Check the narrow gaps among its
+  stems and the short low shoot to the left.
+- [Light](light.hpp) combines the reflected colour and shadow within the
+  individual painted surface before rounding. The small rounding offsets
+  are fixed in camera space and never move on a hold.
 - [Chimes](chimes.hpp) separates the steady hand from the reversing hand.
   The bell winds up from rest, then repeats its elastic throw every 64
   drawings. The stem bends ahead of the rim. The clapper turns out of view.
 - [Gust](gust.hpp) moves the forks and four seed heads on the observed
-  sixteen-drawing cycle. Check their separation at both changes of direction.
+  sixteen-drawing cycle. The short twig dips in the notch. Follow the
+  crests along the middle shoot and the inner leaf over the moon on the
+  upper one. Check their separation at both changes of direction.
 - [Flock](flock.hpp) follows the little silhouettes. The repeated wave starts
   22 drawings later. Their identities behind the spire and in the web are
   inferred at overlaps. [Dive](dive.hpp) animates the final two passes with

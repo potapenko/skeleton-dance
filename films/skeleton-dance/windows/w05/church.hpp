@@ -1,5 +1,6 @@
 #pragma once
 #include "night.hpp"
+#include "light.hpp"
 
 namespace midnight {
 struct Church : Inks {
@@ -14,7 +15,16 @@ struct Church : Inks {
         const Color deep=tone(far?0x272443:east?0x292140:0x1a1636,far?42:east?42:30);
         move(-12,60);line(-12,24);
         curve(-12,13,-8,6,.2,.1);curve(8,6,12,13,12,24);
-        line(12,62);close();fillEdge(bevel,.9,tone(far?0x3a335a:0x5c5175,70));
+        line(12,62);close();
+        auto border=tone(far?0x3a335a:0x5c5175,70);
+        if(far&&east&&!flat){
+            // The last mullion recedes into the cool sill shadow. Keep the
+            // small upper tracery lit and the silhouette of the jamb intact.
+            paintSurface(c,[bevel](double u,double v){
+                return Pigment(bevel).toward(0x2d2746,.78*range(v,39,57)*bell(u,1,2.8));
+            });
+            stroke(.9,border);
+        }else fillEdge(bevel,.9,border);
         move(-12,60);line(-12,24);curve(-12,13,-8,6,.2,.1);
         curve(4,2,7.8,7.5,8.7,10);curve(1.2,4.5,-7.6,12,-8.5,23.5);
         line(-8.8,60);close();fill(tone(far?0x2e284b:0x514567,61));
@@ -23,8 +33,6 @@ struct Church : Inks {
         oval(1.2,11.5,3.45,east?4.9:3.46,east?-4:26);fill(deep);
         poly({{-6.9,15.6},{-5.6,11.8},{-3.6,15.1}});fill(deep);
         poly({{5.9,14.8},{6.4,10.7},{8.7,14.8}});fill(deep);
-        Gradient recess(.1,14,1,61);
-        recess.at(0,deep);recess.at(.7,blend(deep,0x14102f,.4));recess.at(1,blend(deep,0x655180,.29));
         for(int i=0;i<2;++i){
             const double l=i?1.95:-8.62, r=i?10.73:.05, mid=i?6.46:-4.02;
             double sy=i?1.45:.52;
@@ -32,42 +40,63 @@ struct Church : Inks {
             curve(l-.8,19.4,mid-1.9,16.3,mid,16.3);
             curve(r,16.3,r+.5,19.9,r-1.1,22.1);
             line(r,23.6);line(r,60.3+sy);close();
-            wash(recess,far?43:east?44:28);
-            if(!flat){
+            if(flat)fill(tone(deep,far?43:east?44:28));
+            else {
+                paintSurface(c,[=](double s,double t){
+                    double v=(t+.019*s-14.)/47.;
+                    return Pigment(deep).toward(0x14102f,.4*range(v,0,.72))
+                                        .toward(0x655180,.31*range(v,.66,1.08));
+                });
+                cairo_new_path(c);
                 arc({l+.41,59},{l+1,47},{l-.08,28},{l+.7,23.8},.93,0x757199,.25);
                 arc({mid-3,17},{mid-1,15},{mid+2,15},{mid+3,17},.61,0xffdbaf,far?.1:.51);
             }
         }
         if(!flat){
-            arc({1.2,23.4},{1,30},{1,52},{1.2,60},.55,0xffdfc3,far?(east?.072:.018):.52);
+            if(far&&east){
+                Gradient strip(1,23,1,60);
+                strip.at(0,0xffdfc3,.074);strip.at(.65,0xffdfc3,.059);
+                strip.at(1,0xffdfc3,0);
+                move(1.2,23.4);curve(1,30,1,52,1.2,60);lineWash(strip,.55);
+            }else arc({1.2,23.4},{1,30},{1,52},{1.2,60},.55,0xffdfc3,far?.018:.52);
             arc({11.9,54},{11.8,28},{16,14},{1,-.5},1.13,0xffe5c0,far?.15:.55);
         }
     }
 
-    void stonework(double x,double y,double w,double h,double height,Color shade,Color light){
-        if(flat)return;
-        Random rng{849483};
-        for(double v=y;v<y+h;v+=height){
-            double a=x-rng.between(0,17);
-            while(a<x+w){
-                double b=a+rng.between(17,41);
-                poly({{a,v},{b,v+.52},{b-.1,v+height},{a-.6,v+height-.37}});
-                fill(rng.next()<.44?light:shade,rng.between(.016,.075));
-                a=b;
-            }
-            lineTo({x,v},{x+w,v+1},.47,shade,.1);
+    // Keep the courses in the masonry, but let the colour diffuse across
+    // each joint. The much narrower ink on the arches is a separate layer.
+    static double mortar(double x,double y,double height){
+        double row=(y-.013*x+.15*std::sin(x*.117))/height;
+        double d=(row-std::floor(row))*height;
+        double h=std::min(d,height-d);
+        double joint=std::sin(.119*x+1.76*std::floor(row)+.23*std::sin(.6*row));
+        double face=std::sin(.092*x-.83*std::floor(row))+.5*std::sin(x*.17+.06*y);
+        return (.85*face-1.25*bell(joint,0,.12))*range(h,0,2.7)
+               -2.3*bell(h,0,.58)+.9*bell(d,.96,.91);
+    }
+    template<class F> void wall(F material,unsigned grey,double w,Color edge){
+        if(flat)fillEdge(tone(0,grey),w,edge);
+        else {
+            paintSurface(c,material);
+            stroke(w,edge);
         }
     }
     void nave(){
-        Gradient side(389,170,393,263);
-        side.at(0,0x211938);side.at(.28,0x51466e);side.at(.63,0x48446e);side.at(1,0x272b50);
+        // The foot sits behind the markers. It picks up cool ground light,
+        // so the bat passing in front has its own edge all the way down.
         poly({{372,172},{494,177},{494,262},{369,258}});
-        washEdge(side,62,1.4,dark());
+        wall([](double x,double y){
+            // The eaves shade the top, and the cool ground lights the sill.
+            double z=y-.043*(x-389);
+            auto col=Pigment(0x221a39).toward(0x52476f,range(z,170,198))
+                                      .toward(0x46416b,range(z,194,232))
+                                      .toward(0x282c50,range(z,221,268));
+            return col.toward(0x8297b6,.25*bell(x,403,47)*bell(y,237,26))
+                      .value(mortar(x-377,y-180,11));
+        },62,1.4,tone(0x292444,40));
         {
             Layer save(c);
             poly({{372,177},{492,180},{492,262},{374,260}});clip();
-            stonework(377,180,119,92,11,0x150f32,0xc6a9b1);
-            haze({403,237},68,38,0x8297b6,.24);
             arch(408.2,185.8,16.65,52.8,false,true);
             if(!flat){
                 // Light on the recessed central bar fades towards the sill.
@@ -80,27 +109,24 @@ struct Church : Inks {
             }
             arch(447.6,187.7,16.9,50,true,true);
         }
-        Gradient roof(413,90,398,185);
-        roof.at(0,0x281b42);roof.at(.47,0x40315b);roof.at(.78,0x3b3055);roof.at(1,0x211b38);
         move(332,78);curve(371,91,416,112,456,105.6);line(493,155);
-        line(492,184.5);line(374,179.4);close();washEdge(roof,49,1.2,tone(0x211734,31));
-        {
-            Layer keep(c);
-            move(332,78);curve(371,91,416,112,456,105.6);
-            line(493,155);line(492,184.5);line(374,179.4);close();clip();
-            if(!flat){
-                haze({418,153},83,62,0x977092,.24);
-                Random rng{45769};
-                for(int i=0;i<105;++i){
-                    auto u=rng.between(342,493),v=rng.between(86,185);
-                    halo({u,v},rng.between(3,19),rng.between(1.8,6),i%2?0x150f2b:0x9b7894,.16);
-                }
-                for(double y=91;y<183;y+=9.6){
-                    double k=(180-y)/98;
-                    arc({331,y},{371,y+1+15*k},{444,y+4+24*k},{489,y+4+21*k},.71,0x1b1336,.25);
-                }
-            }
-        }
+        line(492,184.5);line(374,179.4);close();
+        wall([](double x,double y){
+            double z=y-(x-413.)*.158;
+            auto slate=Pigment(0x281b42).toward(0x40315b,range(z,87,141))
+                                       .toward(0x362b4f,range(z,139,177))
+                                       .toward(0x211b38,range(z,161,189));
+            slate=slate.toward(0x977092,.235*bell(x,418,52)*bell(y,153,37));
+            // Courses flatten as they approach the gutter. Resolve the
+            // shadow and reflection of each lip together with the wash.
+            double u=unit((x-331)/158);
+            double arch=3*u*(1-u)*(1-u)*15+3*u*u*(1-u)*24+21*u*u*u;
+            double q=(y-4*u-180*arch/98)/(1-arch/98);
+            double d=std::remainder(q-91,9.6);
+            double cloud=1.48*std::sin(.146*x+.21*q)+1.21*std::sin(.092*x-.46*q)
+                         +1.05*std::sin(.263*x+.62*q)*std::cos(.074*x);
+            return slate.value(cloud-3.4*bell(d,0,.68)+1.72*bell(d,1.3,1.02));
+        },49,1.2,tone(0x211734,31));
         arc({372,178},{401,180},{451,180},{493,182.5},1.72,tone(0x9a809b,119));
         lineTo({379,181.4},{493,185},1.8,tone(0x241c3b,36));
     }
@@ -110,32 +136,40 @@ struct Church : Inks {
         move(310,94);curve(298,116,276,163,261.4,175.7);line(274,178.8);
         curve(294,150,307,131,318,100);close();fillEdge(tone(0x201932,26),.83,dark());
         arc({309,94},{290,130},{276,158},{262,174},1.56,tone(0xcbb3ae,151));
-        Gradient face(316,71,305,251);
-        face.at(0,0xa08294);face.at(.37,0xb29ab1);face.at(.64,0xd4b8b0);
-        face.at(.9,0xaa99b2);face.at(1,0x8986a8);
         auto west=[&](){
             move(271.7,248);line(272.5,178);curve(286,159,304,134,308.1,112);
             line(306.5,68.5);line(333.5,64);line(335,255);close();
         };
-        west();washEdge(face,167,1.15,tone(0x453a58,59));
+        west();
+        wall([](double x,double y){
+            double z=y-.061*(x-316);
+            auto lime=Pigment(0x987c92).toward(0xb09ab0,range(z,69,145))
+                                       .toward(0xd3b7b1,range(z,128,190))
+                                       .toward(0xa796b0,range(z,181,239))
+                                       .toward(0x8583a7,range(z,221,257));
+            return lime.toward(0xffdb9e,.34*bell(x,307,29)*bell(y,159,51))
+                       .toward(0x78c9cb,.42*bell(x,288,33)*bell(y,241,37))
+                       .value(mortar(x-270,y-78,12.6));
+        },167,1.15,tone(0x453a58,59));
         {
             Layer save(c);west();clip();
-            stonework(270,78,70,188,12.6,0x302447,0xffebc9);
-            haze({307,159},48,89,0xffdb9e,.36);
-            haze({288,241},52,59,0x78c9cb,.44);
             arc({308.1,110},{310,163},{305,205},{305,256},.91,tone(0x493859,52),.72);
         }
-        Gradient front(377,140,353,259);
-        front.at(0,0x72587c);front.at(.44,0xb995a6);front.at(.86,0x9084a5);front.at(1,0x6f789f);
         auto east=[&](){
             move(333,82);curve(344,119,357,154,383.8,182.1);
             line(382,260.8);line(333,257);close();
         };
-        east();washEdge(front,142,1.15,tone(0x453956,53));
+        east();
+        wall([](double x,double y){
+            double z=y-.202*(x-377);
+            auto lime=Pigment(0x70577b).toward(0xb694a5,range(z,132,194))
+                                       .toward(0x8e83a4,range(z,188,247))
+                                       .toward(0x6f789f,range(z,231,265));
+            return lime.toward(0x9dc9c1,.31*bell(x,365,31)*bell(y,229,35))
+                       .value(mortar(x-328,y-116,12.1));
+        },142,1.15,tone(0x453956,53));
         {
             Layer save(c);east();clip();
-            stonework(328,116,63,151,12.1,0x312947,0xffd7ab);
-            haze({365,229},50,59,0x9dc9c1,.33);
             poly({{333,78},{340,123},{342.4,258},{332,257}});fill(tone(0x392e50,57));
         }
         arc({331.8,80},{342.9,115},{360.2,159},{377.1,178.6},3.6,tone(0x4c3c59,57));
@@ -157,10 +191,13 @@ struct Church : Inks {
         lineTo({307.8,70.3},{331.2,65.9},.9,tone(0xd6a691,112));
         poly({{301.7,46.8},{330,38.3},{352.8,49.8},{333,52.1},{331,51.7},
               {326,51.8},{307,49.4}});fill(dark());
-        Gradient slate(304,0,331,43);
-        slate.at(0,0x5a496f);slate.at(.5,0xab8c97);slate.at(1,0x462e58);
         auto cone=[&](){poly({{301.8,46.5},{320,-9},{330,-7},{331.4,39.2}});};
-        cone();washEdge(slate,112,1.48,post);
+        cone();
+        wall([](double x,double y){
+            double u=((x-304)*27+y*43)/2578;
+            return Pigment(0x5a496f).toward(0xab8c97,range(u,0,.55))
+                                    .toward(0x462e58,range(u,.47,1.01));
+        },112,1.48,post);
         if(!flat){
             Layer in(c);cone();clip();
             Random rng{527};
