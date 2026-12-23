@@ -123,6 +123,47 @@ Run the local test on the failed and repaired prints alongside prior checks.
 Report the worst slot, visible effect, correction, recheck and any remaining
 uncertainty. A package verifier may omit a shot's separate checks.
 
+### Recheck the actual projection
+
+A drawing can pass its own checks and lose a detail during colouring,
+depth projection or encoding. Use [the camera replay](../tests/recheck.py)
+on each changed print. Set `HISTORY` to the selected collection of
+window histories, `PRINTS` to the colour or depth print collection,
+`SOURCE` to the same supplied film and `P` to the project's Python
+executable. Keep the signed history intact.
+
+```sh
+ID=w18
+timeout 1550 "$P" -B tests/recheck.py "$ID" --wait 900 --source "$SOURCE" \
+  --series "$HISTORY/$ID" --print "$PRINTS/$ID"
+```
+
+The replay uses the original exposure clock, every scheduled control
+and the recorded returns. It reads the matching private reference packet.
+Exit 1 covers a failed measurement or invalid input. Exit 3 marks
+edge positions awaiting inspection even if all scheduled measurements
+passed. Exit 0 means neither check raised a question. It grants no
+approval. Inspect the subject and what shows through or behind it.
+In the ring at 11071 and 11114, a bright
+stone behind the head contributed to the measured outline. Compare
+the stroke, the lit surface and the empty set separately. Never move
+the head to compensate for a change in the stone.
+
+The edge list identifies intermediate frames where a straight bright end
+may have come away from the screen boundary. Positions run from the left
+on horizontal sides and from the top on vertical sides. All distances
+use the source grid. Inspect the neighbouring anchors too. A shape clipped
+by the camera on one drawing must stay clipped at the screen edge while
+the body moves through it. Compare the four heads on the leap at 10865
+and 10867. A real release, a rounded end or another passing object can
+also raise a question. Dark strokes and a movement at a splice still
+require direct inspection. Check the actual joined film across the seam.
+
+Run the same command on the earlier fault and the correction. Record
+the observed difference and any remaining uncertainty in the private
+review. This diagnostic cannot sign a take or validate the edition
+against the current projection code. Keep the edition and motion checks.
+
 ## 5. Hand off
 
 Use the [technical workflow](../engine/readme.md). The local check verifies
