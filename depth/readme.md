@@ -191,6 +191,33 @@ The fade under the dancers and the change of light at dawn belong to
 the final projection. Check the actual dark interval, its first return
 and the changing light on a stationary morning support in the print.
 
+### Light on the travelling stone
+
+The obelisk has a long diagonal on its front and an almost uniform
+light side. The first application of air rounded a faint wash onto the
+side before the night palette could see it. The hue differences turned
+into horizontal stripes. The [new calculation](rolling-yard.hpp)
+interpolates the stops and blends them with the isolated stone in
+floating point. The rounding phase belongs to the paper. No actor or
+moving foreground enters the calculation.
+
+For this comparison set `FIRST_ROLL` to the two retained depth projections
+with the original wash, w11 and w12. These are the earlier registered
+movie files from before the stone correction. Keep their receipts.
+The [native test](check-roll-light.py) measures across the bands during
+travel, checks the face's slope separately and follows the light through
+a long stop. In the quartet a thin hand-drawn highlight crosses the side.
+Inspect it separately from the plain stone in the solo.
+
+```sh
+check_depth_picture depth/check-roll-light.py --colour "$COLOUR" \
+  --earlier "$FIRST_ROLL" --current "$R/prints"
+```
+
+The changed surface is part of w11–w12, w16–w21, w24–w26 and w29–w30.
+Their print identities include the shared source. Recheck motion across
+all four groups and compare neighbouring frames before signing the ledger.
+
 ## Assemble
 
 ```sh

@@ -51,6 +51,57 @@ inline void earthLine(cairo_t* c,double left){
     }
 }
 
+// A pale stone in a weak veil needs more than eight bits of precision
+// in the veil itself. Quantizing its three premultiplied channels and
+// its alpha separately made the subsequent colour wash read stripes as
+// changes of pigment. Interpolate the original stops on the stone.
+inline void stoneAir(cairo_t* c){
+    auto* stone=cairo_get_group_target(c);
+    if(cairo_surface_get_type(stone)!=CAIRO_SURFACE_TYPE_IMAGE ||
+       cairo_image_surface_get_format(stone)!=CAIRO_FORMAT_ARGB32)
+        throw std::runtime_error("Expected an isolated stone layer");
+    cairo_matrix_t transform;
+    cairo_get_matrix(c,&transform);
+    double ox,oy;
+    cairo_surface_get_device_offset(stone,&ox,&oy);
+    cairo_surface_flush(stone);
+    auto* pixels=cairo_image_surface_get_data(stone);
+    const int width=cairo_image_surface_get_width(stone);
+    const int height=cairo_image_surface_get_height(stone);
+    const int stride=cairo_image_surface_get_stride(stone);
+    const int start=int(std::floor(.5-ox-transform.x0));
+    for(int y=0;y<height;++y){
+        const double pos=y+.5-oy-transform.y0;
+        const float row=float(pos/transform.yy);
+        if(row>=187.f)continue;
+        const float t=std::max(0.f,(row-78.f)/109.f);
+        const float a=std::min(1.f,t/.6f),b=std::max(0.f,(t-.6f)/.4f);
+        const float opacity=.125f-.055f*a-.07f*b;
+        const float red=162.f-29.f*a-3.f*b;
+        const float green=166.f-30.f*a-4.f*b;
+        const float blue=187.f-30.f*a-5.f*b;
+        const unsigned j=unsigned(std::floor(pos)+480.);
+        auto* s=pixels+y*stride;
+        for(int x=0;x<width;++x,s+=4){
+            if(!s[3])continue;
+            // Sixteen neighbouring samples cover all rounding phases.
+            // The seed is a position on the moving paper, never a frame
+            // number. Share a threshold so rounding cannot tint a grey.
+            const unsigned i=unsigned(start+x);
+            unsigned h=(i/16)*0x5c5fa9a1u+(j/4)*0x84ca8f1du;
+            h^=h>>16;h*=0x7feb352du;h^=h>>15;
+            const float d=(((i*7+(j&3)*4+(h&15))&15)+.5f)/16.f;
+            const float coverage=float(s[3])*(1.f/255.f);
+            auto mix=[&](float fog,unsigned char base){
+                float value=base+opacity*(fog*coverage-base);
+                return static_cast<unsigned char>(std::clamp(int(value+d),0,int(s[3])));
+            };
+            s[0]=mix(blue,s[0]);s[1]=mix(green,s[1]);s[2]=mix(red,s[2]);
+        }
+    }
+    cairo_surface_mark_dirty(stone);
+}
+
 class RollingYard {
     panorama::Set world;
 #if !defined(PLAYPHRASEME_SOLO)
@@ -151,12 +202,7 @@ class RollingYard {
             // row of stones is behind this air, never the open foreground.
             cairo_push_group(c);
             yard.stones(u);
-            {
-                Layer tint(c);cairo_set_operator(c,CAIRO_OPERATOR_ATOP);
-                Gradient depth(0,78,0,187);
-                depth.at(0,0xa2a6bb,.125);depth.at(.6,0x85889d,.07);
-                depth.at(1,0x828498,0.);yard.paint(depth);
-            }
+            stoneAir(c);
             cairo_pop_group_to_source(c);cairo_paint(c);
             earthLine(c,u);
             yard.foreground(u);
