@@ -1,11 +1,13 @@
-"""Expose the two last ink strokes in front of the trunk for one drawing."""
+"""Protect the final spray and the light on the landing face."""
 from functools import partial
 from pathlib import Path
 from cast import dependencies, perform
+from media import sha
 
 header = Path(__file__).with_suffix(".hpp")
 player = partial(perform, header)
 
 
 def inputs(plan, calibration):
-    return dependencies(header, plan, calibration, "w08")
+    data = dependencies(header, plan, calibration, "w08")
+    return dict(**data, light=sha(header.with_name("performer-light.hpp")))

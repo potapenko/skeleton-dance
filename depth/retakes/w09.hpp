@@ -25,3 +25,5 @@ struct Player : ReturningPair {
     }
 };
 } // namespace assignment
+
+#include "performer-light.hpp"

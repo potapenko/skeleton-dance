@@ -1,5 +1,25 @@
 #pragma once
+#include "frame-edge.hpp"
+#include "../../films/skeleton-dance/windows/w11/choreography.hpp"
+namespace assignment {
+class ProjectedArc : public Articulation {
+    bool original;
+public:
+    explicit ProjectedArc(const Action& cue):Articulation(cue),original(cue.atKey){}
+    Loop animate(const Loop& path)const{
+        Loop shape=Articulation::animate(path);
+        if(!original){
+            playphraseme::relief::CameraEdge frame;
+            frame.survey(path);
+            for(size_t i=0;i<path.size();++i)shape[i]=frame.keep(path[i],shape[i]);
+        }
+        return shape;
+    }
+};
+} // namespace assignment
+#define Articulation ProjectedArc
 #include "../../films/skeleton-dance/windows/w11/program.hpp"
+#undef Articulation
 #ifndef PLAYPHRASEME_EMPTY
 namespace playphraseme::colour {
 // Separate the blue of the open spaces from the warm inner edge of
