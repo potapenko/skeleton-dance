@@ -82,7 +82,7 @@ compares separately launched frames against an uninterrupted projection.
 It also checks the bare stage on original held positions. The film
 ledger and each calibration select the correct global cue after a restart.
 
-## Four local reprints
+## Local reprints
 
 The [edition driver](edition.py) runs the original printer with a private
 choice of player and encoder for each window. It binds each change to
@@ -104,6 +104,11 @@ and the selected ordinary colour files.
   pass in front of the wood on drawing 2110. The trunk stays fixed.
   Both strokes have left by 5283. Neither the eye nor the grin moves
   at the handoff.
+- On the solo's first passage, the dancer's [own material](retakes/w11.hpp)
+  defines the ivory regions. Preserve their original warm pigment at
+  the approved luminance. A wash matching the surroundings can discolour
+  a narrow rib once the chroma samples are shared. Check the three
+  exposed arcs at the exit independently of the moving background.
 
 Keep a separate set of the earlier depth prints in `INITIAL`. To repeat
 the counterexamples on a fresh setup, use the render command below for
@@ -217,6 +222,20 @@ check_depth_picture depth/check-roll-light.py --colour "$COLOUR" \
 The changed surface is part of w11–w12, w16–w21, w24–w26 and w29–w30.
 Their print identities include the shared source. Recheck motion across
 all four groups and compare neighbouring frames before signing the ledger.
+
+The two sides of the roll also have independent material and foot
+checks. Set `SOLO_LIGHT` to the private w11 study's original
+`check-light.py` as described in the [solo guide](../films/skeleton-dance/windows/w11/readme.md).
+Run that unchanged detector on the first depth prints too. The moving
+rib had lost its warm centre at 6900. Its intervening shadows remain
+open in the corrected print.
+
+```sh
+check_depth_picture "$SOLO_LIGHT" "$R/prints/w11/picture.mp4" "$R/prints/w12/picture.mp4"
+check_depth_picture "$F/windows/w12/check-step.py" --picture "$R/prints/w12/picture.mp4"
+check_depth_picture "$F/windows/w12/check-fingers.py" "$R/prints/w12/picture.mp4"
+```
+
 
 ## Assemble
 
