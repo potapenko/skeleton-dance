@@ -128,6 +128,13 @@ def splash(last, first, corrected):
         print("Spray", 5280+i, marks)
         if corrected and i < 3:
             require(marks == [7, 4], "Lost the lower trail in front of the trunk")
+            # The top stroke is thin against a different sky pigment.
+            # Check its actual opaque core and the sky below the tip.
+            core = np.flatnonzero(level[83:98, 32] < 39) + 83
+            require(np.array_equal(core, np.arange(87, 91)), "Early taper on the upper trail")
+            widths = np.count_nonzero(level[83:98, 27:36] < 39, axis=0)
+            require(abs(widths - [5, 5, 4, 5, 4, 4, 3, 2, 0]).max() <= 1,
+                    "Revisit the widths on the upper trail")
             bands = level[87:122, 27] < 39
             starts = np.flatnonzero(np.diff(np.r_[0, bands.astype(int), 0]) == 1)
             require(len(starts) == 2 and starts[1]-starts[0] >= 12, "Fused splash tips")
