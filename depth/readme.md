@@ -73,7 +73,7 @@ timeout 250 "$P" -B serial.py --wait 145 90 c++ -std=c++17 -O2 -Wall -Wextra -We
 timeout 190 "$P" -B serial.py --wait 145 30 "$R/test-planes"
 timeout 560 "$P" -B serial.py --wait 145 385 "$P" -B depth/check-motion.py \
   --source "$SOURCE" --calibration "$CALIBRATION"
-timeout 420 "$P" -B depth/print.py --wait 145 --source "$SOURCE" \
+timeout 420 "$P" -B depth/edition.py --wait 145 --source "$SOURCE" \
   --calibration "$CALIBRATION" still 7775 --empty --out "$R/marker.png"
 ```
 
@@ -81,6 +81,36 @@ A still without `--empty` shows the full composition. The camera test
 compares separately launched frames against an uninterrupted projection.
 It also checks the bare stage on original held positions. The film
 ledger and each calibration select the correct global cue after a restart.
+
+## Four local reprints
+
+The [edition driver](edition.py) runs the original printer with a private
+choice of player and encoder for each window. It binds each change to
+that window's programme. The other windows retain their original
+identities. The first [depth printer](print.py) remains available to
+reproduce earlier exposures. Both printers check the original drawings
+and the selected ordinary colour files.
+
+- [The gust](retakes/w03.py) uses finer AVC residuals on w03. The
+  overall sequence and picture headers stay the same for packet joins.
+  Check the pre-compression drawing and colour witness digests for this
+  window against the first depth pass. Only the codec decision changes.
+- On original drawings 1846–1853 the [left cat](retakes/w08.hpp) holds
+  through the handoff. The two players share the same measured fur,
+  lids and [tooth edge](retakes/pinch.hpp). The right paw, twig and
+  departing star keep their own cues. The incoming player's dependencies
+  include the preceding book and performer. The release is at 4640.
+- At the next join the [two last strokes](retakes/w09.hpp) of the splash
+  pass in front of the wood on drawing 2110. The trunk stays fixed.
+  Both strokes have left by 5283. Neither the eye nor the grin moves
+  at the handoff.
+
+Keep a separate set of the earlier depth prints in `INITIAL`. To repeat
+the counterexamples on a fresh setup, use the render command below for
+w03, w07, w08 and w09 with `depth/print.py` and `--out "$INITIAL/$ID"`.
+The ordinary colour input remains `COLOUR`. Use a new output directory
+for the revised edition. Run the complete set of checks after rendering.
+
 
 ## Render and compare
 
@@ -90,7 +120,7 @@ pass and use a fresh output after a code change. When resuming identical
 input, keep the block size and scratch path.
 
 ```sh
-timeout 3350 "$P" -B depth/print.py --wait 900 --source "$SOURCE" \
+timeout 3350 "$P" -B depth/edition.py --wait 900 --source "$SOURCE" \
   --calibration "$CALIBRATION" render "$ID" --block 24 \
   --series "$SELECTION/$ID" --colour "$COLOUR" \
   --scratch "$R/scratch" --out "$R/prints/$ID"
@@ -113,10 +143,58 @@ the equal blend and new depth. Its source exposures are held on the
 actual time grid. Check it at speed. Inspect the edges at full resolution
 on the silent print, including the first moving position after each join.
 
+## Check the surfaces
+
+Set `REJECTED` to the earlier colour-04 print directory, `TAKES` to the
+original artist histories and `DARE` to the w07 packet. First reproduce
+the known failures and recoveries on the ordinary colour edition. Then
+inspect the same sites on the separate depth edition. Use the original
+scripts and thresholds. Stop if any command fails.
+
+```sh
+check_depth_picture() {
+  sysctl -n kern.memorystatus_vm_pressure_level
+  memory_pressure -Q
+  df -h "$R"
+  timeout 660 "$P" -B serial.py --wait 145 490 "$P" -B "$@"
+}
+F=films/skeleton-dance
+check_depth_picture colour/test-colour.py surfaces --prints "$COLOUR" \
+  --rejected "$REJECTED" --takes "$TAKES" --packet "$DARE"
+check_depth_picture "$F/units/owl/check-plumage.py" "$R/prints/w02/picture.mp4"
+check_depth_picture "$F/windows/w03/check-light.py" "$R/prints/w03/picture.mp4"
+check_depth_picture "$F/windows/w04/check-feather-light.py" "$R/prints/w04/picture.mp4"
+check_depth_picture "$F/windows/w05/check-light.py" \
+  "$TAKES/w05/pass-0003/print/picture.mp4" "$R/prints/w05/picture.mp4"
+check_depth_picture depth/check-midnight.py --earlier "$TAKES/w05/pass-0005/print/picture.mp4" \
+  --held "$COLOUR/w05/picture.mp4" --moving "$R/prints/w05/picture.mp4"
+check_depth_picture "$F/windows/w07/check-fur.py" --packet "$DARE" \
+  --picture "$R/prints/w07/picture.mp4"
+check_depth_picture "$F/windows/w23/entrance.py" --outgoing "$R/prints/w22/picture.mp4" \
+  --incoming "$R/prints/w23/picture.mp4"
+check_depth_picture depth/check-retakes.py --source "$SOURCE" --calibration "$CALIBRATION" \
+  --initial "$INITIAL" --revised "$R/prints" --colour "$COLOUR"
+check_depth_picture depth/check-print.py --colour "$COLOUR" --prints "$R/prints"
+```
+
+The [midnight check](check-midnight.py) replays the fifth drawing's
+buried ink and hard rail. An exclusion measured on that drawing removes
+a passing reed from the stationary grass test. With the added camera
+move, the reed enters the patch from farther right. First reproduce
+the spurious reading with the old screen position. Then project just
+the reed's original coverage using the known displacement. The tested
+pixel values, 34 × 60 patch, coverage ceiling and 1.2 motion ceiling
+stay fixed. A flash on either side must still fail.
+
+Compare the [bare set](empty.hpp) with the finished exposure too.
+The fade under the dancers and the change of light at dawn belong to
+the final projection. Check the actual dark interval, its first return
+and the changing light on a stationary morning support in the print.
+
 ## Assemble
 
 ```sh
-timeout 3550 "$P" -B depth/print.py --wait 900 --source "$SOURCE" \
+timeout 3550 "$P" -B depth/edition.py --wait 900 --source "$SOURCE" \
   --calibration "$CALIBRATION" assemble --packages "$SELECTION" \
   --colour "$COLOUR" --prints "$R/prints" --screen "$R/silent"
 timeout 2100 "$P" -B depth/compare.py --wait 900 --source "$SOURCE" \
@@ -131,7 +209,7 @@ only after that viewing. Follow the [editorial procedure](../docs/editorial.md).
 A typed approval cannot be produced by a scoring program.
 
 ```sh
-timeout 3550 "$P" -B depth/print.py --wait 900 --source "$SOURCE" \
+timeout 3550 "$P" -B depth/edition.py --wait 900 --source "$SOURCE" \
   --calibration "$CALIBRATION" check --packages "$SELECTION" \
   --colour "$COLOUR" --prints "$R/prints" --screen "$R/silent"
 timeout 3360 "$P" -B sync-print.py --wait 900 --config "$TRACK" \

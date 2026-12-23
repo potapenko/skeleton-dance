@@ -4,7 +4,8 @@ from pathlib import Path
 import os
 from tempfile import TemporaryDirectory
 
-from projection import TEST, night, player
+from projection import TEST, night
+from edition import player
 from assembly import draw
 from units import DEFAULT, Plan, outside, require
 from windows import select_windows
@@ -14,8 +15,8 @@ from windows import select_windows
 # of the gesture on top of it. Include a hold, turn, crossing and uncovering.
 SAMPLES = (
     (925, 1121), (1144, 1306, 1380, 1395, 1396, 1602), (1605, 1841), (2166, 2380),
-    (2899, 3002, 3107, 3333, 3462), (3701, 3892), (3979, 4430, 4629),
-    (4631, 4800, 5279), (5281, 5526, 5638, 5760), (5762, 6301, 6350),
+    (2899, 3002, 3107, 3333, 3462), (3701, 3892), (3979, 4430, 4620, 4629),
+    (4631, 4639, 4640, 4800, 5279), (5281, 5282, 5283, 5526, 5638, 5760), (5762, 6301, 6350),
     (6393, 6839, 6879, 6892, 6899, 6901), (6902, 6903, 7211), (7589, 7768, 7821, 7868, 8110),
     (8262, 8350, 8440), (8610, 8721, 9017), (9390, 9946), (9948, 10845),
     (10847, 11495), (11497, 12196), (12198, 12847), (12849, 13377),
@@ -81,6 +82,25 @@ def check(plan, number, calibration, work):
             run = read(app, work, start, stop)
             again = read(app, work, slot, stop)
             require(run[(slot-start)*SIZE:] == again, f"Cold start drift at {slot}")
+        # Fixed cast on top of a moving set of impact marks. The two
+        # printed parts share only the left grimace on the first join.
+        # On the second join only the nearest drops are still present.
+        for cut, left, right, box in (
+                (4630, 4620, 4640, (119, 146, 148, 183)),
+                (5280, 5279, 5286, (88, 98, 144, 148))):
+            first, stop = max(left, unit.start), min(right, unit.end)
+            if first >= stop:
+                continue
+            data = read(app, work, first, stop)
+            mark = work / f"face-{cut}"
+            for i in range(stop-first):
+                patch = region(data[i*SIZE:(i+1)*SIZE], box)
+                if not mark.exists():
+                    mark.write_bytes(patch)
+                require(patch == mark.read_bytes(), f"Changed held cat at {first+i}")
+            if cut == 4630 and unit.start == cut:
+                next_pose = region(read(app, work, right, right+1), box)
+                require(next_pose != mark.read_bytes(), "Missed the release of the left jaw")
         if number == 18:
             still = read(app, work, 10898, 10909)
             require(still == still[:SIZE] * 11, "Movement at the bottom of the row")
