@@ -3,15 +3,37 @@
 #include "../../films/skeleton-dance/windows/w11/choreography.hpp"
 namespace assignment {
 class ProjectedArc : public Articulation {
-    bool original;
+    bool original, departing;
 public:
-    explicit ProjectedArc(const Action& cue):Articulation(cue),original(cue.atKey){}
+    explicit ProjectedArc(const Action& cue):Articulation(cue),original(cue.atKey),
+        departing(cue.key==cue.exposure){}
     Loop animate(const Loop& path)const{
         Loop shape=Articulation::animate(path);
         if(!original){
             playphraseme::relief::CameraEdge frame;
             frame.survey(path);
-            for(size_t i=0;i<path.size();++i)shape[i]=frame.keep(path[i],shape[i]);
+            const auto count=path.size();
+            for(size_t i=0;i<count;++i){
+                Point free=shape[i];
+                shape[i]=frame.keep(path[i],free);
+                if(!departing || shape[i].y==free.y)continue;
+                auto startsCut=[&](Point q){
+                    return std::abs(q.y)<=.55 && q.x-path[i].x>=12.;
+                };
+                if(!startsCut(path[(i+1)%count]) && !startsCut(path[(i+count-1)%count]))continue;
+                // Continue the tangent along the same outside curve.
+                // The sockets can be equally high on a different path.
+                for(auto step:{size_t(1),count-1}){
+                    double travel=0.;
+                    for(size_t j=1;j<count;++j){
+                        auto here=(i+j*step)%count,prev=(i+(j-1)*step)%count;
+                        travel+=length(path[here]-path[prev]);
+                        if(travel>=10.)break;
+                        double lift=std::max(0.,shape[here].y-path[here].y);
+                        shape[here].y-=lift*(1.-range(travel,0.,10.));
+                    }
+                }
+            }
         }
         return shape;
     }
