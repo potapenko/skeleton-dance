@@ -123,6 +123,59 @@ Run the local test on the failed and repaired prints alongside prior checks.
 Report the worst slot, visible effect, correction, recheck and any remaining
 uncertainty. A package verifier may omit a shot's separate checks.
 
+### Follow a material through the edit
+
+A fixed background can pass the join test while every performer changes
+colour. Run [the lighting check](../tests/shading.py) on the verified
+silent assembly. Set `SCREEN` to the directory with `review.mp4` and
+`joins.json`, `SOURCE` to the supplied film and `P` to the Python
+interpreter used for projection.
+
+```sh
+timeout 1550 "$P" -B tests/shading.py --wait 900 --source "$SOURCE" \
+  --assembly "$SCREEN"
+```
+
+The test checks the recorded movie hash and time base. It follows the
+19 continuations across the 30 assignments and their internal shot
+changes. It excludes cuts. For a closer look, repeat the command with
+`--at 11496 --box 150 113 331 152`. The box uses the 488 by 360 camera
+and excludes its right and bottom edges. The default grid has four
+rows and four columns.
+
+For each transition read three pictures before it and three after it.
+Keep all six presentation times when trimming a clip. Repeating the
+first picture to fill a timestamp gap can conceal the fault. Check each
+position against an individual seek if a moving interval looks frozen.
+
+The test samples three times the camera resolution. It compares the
+interior of a colour range where it covers the same position in both
+neighbouring frames. The warm range includes ivory and moonlight.
+The two other ranges cover cool surfaces and deep shadow. A colour
+range cannot identify a character. The last five pairs on each line
+show the signed median change in Rec. 709 luma and in red minus blue.
+The central pair spans the handoff. Check changes on either side too.
+
+For this palette the test asks for inspection when the luma changes by
+at least eight levels or the red minus blue difference changes by at
+least ten. It omits intersections smaller than 32 camera pixels. A field
+without enough common samples has no reading. If none of the three
+fields can be read anywhere in the selection, inspect it manually.
+Exit 3 signals a question, exit 1 covers a failed input check, and an
+empty list of questions grants no approval.
+
+On the third screening the moving highlights in the owl's eyes at 1281
+and the approaching elbows at 6301 cross fixed cells as the camera
+scale changes. Follow each part to check the illumination on its own
+surface. At 11496 the branches remain still, yet the inner light on
+the ribs changes abruptly. The right skull becomes warmer as the centre
+of the group grows paler. Inspect each chest, forehead, jaw and thin end
+separately on both sides of the join. Compare the source, unlit shapes,
+uncompressed colour, native print and viewing copy. Confirm that the
+earlier error still triggers the same test, then check the next hold
+and release to rule out moving a flash a few frames later. Calibrate
+the ranges and scales afresh for another film.
+
 ### Recheck the actual projection
 
 A drawing can pass its own checks and lose a detail during colouring,
