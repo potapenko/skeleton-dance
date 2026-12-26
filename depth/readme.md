@@ -374,6 +374,29 @@ their optical bounds must match on the camera grid in all three
 YUV planes. The decoded pictures receive another comparison allowing
 for compression. The closed iris and card have no moving set.
 
+At the end of the pull the whole field grows brighter, including
+the distant horizon. Keep the ordinary frame-to-frame alarm on both
+editions. A change above that level is a field exposure only if the
+old joint, the new joint and the unaffected slat all brighten together
+on the photographed return. Check their local differences separately.
+
+Use the pair from `c165017` for `LIT_ROLL`. This keeps the light
+comparison independent of the subsequent repair of fine strokes in
+w30. The [stroke comparison](check-strokes.py) then compares that
+last window with the current impression. Follow every visible shaft
+between its own endpoints, including the shorter one overlapped by
+the wrist. Inspect the long verticals above and below the far rim,
+both sides of the horizontal rib and all three tips at the near lip.
+In the earlier impression two short ink caps broke the upper rib.
+A single sample across the middle of that rib would pass.
+
+Stationary highlights on the root, the moving lid and the back edge
+of the grave must never be carried with the wrist. The lower streak
+of light on the exposed root appears under cover of the two crossing
+hands. It remains in place after they pass. At the heel the little
+chip of the edge stays with the stone. Compare the entering foot,
+the diagonal crossing and the release before watching the iris.
+
 ```sh
 check_depth_picture depth/check-exits.py w28 --earlier "$COLOUR" \
   --first-depth "$FIRST_FALL" --first-lift "$FIRST_LIFT" --current "$R/prints"
@@ -383,7 +406,8 @@ check_depth_picture depth/check-exits.py w30 --earlier "$COLOUR" --current "$R/p
 check_depth_picture depth/check-dive.py --source "$SOURCE" \
   --earlier "$FIRST_FALL" --before-rail "$BEFORE_RAIL" --current "$R/prints"
 check_depth_picture depth/check-rail.py --source "$SOURCE" --calibration "$CALIBRATION" \
-  --earlier "$BEFORE_RAIL" --current "$R/prints"
+  --earlier "$BEFORE_RAIL" --current "$LIT_ROLL"
+check_depth_picture depth/check-strokes.py --earlier "$LIT_ROLL" --current "$R/prints"
 ```
 
 Retain the [last stroke](../films/skeleton-dance/windows/w28/readme.md),
