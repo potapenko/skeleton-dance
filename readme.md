@@ -2,14 +2,15 @@
 
 **A FrameRevival project by PlayPhrase.me** · 5 min 31 s · 2928 × 2160 · 60 fps
 
-Watch the cats. They keep staring at each other while two hands appear
-on the stone between them. How long can the audience see the skeleton
-before the cats notice?
+**Midnight at the church** · 00:50 · [How the bell tower and bats move](films/skeleton-dance/windows/w05/readme.md)
 
-https://github.com/user-attachments/assets/5f8f05d0-6046-49e0-8227-405225b87c0e
+https://github.com/user-attachments/assets/e6e7b3c5-8558-4892-922c-0247a896ad53
 
-*The cats and their visitor, 01:28–01:36. Eight seconds from the film, shown
-without sound at 1464 × 1080 and 60 fps.*
+**The rib xylophone** · 03:55 · [How the mallets meet the ribs](films/skeleton-dance/windows/w23/readme.md)
+
+https://github.com/user-attachments/assets/713a93e1-930e-45f8-903f-036b4b2d5307
+
+*Two silent excerpts from the finished film, each 6.7 seconds at 1464 × 1080 and 60 fps.*
 
 [Film source at `c930cf87`](https://github.com/potapenko/skeleton-dance/tree/c930cf8700728e1fa0147f3a08c574dcd96adcaf) · [Run the two studies](#play-the-studies) · [Read the scene notes](story.md) · [Earlier restoration on YouTube](https://www.youtube.com/watch?v=LheOiBCPY3U)
 
@@ -67,8 +68,8 @@ film also requires private measurements and production files.
 
 Build the cats and the owl as two standalone, silent eight-second
 studies. Neither needs the reference film, calibration data or an audio
-session. The preview above comes from the full production with its
-final colour and depth. These exercises show the underlying animation.
+session. Compare the first study with [the cats in the finished film](https://github.com/potapenko/skeleton-dance/blob/8ae84681ad02ddc03f9bf0ab159831585cf0b23c/readme.md).
+Watch how long the hands have been on the stone before the cats notice.
 
 On a Unix-like machine with C++17, make, pkg-config and Cairo installed,
 start in this directory. The optional movie step needs Python 3.11 or
@@ -310,7 +311,7 @@ for FrameRevival at [PlayPhrase.me](https://playphrase.me/).
 ## Scope of the package
 
 Git tracks the source and documentation. GitHub hosts the short silent
-preview separately. The repository excludes reference footage,
+previews separately. The repository excludes reference footage,
 recordings, prior renders, sessions, generated drawing data, personal paths,
 other films and the production workspace history. No license has been
 selected for this project. The film, recording and project have separate
