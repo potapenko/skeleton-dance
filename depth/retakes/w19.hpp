@@ -83,10 +83,14 @@ public:
     }
 };
 } // namespace over_the_head
+#include "../../films/skeleton-dance/windows/w19/ivory.hpp"
+#include "turn-light.hpp"
+#define ivory turn::light
 #define Score ProjectedScore
 #define Stage ReflectingTablet
 #include "../../films/skeleton-dance/windows/w19/program.hpp"
 #undef Score
+#undef ivory
 #ifndef PLAYPHRASEME_EMPTY
 #undef Stage
 #endif

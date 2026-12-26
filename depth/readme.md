@@ -348,6 +348,48 @@ check_depth_picture depth/check-balance.py --source "$SOURCE" --calibration "$CA
   --packet "$BALANCE" --earlier "$FIRST_EDGES" --current "$R/prints"
 ```
 
+### Keep the ivory light through the turn
+
+At 11496 the four dancers still occupy the same light as the ring.
+Two depart sideways. The inner pair straighten and take turns
+stretching to the frame. On the last lift the inverted crown
+is close to the ground while the standing partner reaches both ankles.
+The [turning light](retakes/turn-light.hpp) follows these positions
+in camera units. It eases out of the four pools by 11529 and into
+the two lights of the travelling pair from 12168 to 12196.
+
+Use the existing even-odd bone fill. Ink, sockets and the openings
+between ribs retain their own layers. The incoming shadow follows
+the light direction through that fill. The middle passage measures
+nearby coverage along both axes. Thin fingers see light from both
+sides. Combine the washes before rounding once, with a fixed spatial
+phase on the hold. Only [w19](retakes/w19.py) depends on this light.
+
+Use the third screening's depth prints from `c930cf8` as `TURN_BEFORE`.
+Keep w18, w19 and w20 in that directory. The new directory needs
+only w19. Set `TURN_BASELINE` to the original w19 comparison baseline,
+`$WORK/baselines/w19.mp4` in the artist's handoff. The
+[local check](check-turn-light.py) reads the neighbouring prints
+directly, without making another assembly.
+
+```sh
+check_depth_picture depth/check-turn-light.py --source "$SOURCE" \
+  --earlier "$TURN_BEFORE" --current "$R/prints"
+check_depth_picture "$F/windows/w19/check.py" --earlier "$TURN_BASELINE" \
+  --picture "$R/prints/w19/picture.mp4"
+```
+
+First recover the six changes in [common material](../tests/shading.py)
+on the earlier entry. Follow each forehead and chest separately at
+half and full height. Read the two former inner strokes across the
+ink at native size on every new picture. On the straightened pair
+check the next movement after 11539–11547. Repeat the original
+[hand, jaw and toe readings](../films/skeleton-dance/windows/w19/readme.md),
+the aperture and exit tests above and the signed camera replay.
+Compare the unlit figures and empty set on the same clock. Inspect the
+compressed step, the strike and both sides of the final lift in motion.
+Run the whole-film lighting review again when a new assembly is made.
+
 ### The laugh and the turn under the bow
 
 On the two approaches and withdrawals in [the laugh](retakes/w24.hpp),
