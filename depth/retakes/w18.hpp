@@ -193,6 +193,8 @@ class HighStep : public Dancers {
                 Motion near(book,key,other,identity(0,page),t);
                 lower=near(page.camera({136.6,137.6}));
             }
+            if (slot==2 && rightTurn())
+                lower=mix(page.camera(wrist(pose)),book[other].camera(wrist(neighbour)),t);
             int mate=(identity(slot,page)+book[other].quarter)%4;
             feet(move.from,pose,slot,page);
             feet(move.to,neighbour,mate,book[other]);
@@ -312,10 +314,23 @@ class HighStep : public Dancers {
             }
             return q;
         }
-        // Preserve the width of the short left forearm when it turns
-        // nearly vertical. Its own measured ends still follow the elbow
-        // and the shared hand. Only the shaft between them pivots.
+        // At the right crossing both pale ends of the far shaft
+        // belong to the same arm. Follow the photographed wrist
+        // as the dancers trade places. The nearby ribs turn separately.
+        static Point wrist(int n) {
+            return n==4370 ? Point{319.5,139.35} : Point{308.8,149.85};
+        }
+        bool rightTurn() const {
+            return (pose==4370 && neighbour==4371) || (pose==4371 && neighbour==4370);
+        }
         Point forearm(Point p) const {
+            if (slot==2 && rightTurn() && move.amount) {
+                Point a=wrist(pose),b=pose==4370 ? Point{355.,119.3} : Point{358.7,122.95};
+                Point u=b-a,v=at(b)-lower;
+                return lower+v*(dot2(p-a,u)/length2(u))+normal(v)*dot2(p-a,normal(u));
+            }
+            // Preserve the width of the short left forearm when it
+            // turns nearly vertical between the elbow and shared hand.
             if (p.y<=143. || !move.amount) return at(p);
             Point a{98.7,146.5},b{105.7,160.7};
             Point u=b-a,v=at(b)-at(a);
@@ -397,6 +412,9 @@ class HighStep : public Dancers {
         }
         void draw(Brush& pen,const std::vector<Curve>& curves,bool light) const {
             const Outline *hip=nullptr,*knee=nullptr;
+            const bool right=light && move.amount &&
+                (rightTurn() || (pose==4371 && neighbour==4372));
+            const Outline *proximal=nullptr,*distal=nullptr;
             for (const auto& loop:curves) {
                 int actor=loop.actor;
                 if (!light && pose==4366 && actor==0 &&
@@ -408,6 +426,20 @@ class HighStep : public Dancers {
                         return inside(loop.knots,l,t,r,b);
                     };
                     if (heel(loop)) continue;
+                    if (right) {
+                        // On 4370 the lower end was filed with the
+                        // passing dancer at the old intersection.
+                        bool shoulder=actor==2 && (pose==4370 ? piece(333.,118.,356.,131.)
+                                                             : piece(324.,122.,360.,143.));
+                        bool hand=pose==4370 ? actor==3 && piece(318.,134.,330.5,142.)
+                                             : actor==2 && piece(307.,145.,317.,152.);
+                        if (shoulder || hand) {
+                            auto& part=shoulder ? proximal : distal;
+                            if (part) throw std::runtime_error("Ambiguous far forearm");
+                            part=&loop.knots;
+                            continue;
+                        }
+                    }
                     // The return at the old crossing is part of the same
                     // exposed edge. Do not carry it out as a separate fleck.
                     if (move.amount && pose==4370 && actor==0 &&
@@ -544,6 +576,20 @@ class HighStep : public Dancers {
                 }
                 if (actor!=slot) continue;
                 contour(pen,loop.knots);
+            }
+            if (right && slot==2) {
+                if (!proximal || !distal) throw std::runtime_error("Missing far forearm");
+                // Remove the old caps at the two sides of the crossing.
+                // The near contour clips the shaft once at its moving edge.
+                const auto& a=*proximal;
+                const auto& b=*distal;
+                bool first=pose==4370;
+                if (a.size()!=(first?15:34) || b.size()!=(first?15:13))
+                    throw std::runtime_error("Unexpected turning arm");
+                Outline arm(a.begin(),a.begin()+(first?5:16));
+                arm.insert(arm.end(),b.begin()+(first?4:2),b.begin()+13);
+                arm.insert(arm.end(),a.begin()+(first?9:20),a.end());
+                contour(pen,arm,rightTurn());
             }
             if (hip || knee) {
                 if (!hip || !knee) throw std::runtime_error("Incomplete thigh on the crossing");

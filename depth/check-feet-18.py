@@ -427,6 +427,94 @@ def check_arms(before_arm, current, packet):
           max(level for gap, level in results))
 
 
+# Follow the same two surfaces in the opposite pair. The lower end
+# is clear of the front arm between 4370 and 4371. The forearm passes
+# behind the wrist on the way to 4372, with only the high end exposed.
+RIGHT_ARM = {
+    (4370, 4371, Fraction(1, 2)): ((323, 135), (353, 123), (318, 142)),
+    (4370, 4371, Fraction(1, 3)): ((324, 133), (353, 122), (320, 141)),
+    (4371, 4370, Fraction(1, 2)): ((322, 136), (354, 122), (317, 143)),
+    (4371, 4370, Fraction(1, 3)): ((321, 138), (354, 123), (317, 144)),
+    (4371, 4372, Fraction(1, 3)): ((314, 145), (342, 137)),
+    (4371, 4372, Fraction(1, 2)): ((315, 149), (344, 137)),
+    (4372, 4371, Fraction(1, 3)): ((310, 149), (330, 146)),
+}
+
+
+def right_key(left, t):
+    a, b = pose(left), pose(left+1)
+    if not t:
+        return (a, a, 0) if 4370 <= a <= 4372 else None
+    if 4370 <= min(a, b) and max(a, b) <= 4372:
+        return (a, b, t) if t <= .5 else (b, a, 1-t)
+
+
+def right_seams(image, key):
+    near, *ends = [(x-298, y-111) for x, y in RIGHT_ARM[key]]
+    return [contact(near, tip, .55, 1.9, ink=True)(image) for tip in ends]
+
+
+def check_right(before_right, current, packet):
+    prior, previous = registered(before_right)
+    movie, updated = registered(current)
+    require(previous["candidate"] == "81eae09283c29624b12a344e70b3ffb38306596fb11fc55affe40e24e7eeb04a"
+            and previous["program"] == "b1f5db06aba683658a4f8eafa395ad0b5be0149fa41f7d360dd790ca8c5a7c52",
+            "Use the complete left-arm print as the control on the right")
+    require(previous["program"] != updated["program"]
+            and all(previous[k] == updated[k] for k in ("assignment", "before", "colour", "intervals"))
+            and previous["block"] == updated["block"] == 24, "Wrong right-arm comparison")
+
+    targets = [(f, n, t, right_key(n, t)) for f, n, t, _ in timeline(packet) if right_key(n, t)]
+    require(len(targets) == 48 and {key for _, _, t, key in targets if t} == set(RIGHT_ARM),
+            "Include all shoulders, returns and reverse crossings")
+    repairs = {f for f, n, t, key in targets if t and key[0] != 4372}
+    require(len(repairs) == 18, "Missing one of the moving forearms")
+    old, new = [sorted(packets(p, "v:0"), key=lambda row: int(row["pts"])) for p in (prior, movie)]
+    require(len(old) == len(new) == END-FIRST, "Incomplete arm comparison")
+    same = 0
+    for first, end in previous["intervals"]:
+        for f in range(first, end):
+            if f in repairs:
+                break
+            require(old[f-FIRST] == new[f-FIRST], f"Changed an earlier packet at {f}")
+            same += 1
+    print(same, "protected packets up to each first changed position")
+
+    area = (280, 91, 387, 191)
+    gate = (298, 111, 365, 167)
+    pieces = {f: (movie, FIRST) for f, _, _, _ in targets}
+    cache, readings, missed, guards = {}, [], [], 0
+    with read_source(packet) as negative:
+        for group in groups(targets, pieces):
+            start = group[0][0]
+            count = group[-1][0]+1-start
+            pair = [read_luma(p, start-FIRST, count, area) for p in (prior, movie)]
+            for f, n, t, key in group:
+                transform = projection(negative, n, t, cache)
+                a, b = [patch(im[f-start], gate, area[:2], transform) for im in pair]
+                if f not in repairs:
+                    # The photographed ends and the already continuous
+                    # reach of 4372 retain their original clearance.
+                    delta = cv.absdiff(a, b)
+                    require(delta.mean() < 1 and (delta > 18).mean() < .005,
+                            f"Recheck the held wrist or adjacent turn at {f}")
+                    guards += 1
+                if not t:
+                    continue
+                old_ends, now = [right_seams(im, key) for im in (a, b)]
+                lost = not all(ok for ok, _ in old_ends)
+                if lost != (f in repairs) or not all(ok for ok, _ in now):
+                    missed.append((f, old_ends, now))
+                else:
+                    readings.extend(v for _, v in now)
+                if f in (10937, 10939, 11020, 11060, 11273, 11275):
+                    print("Right crossing", f, old_ends, now)
+    require(not missed and guards == 30 and len(readings) == 34,
+            f"Inspect the two sides of the right crossing {missed}")
+    print("Right arm", len(repairs), "old breaks,", guards, "unchanged positions,",
+          len(readings), "contacts, highest ink level", max(ink for _, ink in readings))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--earlier", type=Path, required=True, help="Earlier prints folder")
@@ -436,9 +524,15 @@ if __name__ == "__main__":
     target.add_argument("--pilot", type=Path, help="Short runs named start-stop.mp4")
     parser.add_argument("--before-arm", type=Path,
                         help="Also check the arm crossing against the first high step")
+    parser.add_argument("--before-right", type=Path,
+                        help="Also check the other wrist against the left-arm correction")
     args = parser.parse_args()
+    if args.before_right and not args.before_arm:
+        parser.error("--before-right requires --before-arm")
     if args.before_arm and not args.current:
         parser.error("--before-arm requires --current")
     check(args.earlier, args.current, args.pilot, args.packet)
     if args.before_arm:
         check_arms(args.before_arm, args.current, outside(args.packet))
+    if args.before_right:
+        check_right(args.before_right, args.current, outside(args.packet))

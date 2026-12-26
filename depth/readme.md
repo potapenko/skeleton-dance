@@ -258,6 +258,29 @@ check_depth_picture depth/check-feet-18.py --packet "$RING_PACKET" \
   --earlier "$ROUND_CROWNS" --current "$R/prints" --before-arm "$FIRST_RING"
 ```
 
+The right crossing has two exposed ends between 4370 and 4371.
+Both belong to the arm behind the nearer dancer. The old cut on
+each side of the passing wrist travelled with the arm and opened
+onto the stone. Follow the shoulder and the end by the ribs as
+a single shaft. At the next turn, the hand disappears behind the
+crossing. Preserve the emergence of the little joint on 4372 and
+the gap to the fingers. Inspect the reverse passage as well.
+
+Set `LEFT_RING` to the complete left-arm correction at `efd4443`.
+Keep the original high step and left-arm comparison above. Compare
+both arms on the latest print with the same negative registration.
+The 24 photographed visits retain their clearance. Of 24 intermediate
+positions, six already carry the correct overlapping shaft. The other
+18 need the exposed end behind the arm. Check all 34 visible contacts
+through both directions, including 10937, 10939, 11017–11020, 11060,
+11273 and 11275.
+
+```sh
+check_depth_picture depth/check-feet-18.py --packet "$RING_PACKET" \
+  --earlier "$ROUND_CROWNS" --current "$R/prints" \
+  --before-arm "$FIRST_RING" --before-right "$LEFT_RING"
+```
+
 #### Check the lit stone behind the figure
 
 At the ring the [reclining tablet](retakes/tablet.hpp) has a bright
