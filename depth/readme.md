@@ -383,7 +383,7 @@ on the photographed return. Check their local differences separately.
 Use the pair from `c165017` for `LIT_ROLL`. This keeps the light
 comparison independent of the subsequent repair of fine strokes in
 w30. The [stroke comparison](check-strokes.py) then compares that
-last window with the current impression. Follow every visible shaft
+last window with the first complete screening. Follow every visible shaft
 between its own endpoints, including the shorter one overlapped by
 the wrist. Inspect the long verticals above and below the far rim,
 both sides of the horizontal rib and all three tips at the near lip.
@@ -409,6 +409,26 @@ motion. The leftmost tip is in shadow on 7609. The last three
 small ends reappear before the plate shuts. Check the original
 controls again and compare the unchanged packets after this action.
 
+Set `FIRST_SCREEN` to the prints of the first whole depth screening
+at `d1ebd9f` and `LAST_BONE` to the verified w30 packet. On the way
+down, two groups of narrow shafts cross the illuminated rails and a
+marker. A common brightness can hide a severed finger or bind part
+of the scenery to an elbow. Follow each stroke from its own base to
+its last visible light. On 7597 the third arc is faint and short.
+At x191 there are three, at x199 only two. An upright on the other
+side of the wrist is visible against the dark tree. On 7601 the
+two lit ends divide beyond the broad base. Count them there.
+
+On the first turn the tips lag the spine. Check all three steps from
+19014 to 19017 for a reversal. The narrow ends then gain on the wrist
+as the lid rises. Inspect the body, empty surface, unlit foreground
+and joined picture on the same clock. The [fall check](check-fall.py)
+uses the new film for the connected shafts, crossing light and
+repeated rib and lid tests. Preserve the comparison between the two
+earlier prints for the separate change to the cover. The opening
+transfer and all complete blocks from 19037 must survive the later
+change to the hands byte for byte.
+
 ```sh
 check_depth_picture depth/check-exits.py w28 --earlier "$COLOUR" \
   --first-depth "$FIRST_FALL" --first-lift "$FIRST_LIFT" --current "$R/prints"
@@ -420,7 +440,10 @@ check_depth_picture depth/check-dive.py --source "$SOURCE" \
 check_depth_picture depth/check-rail.py --source "$SOURCE" --calibration "$CALIBRATION" \
   --earlier "$BEFORE_RAIL" --current "$LIT_ROLL"
 check_depth_picture depth/check-strokes.py --earlier "$LIT_ROLL" \
-  --before-cover "$FIRST_RETURN" --current "$R/prints"
+  --before-cover "$FIRST_RETURN" --current "$FIRST_SCREEN"
+check_depth_picture depth/check-fall.py --packet "$LAST_BONE" \
+  --lit "$LIT_ROLL" --before-cover "$FIRST_RETURN" \
+  --earlier "$FIRST_SCREEN" --current "$R/prints"
 ```
 
 Retain the [last stroke](../films/skeleton-dance/windows/w28/readme.md),

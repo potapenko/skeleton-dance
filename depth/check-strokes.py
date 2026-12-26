@@ -165,7 +165,11 @@ def separate_lid(previous, final, intervals):
     require(len(a) == len(b) == STOP-START and all(
             p["data_hash"] == q["data_hash"] for n, (p, q) in enumerate(zip(a, b), START)
             if n not in touched or n < 19011), "The cover correction changed other blocks")
+    lid_marks(previous, final)
 
+
+def lid_marks(previous, final):
+    """Repeat the physical contact checks after a separate change to the upper hands."""
     # Each tuple follows a sliver of reflected light to a place at
     # which the old player carried it away from its actual surface.
     marks = ((19011, 110, 233, 244), (19015, 106, 243, 254),

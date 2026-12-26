@@ -52,16 +52,21 @@ inline bool detached(int pose,std::size_t ring){
     // A horizontal band can share a boundary with an upright digit.
     // Follow its contact with the real rising board on either side.
     switch(pose){
-        case 7593:return listed({1,2,8,9,11,15,18,22,23,27,29,30,31});
-        case 7595:return listed({7,14,15,16,18,19,20});
-        case 7597:return listed({4,7,8,9,10,21,26});
-        case 7599:return listed({3,4,5,8,9,13,21,23,24,26,31,38});
-        case 7601:return listed({10,11,12,13,31,36,43,45,46,48,51,55});
+        case 7589:return listed({21,22,25,27,29});
+        case 7591:return listed({22,30,41,42,70,72});
+        case 7593:return listed({1,2,8,9,11,15,18,22,23,27,29,30,31,44,47,48,49,52,63,64,65,83});
+        case 7595:return listed({7,14,15,16,18,19,20,35,36,38,39,40,41,46,53,56,58});
+        case 7597:return listed({4,7,8,9,10,21,26,29,31,32,44,47,48,57,66,67});
+        case 7599:return listed({3,4,5,8,9,13,21,23,24,26,31,38,39,43,48,49,53,57,58,59,60});
+        case 7601:return listed({10,11,12,13,31,36,43,45,46,48,51,54,55,61,67,77});
         // At the lift, the rectangle between the upright fingers
         // is the face of the distant marker. The small triangular
         // gaps below it expose the cover.
-        case 7603:return listed({5,6,12,15,16,17,38,39,48,49,53,55,57,58,60,61,62});
-        case 7605:return listed({2,5,12,13,15,39,40});
+        case 7603:return listed({5,6,12,15,16,17,38,39,48,49,55,57,58,60,61,62});
+        // The thin slivers on the inside of the folded limb follow
+        // the open field. The small ivory ends under them have pen
+        // margins and belong to the descending figure.
+        case 7605:return listed({2,5,12,13,15,18,21,30,39,40});
         // The long line behind the elbows belongs to the rear
         // lip. The short rectangle by the near tip is on the root.
         case 7607:return listed({10,11,12,13,14,21,26,30,33,34,35,38,39,40});
@@ -74,17 +79,103 @@ inline bool detached(int pose,std::size_t ring){
 struct FallingInk : Bone {
     using Bone::Bone;
     void survey(int pose,const Gradient& ivory,double width,double border){
-        if(pose==7593 || pose==7595 || pose==7597){
+        if((pose>=7589 && pose<=7597) || pose==7605){
             cairo_new_path(c);
             return;
         }
         lit(ivory,width,border);
     }
 
+    // Read the two hands separately. The free ends pass behind the
+    // wrist on the following row. A dim foreshortened end may finish
+    // well before the two fingers in front of it.
+    template<class Place>
+    void freeEnds(int pose,Place place,const Gradient& ivory){
+        auto finger=[&](Point a,Point u,Point v,Point z,double width,bool far=false){
+            m(place(a));b(place(u),place(v),place(z));
+            if(!far){lit(ivory,width,.96);return;}
+            color(inkColour());cairo_set_line_width(c,width+1.65);
+            cairo_stroke_preserve(c);
+            stroke(width,flat?0xbcbcbc:0xd4c3a7);
+        };
+        switch(pose){
+            case 7589:
+                // A faint third turn below each of the two brighter pairs.
+                finger({214.8,46.1},{219.6,49.8},{225.2,53.4},{231.,54.1},1.08,true);
+                finger({189.3,96.4},{191.3,102.7},{196.4,109.5},{201.9,112.1},1.21,true);
+                // The marker shows through the wrist. Its silhouette had
+                // cut the moving fingers at the same two heights.
+                finger({139.6,179.7},{142.2,169.8},{144.,159.8},{146.4,152.4},1.49);
+                finger({142.8,181.3},{146.1,171.},{147.7,161.},{149.3,151.},1.82);
+                finger({145.9,182.9},{150.1,173.2},{152.,160.},{152.1,152.8},1.88);
+                break;
+            case 7591:
+                // One vertical is visible above the crossing arm and the
+                // shortest of the other three ends lies against the bark.
+                finger({206.3,16.3},{205.3,22.8},{205.,29.2},{204.8,37.3},2.62);
+                finger({114.1,156.3},{113.5,162.1},{113.8,169.8},{113.5,174.5},1.11,true);
+                finger({179.1,119.6},{180.3,125.1},{184.,130.6},{188.4,133.},1.31,true);
+                finger({180.3,117.6},{184.9,125.6},{190.2,132.7},{195.8,135.6},1.8);
+                finger({182.2,117.3},{189.9,124.6},{195.8,132.9},{200.9,135.9},1.98);
+                finger({141.7,216.6},{142.6,209.5},{141.8,201.6},{142.7,196.1},1.32,true);
+                finger({144.4,217.},{146.,209.3},{144.3,200.6},{146.,193.8},1.63);
+                finger({147.9,217.},{150.5,210.9},{151.9,201.8},{149.8,194.8},1.67);
+                break;
+            case 7593:
+                // Two narrow separations cross the upper aperture.
+                // Continue the three oblique strokes beyond the crop.
+                finger({187.,24.4},{189.3,23.3},{190.9,23.7},{193.8,21.},1.27,true);
+                finger({186.4,16.4},{190.8,11.9},{196.8,8.6},{201.9,5.2},1.59,true);
+                finger({205.7,2.6},{204.1,4.1},{205.4,5.3},{207.1,7.1},1.61,true);
+                finger({210.1,5.2},{213.1,2.3},{217.8,-.4},{221.1,-2.1},2.78);
+                finger({210.9,8.4},{218.6,4.4},{224.8,1.7},{231.4,-1.5},1.97);
+                finger({211.2,10.6},{223.,7.7},{231.2,2.4},{233.9,.55},1.85);
+                finger({184.8,87.7},{191.1,90.4},{199.2,94.1},{206.9,92.7},1.5,true);
+                finger({185.1,84.7},{194.,86.3},{202.,88.8},{209.9,88.},2.74);
+                finger({186.2,82.5},{195.6,84.9},{203.2,82.8},{210.3,83.3},1.74);
+                finger({181.2,146.7},{189.2,153.6},{197.4,161.},{203.7,159.6},1.57,true);
+                finger({181.3,145.2},{191.2,151.7},{200.6,157.5},{206.7,157.8},1.57);
+                finger({181.6,142.4},{190.7,148.2},{203.,151.8},{208.7,155.9},2.93);
+                finger({148.8,131.4},{149.1,137.5},{150.1,142.9},{151.,146.6},1.53,true);
+                finger({151.4,131.3},{152.3,138.5},{153.4,147.7},{154.6,152.6},1.54);
+                break;
+            case 7595:
+                finger({182.3,178.8},{190.3,185.5},{198.3,191.3},{203.1,192.5},1.55,true);
+                finger({182.1,176.8},{192.7,182.6},{201.3,188.6},{206.4,190.9},1.53);
+                finger({183.3,174.5},{192.8,179.7},{201.6,182.6},{208.8,187.8},2.48);
+                // The leftmost shaft passes under the near forearm.
+                finger({149.1,165.2},{151.5,173.2},{153.6,177.1},{156.,182.2},1.26,true);
+                finger({153.8,165.2},{157.1,174.4},{161.5,183.7},{163.7,191.1},1.71);
+                finger({157.8,164.1},{159.4,170.2},{162.4,176.9},{162.9,180.3},1.14,true);
+                break;
+            case 7597:
+                // On the far upright only the lower part of the left
+                // edge catches light. The other two extend above it.
+                finger({148.4,86.3},{149.,79.8},{151.3,71.7},{152.8,66.9},1.35,true);
+                finger({151.8,86.6},{153.4,78.5},{155.5,69.6},{157.5,62.5},1.61);
+                finger({154.9,86.2},{157.3,77.3},{159.9,68.5},{162.1,61.9},1.75);
+                finger({186.4,147.3},{189.2,147.8},{193.2,148.3},{197.,147.4},1.15,true);
+                finger({177.3,144.1},{187.5,145.3},{196.8,146.2},{203.3,142.8},1.63);
+                // The lower pair turns later and remains visible over
+                // open turf. The brighter diagonal covers their roots.
+                finger({186.7,207.6},{191.7,212.6},{196.5,216.8},{202.,219.1},1.0,true);
+                finger({187.,205.6},{197.1,213.8},{207.4,221.3},{212.5,219.4},1.76);
+                finger({187.4,202.9},{199.,210.3},{209.7,215.},{214.8,215.9},2.53);
+                break;
+            case 7599:
+                finger({181.1,151.6},{188.,151.8},{197.5,149.5},{203.5,146.4},1.65);
+                break;
+            case 7601:
+                finger({141.3,140.8},{141.,133.7},{144.4,118.9},{146.1,114.7},1.42);
+                break;
+        }
+    }
+
     template<class Place>
     void strands(int pose,Place place){
         Gradient ivory(92,215,147,338);
         ivory.at(0,0xfff3ce);ivory.at(.59,0xffedc6);ivory.at(1,0xdfc9a5);
+        freeEnds(pose,place,ivory);
         // Use the five joints of the falling body. The upper fan
         // turns behind the knee. The two long ends below it pass
         // in front of the far rim but behind the near lip.
@@ -133,6 +224,13 @@ struct FallingInk : Bone {
                 line({148.9,315.4},{145.7,319.8},{142.3,324.8},{137.8,330.2},1.41);
                 line({152.7,315.6},{148.5,320.6},{144.9,326.9},{141.2,331.6},1.53);
                 line({156.,316.3},{153.4,321.4},{147.4,328.7},{144.5,333.},2.03);
+                break;
+            case 7605:
+                // The three surveyed curves in tumble.hpp must use the
+                // wrist placement too, including the reverse half-step.
+                line({157,300},{159,313},{163,320},{171,325},1.77,1.18);
+                line({160,301},{161,311},{167,319},{173,324},1.59,1.18);
+                line({162,300},{165,310},{170,318},{175,323},1.4,1.18);
                 break;
             case 7607:
                 // The rightmost shaft on each side crosses the
@@ -193,14 +291,61 @@ inline Point alongCover(const Cue& cue,int pose,Place move,Point p){
     return q;
 }
 
+// When the exposed hand curls towards the sole, the spine continues
+// to fall much faster than the fingertips. On the following beat the
+// free tips overtake it. Each row records a high end and the centre
+// of the side-facing fingers on the corresponding exposure.
+template<class Place>
+inline Point turningHand(const Cue& cue,int pose,Place move,Point p){
+    Point q=alongCover(cue,pose,move,p);
+    if(!cue.step || pose>7605)return q;
+    if(cue.drawing==7594 && pose==7593){
+        // The tips turn around the ankle while they leave the very
+        // top. Do not translate the cropped end down a second time.
+        double turn=range(p.x,205.,219.)*(1.-range(p.y,0.,12.));
+        q.y-=turn*(q.y-p.y);
+        q.x-=turn*range(p.x,211.,237.)*28.*cue.phase();
+        return q;
+    }
+    int n=cue.drawing;
+    if(n<7598 || n>7604 || n%2 || p.x<115.)return q;
+    struct ReachMark {Point top,side;};
+    constexpr ReachMark reach[]={
+        {{181.,52.},{191.,145.}},{{176.,68.},{191.,154.}},
+        {{165.,106.},{184.,204.}},{{165.,141.5},{177.,253.}},
+        {{165.,180.},{163.,317.}}
+    };
+    int j=(n-7598)/2;
+    const auto& from=reach[j];
+    const auto& to=reach[j+1];
+    const auto& mark=reach[j+(pose>n)];
+    auto shift=[&](Point a,Point b){return mix(a,b,cue.phase())-(pose>n?b:a);};
+    Point travel=mix(shift(from.top,to.top),shift(from.side,to.side),
+                     range(p.y,mark.top.y+14.,mark.side.y-17.));
+    double side=range(p.x,n==7604?124.:115.,mark.side.x-15.);
+    // On 7602 the lid reaches the wrist. Keep the original joint
+    // and crossing. Only the two exposed ends rotate down from it.
+    if(n==7602){
+        double curl=range(p.x,164.,194.)*range(p.y,185.,197.);
+        side=lerp(side,curl,range(p.y,122.,161.));
+    }
+    double weight=side*(1.-range(p.y,mark.side.y+9.,mark.side.y+57.));
+    return mix(q,p+travel,weight);
+}
+
 struct Descent : Drawings {
     using Drawings::trace;
     template<class Position>
     void fallingPaths(const Cue& cue,FallingInk& pen,int id,Position position)const{
-        auto move=[&](Point p){return alongCover(cue,id,position,p);};
+        auto move=[&](Point p){return turningHand(cue,id,position,p);};
         relief::ribShadow(pen,id,move,pen.inkColour());
-        if((id>=7593 && id<=7611) || id==17767){
-            pen.strands(id,move);
+        relief::CroppedPath frame;
+        if(id==7588 || id==7589 || id==7591)
+            for(const auto& path:(*this)[id])
+                frame.observe(path,relief::CroppedPath::Top,.13,1.8,id==7588?17.:38.);
+        if((id>=7589 && id<=7611) || id==17767){
+            auto inside=[&](Point p){return frame.expose(p,move(p));};
+            pen.strands(id,inside);
             // Apply the same tangent and wrapping as the signed book.
             // Keep each entire counter with its surrounding shape.
             const auto& paths=(*this)[id];
@@ -209,12 +354,42 @@ struct Descent : Drawings {
                 if(detached(id,j))continue;
                 path.clear();
                 const auto& ink=paths[j];
-                // One loop contains both the bent elbow and the
-                // bright board behind it. Between the two crossings
-                // continue down the outside of the elbow itself.
                 for(std::size_t k=0;k<ink.size();++k){
+                    // The loop shares the outer elbow with the board.
+                    // Continue down the arm between the two crossings.
                     if(id==7599 && j==34 && k>=12 && k<=23)continue;
-                    path.push_back(move(ink[k]));
+                    // The thin far finger and the middle one start on
+                    // the same illuminated palm. Follow the inner edge
+                    // of the near finger down to the crossing forearm.
+                    if(id==7593 && j==51 && k>=8 && k<=21){
+                        if(k==8){
+                            constexpr Point edge[]={{148.2,132.2},{150.,132.3},
+                                    {153.5,132.1},{154.6,138.4},{156.8,153.6}};
+                            for(Point p:edge)path.push_back(move(p));
+                        }
+                        continue;
+                    }
+                    // Keep the knuckle at the root of the three separate
+                    // fingers. The old middle strand ended at the stone.
+                    if(id==7595 && j==42 && k>=4 && k<=17)continue;
+                    // The old exclusion for the rail also took the bottom
+                    // of this curved lobe. Keep the contour continuous
+                    // between the two surviving ends of the pelvic edge.
+                    if(id==7595 && j==63 && k==52){
+                        constexpr Point lobe[]={{127.5,127.7},{126.5,130.2},{121.4,133.8},
+                                {118.5,136.8},{117.4,140.2},{118.6,143.4},
+                                {122.1,146.1},{126.6,146.9},{128.,145.1},
+                                {129.6,143.9},{129.5,137.3}};
+                        for(Point p:lobe)path.push_back(move(p));
+                    }
+                    if(id==7595 && j==63 && k>=52 && k<=53)continue;
+                    // At the lift the next wrist enters the
+                    // same area from below. Keep its original joints
+                    // and the reach of its three tips under the lip.
+                    const bool lower=(id==7601 && j<=42)
+                            || (id==7603 && (j<=27 || j==34))
+                            || (id==7605 && j<=25 && j!=10);
+                    path.push_back(lower?position(ink[k]):inside(ink[k]));
                 }
                 auto n=path.size();
                 auto outgoing=handle(path.back(),path[0],path[1]);
@@ -229,13 +404,6 @@ struct Descent : Drawings {
             }
             return;
         }
-        if(id!=7588 && id!=7589 && id!=7591){
-            Drawings::trace(pen,id,move);
-            return;
-        }
-        relief::CroppedPath frame;
-        for(const auto& path:(*this)[id])
-            frame.observe(path,relief::CroppedPath::Top,.13,1.8,id==7588?17.:38.);
         Drawings::trace(pen,id,[&](Point p){return frame.expose(p,move(p));});
     }
 };
