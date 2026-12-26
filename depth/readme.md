@@ -343,6 +343,41 @@ uses the actual closure on each sheet and preserves motion along
 its edge. Check the measured positions, their neighbours and the
 separate change of ownership as the hand opens.
 
+#### Follow the gallop and push-off
+
+The eight [running poses](retakes/w29.hpp) return across drawings
+7497–7565. The toes against the grass, the raised fan behind a shin
+and the ends of the nearer foot have different lengths. A rail or
+blade of grass can share the brightness of the ankle. Keep the set
+visible through a real gap. Carry the two edges of a toe through the
+same joint motion as its root. The last crouch and push use separate
+outlines. Hold the support from 18951 through 18954 and follow the
+release at 18955 while the ground is still travelling.
+
+Set `SECOND_SCREEN` to the checked prints at `d4caeb8` and `RUN_HOME`
+to the w29 reference packet. Use the unchanged colour and calibration
+from that screening. Run the [foot comparison](check-feet-29.py)
+on the complete 878-frame print with 24-frame blocks.
+
+```sh
+check_depth_picture depth/check-feet-29.py --packet "$RUN_HOME" \
+  --earlier "$SECOND_SCREEN" --current "$R/prints"
+```
+
+The test reproduces the lost divisions on the earlier print and
+checks 340 spans across the 195 affected positions. Inspect the
+two ink minima at x158 and x408 on 18806, the crossing near x271
+on 18809 and the short outer tip near x433 on 18811. The faint
+return on 18939 ends before the ankle. Compare the neighbouring
+exposures, the [stroke review](../docs/editorial.md#trace-a-thin-line-through-a-crossing)
+and the [original w29 controls](../films/skeleton-dance/windows/w29/readme.md#local-controls).
+For the unlit study compile the inspection player with
+`-Iengine -include depth/retakes/w29.hpp`. Keep the earlier pair
+for the isolated rail comparison. Recheck the actual cut from w28
+and the held chest and first moving profile in w30.
+
+#### The inside of the cage and the closing grave
+
 The [inside of the cage](retakes/rib-shadow.hpp) travels with the
 white arcs. The dark material is visible before, during and after
 the hold across 18988–18989. The thin returns lie behind the bright
