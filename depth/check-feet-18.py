@@ -1,0 +1,357 @@
+"""Follow the ring at six times camera scale in the two encoded w18 prints."""
+import argparse
+import csv
+from fractions import Fraction
+from pathlib import Path
+import subprocess as sp
+import sys
+
+import cv2 as cv
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "engine"), str(ROOT / "films/skeleton-dance/windows/w18")]
+from media import CPU, LOCAL, sha, streams
+from units import outside, read, require, within
+from survey import align, contrast, pose, read_source
+
+cv.setNumThreads(1)
+cv.ocl.setUseOpenCL(False)
+FIRST, END = 10846, 11496
+EARLIER = "900e777a45d8ddfb04ca42e4c5a5c70d77ccc047aba1f33dc9daa54c67eee85b"
+COLOUR = "9edd9b0f281fd500d99509c07b5580f64507f501dd3fc7af201f4f71f9a28653"
+CLOCK = "80ce08249d172510fdee767b50d25e1b4b14311617fdccebe218f09080da968b"
+SCALE = 6
+
+
+def native(path, count):
+    tracks = streams(path)
+    require(len(tracks) == 1, "Use the silent w18 picture")
+    v = tracks[0]
+    require(v["codec_name"] == "h264" and v["pix_fmt"] == "yuv420p" and
+            (v["width"], v["height"]) == (2928, 2160) and
+            v["r_frame_rate"] == v["avg_frame_rate"] == "60/1" and
+            int(v["nb_frames"]) == count and v["color_space"] == "bt709",
+            f"Wrong clock, colour or scale on {path.name}")
+
+
+def registered(directory):
+    folder = within(outside(directory), "w18")
+    movie = within(folder, "picture.mp4")
+    info = read(within(folder, "render.json"))
+    require(not info["rehearsal"] and info["candidate"] == sha(movie) and
+            info["assignment"]["id"] == "w18" and info["assignment"]["slots"] == [FIRST, END]
+            and info["colour"] == COLOUR, "Use the complete print from the fifth colour")
+    native(movie, END-FIRST)
+    return movie, info
+
+
+def pilot_files(folder):
+    """Named half-open runs from edition.player, explicitly separate from acceptance."""
+    pieces = {}
+    for name in sorted(outside(folder).glob("[0-9]*-[0-9]*.mp4")):
+        a, b = map(int, name.stem.split("-"))
+        require(FIRST <= a < b <= END and b-a <= 24, "Wrong short run")
+        native(name, b-a)
+        for frame in range(a, b):
+            require(frame not in pieces, "Overlapping short runs")
+            pieces[frame] = (name, a)
+    require(all(f in pieces for f in range(10946, 10957)), "Missing the crossing in the pilot")
+    return pieces
+
+
+def timeline(packet):
+    data = within(packet, "timeline.csv")
+    require(sha(data) == CLOCK, "Use the original w18 exposures")
+    with data.open() as stream:
+        rows = list(csv.DictReader(stream))
+    # The first four turns run forwards. The next four run backwards.
+    # Compare a transition with its true reverse at the same fraction,
+    # without counting a two-frame exposure as a three-frame one.
+    for row in rows:
+        n = int(row["source_drawing"])
+        if not (4366 <= n <= 4426 or 4494 <= n <= 4558):
+            continue
+        start, stop = int(row["film_start"]), int(row["film_stop"])
+        yield start, n, 0, pose(n)
+        if n == 4426:
+            yield start+1, n, Fraction(1, stop-start), n
+        if n in (4426, 4558):
+            continue
+        for k in range(1, stop-start):
+            q = Fraction(k, stop-start)
+            phase = pose(n)+q if n < 4494 else pose(n)-q
+            yield start+k, n, q, phase if phase >= 4366 else phase+16
+
+
+def projection(negative, left, phase, cache):
+    """Use the negative to register each return. Never fit to the candidate."""
+    def registration(n):
+        if n not in cache:
+            key = pose(n)
+            matrix = np.eye(2, 3, dtype=np.float32)
+            if key != n:
+                score, matrix = align(contrast(negative[key]), contrast(negative[n]))
+                require(score > .76, f"Check the negative registration at {n}")
+            cache[n] = matrix
+        return cache[n]
+    a = registration(left)
+    return a if not phase else a + float(phase)*(registration(left+1)-a)
+
+
+def read_luma(path, offset, count, box):
+    """Decode small groups only. Count from the preceding exact 50 ms boundary."""
+    l, t, r, b = (SCALE*v for v in box)
+    tick, skip = divmod(offset, 3)
+    filt = f"trim=start_frame={skip},extractplanes=y,crop={r-l}:{b-t}:{l}:{t}"
+    cmd = CPU + ["-ss", f"{tick/20:.2f}", *LOCAL, path, "-map", "0:v:0", "-an",
+                 "-vf", filt, "-threads:v", "1", "-frames:v", str(count),
+                 "-fps_mode", "passthrough", "-f", "rawvideo", "pipe:1"]
+    data = sp.check_output(cmd, timeout=65)
+    return np.frombuffer(data, np.uint8).reshape(count, b-t, r-l)
+
+
+def patch(image, box, origin, camera):
+    """Resample only a local gate on the registered sixfold grid."""
+    l, t, r, b = box
+    w, h = round((r-l)*SCALE), round((b-t)*SCALE)
+    m = camera.astype(np.float64).copy()
+    m[:, 2] = (m @ [l+.5/SCALE, t+.5/SCALE, 1] - origin)*SCALE - .5
+    return cv.warpAffine(image, m, (w, h), flags=cv.WARP_INVERSE_MAP | cv.INTER_LINEAR)
+
+
+def groups(targets, pieces):
+    """Keep at most eight consecutive native crops from either print."""
+    chunk = []
+    for row in targets:
+        if chunk and (row[0]-chunk[0][0] >= 8 or pieces[chunk[0][0]] != pieces[row[0]]):
+            yield chunk
+            chunk = []
+        chunk.append(row)
+    if chunk:
+        yield chunk
+
+
+def spans(count, *, across=False):
+    def evaluate(image):
+        if across:
+            image = image.T
+        _, _, stats, _ = cv.connectedComponentsWithStats(np.uint8(image > 145), connectivity=8)
+        heights = sorted(stats[1:, cv.CC_STAT_HEIGHT].tolist(), reverse=True)
+        return heights.count(len(image)) == count, (heights[:5], len(image))
+    return evaluate
+
+
+def light(low, high):
+    def evaluate(image):
+        area = int(np.count_nonzero(image > 145))
+        return low <= area <= high, area
+    return evaluate
+
+
+def contact(a, b, minimum, maximum, *, ink=False):
+    """Follow two particular ends. A seam between them can be dark but cannot be lawn."""
+    def evaluate(image):
+        y, x = np.nonzero(image > 145)
+        if not len(x):
+            return False, "missing both ends"
+        _, labels = cv.connectedComponents(np.uint8(image > 145), connectivity=8)
+
+        def label(seed):
+            delta = (x+.5-seed[0]*SCALE)**2+(y+.5-seed[1]*SCALE)**2
+            k = delta.argmin()
+            return labels[y[k], x[k]] if delta[k] <= (SCALE*2.5)**2 else 0
+
+        p, q = label(a), label(b)
+        if not (p and q):
+            return False, "missing end"
+        if p == q:
+            return minimum == 0, "joined"
+        dist = cv.distanceTransform(np.uint8(labels != p), cv.DIST_L2, 5)
+        dist[labels != q] = np.inf
+        v, u = np.unravel_index(dist.argmin(), image.shape)
+        gap = float(dist[v, u])/SCALE
+        if not minimum <= gap <= maximum or not ink:
+            return minimum <= gap <= maximum, round(gap, 2)
+        yy, xx = np.nonzero(labels == p)
+        j = ((xx-u)**2+(yy-v)**2).argmin()
+        # Leave antialiasing at the ends. Read the intervening ink
+        # independently of the distance between the two light strokes.
+        ys = np.linspace(yy[j], v, 9)[3:6].round().astype(int)
+        xs = np.linspace(xx[j], u, 9)[3:6].round().astype(int)
+        seam = int(image[ys, xs].max())
+        return seam < 52, (round(gap, 2), seam)
+    return evaluate
+
+
+# All boxes are half open in the 488 by 360 camera. The seeds in each
+# contact gate are relative to the top left of that box. A span must
+# reach both ends in a single connected light component after coding.
+SITES = {
+    4369: [
+        ("short-middle-ray", (164, 324, 168, 341), spans(3, across=True)),
+    ],
+    4370: [
+        ("right-heel", (359, 269, 369, 278), light(950, 2200)),
+    ],
+    4370+Fraction(1, 2): [
+        ("turning-rays", (365, 265, 392, 268), spans(3)),
+    ],
+    4374: [
+        ("lifted-toes", (78, 267, 91, 280), spans(3)),
+    ],
+    4375: [
+        ("right-curl", (332, 206, 336, 210), light(80, 325)),
+        ("curl-to-cuff", (319, 196, 347, 224), contact((13, 19), (21, 8), 0, 1.5)),
+        ("right-fingers", (313, 215, 339, 218), spans(3)),
+    ],
+    4375+Fraction(1, 3): [
+        ("left-knees", (85, 236, 121, 246), spans(2)),
+    ],
+    4375+Fraction(2, 3): [
+        ("near-thigh", (237, 233, 257, 252), spans(1, across=True)),
+        ("upper-elbow", (135, 133, 192, 177), contact((18, 23), (30, 35), .55, 1.9)),
+        ("lower-wrist", (109, 173, 147, 212), contact((8, 12), (16, 20), .55, 2.5, ink=True)),
+        ("right-inside", (294, 185, 338, 225), contact((11, 15), (19, 22), 0, 1.5)),
+        ("right-outside", (294, 185, 338, 225), contact((30, 18), (36, 14), 0, 1.5)),
+    ],
+    4376: [
+        ("far-ankle", (214, 236.5, 219, 241), light(300, 765)),
+        ("below-pelvis", (200, 241, 204, 245), light(0, 6)),
+        ("upper-fingers", (166, 166, 185, 169), spans(3)),
+        ("wrist-line", (109, 169, 147, 209), contact((8, 11), (16, 17), .55, 2.5, ink=True)),
+    ],
+    4376+Fraction(1, 2): [
+        ("near-thigh-exit", (224, 231, 240, 251), spans(1, across=True)),
+    ],
+    4377: [
+        ("crossed-toe", (177, 301, 196, 321), spans(2)),
+    ],
+    4378: [
+        ("toe-fork", (197, 299, 203, 312), spans(2, across=True)),
+        ("lawn-by-toes", (171, 293.5, 175, 298), light(0, 6)),
+    ],
+    4381: [
+        ("third-shin-edge", (112, 245, 146, 263), spans(3)),
+    ],
+    4381+Fraction(1, 3): [
+        ("standing-foot", (101, 320, 140, 344), light(0, 0)),
+    ],
+    4381+Fraction(1, 2): [
+        ("standing-foot", (101, 320, 140, 344), light(0, 0)),
+    ],
+}
+
+# At 10952 the approaching hand disappears behind the shoulder.
+# The reverse half-step already uses the next photograph and shows
+# a different part of the hand. Both carry the same leg control.
+FOREARM = [("turning-forearm", (97, 152, 111, 165), spans(1))]
+
+
+EXPOSURE = {
+    10952: [
+        ("withdrawal", (134, 129, 188, 169), contact((30, 20), (44, 27), .55, 2.)),
+    ],
+    10957: FOREARM,
+    10997: FOREARM,
+    # The nearer hand has risen by the first release. The short
+    # fingertip must lift with it, clear of the descending partner.
+    11077: [("departing-finger", (275, 188, 282, 198), light(0, 0))],
+}
+
+
+def gates(frame, key):
+    return SITES.get(key, []) + EXPOSURE.get(frame, [])
+
+
+REPRODUCE = {
+    "turning-forearm": [10957, 10997],
+    "departing-finger": [11077],
+    "withdrawal": [10952],
+    "short-middle-ray": [10933],
+    "right-heel": [10936],
+    "turning-rays": [10937, 11275],
+    "curl-to-cuff": [10948],
+    "upper-elbow": [10950],
+    "lower-wrist": [10950],
+    "right-inside": [10950],
+    "right-outside": [10950],
+    "wrist-line": [10951],
+    "below-pelvis": [10951],
+    "lawn-by-toes": [10956],
+    "crossed-toe": [10953],
+    "lifted-toes": [10946],
+    "right-curl": [10948],
+    "left-knees": [10949, 10989, 11263],
+    "near-thigh": [10950, 10990, 11262],
+    "far-ankle": [10951],
+    "near-thigh-exit": [10952],
+    "toe-fork": [10956],
+    "third-shin-edge": [10963],
+}
+
+
+def check(earlier, current, pilot, packet):
+    previous, old = registered(earlier)
+    require(old["candidate"] == EARLIER, "Use the earlier w18 crown repair as the control")
+    packet = outside(packet)
+    require(read(within(packet, "packet.json"))["window"]["assignment"] == old["assignment"],
+            "Wrong w18 packet")
+    if current:
+        movie, new = registered(current)
+        require(new["program"] != old["program"] and new["candidate"] != EARLIER and
+                all(old[k] == new[k] for k in ("assignment", "before", "colour", "intervals")),
+                "Compare the repair with its actual predecessor")
+        pieces = {f: (movie, FIRST) for f in range(FIRST, END)}
+    else:
+        pieces = pilot_files(pilot)
+        print("Short runs only. Repeat on the production picture.")
+    failures = []
+    visits, prior_failures = {}, {}
+    targets = [(f, left, phase, key)
+               for f, left, phase, key in timeline(packet) if f in pieces and gates(f, key)]
+    with read_source(packet) as negative:
+        cache = {}
+        for group in groups(targets, pieces):
+            a, b = group[0][0], group[-1][0]+1
+            path, zero = pieces[a]
+            l, t, r, d = zip(*(box for f, _, _, key in group for _, box, _ in gates(f, key)))
+            box = (int(min(l))-7, int(min(t))-7, int(max(r))+7, int(max(d))+7)
+            before = read_luma(previous, a-FIRST, b-a, box)
+            after = read_luma(path, a-zero, b-a, box)
+            for f, n, phase, key in group:
+                transform = projection(negative, n, phase, cache)
+                for name, rect, test in gates(f, key):
+                    prior, now = (test(patch(data[f-a], rect, box[:2], transform))
+                                  for data in (before, after))
+                    visits.setdefault(name, []).append(f)
+                    if not prior[0]:
+                        prior_failures.setdefault(name, []).append(f)
+                    if not now[0]:
+                        failures.append((name, f, now[1]))
+                    if len(visits[name]) == 1:
+                        print(name, f, "previous", prior[1], "new", now[1])
+            del before, after
+    if current:
+        require(len(targets) == 96 and sum(map(len, visits.values())) == 169,
+                "Incomplete ring coverage")
+    for name, frames in visits.items():
+        print(name, "checked", *frames, "earlier losses", *prior_failures.get(name, ()))
+    # The same criteria have to reject the known defects on the old
+    # impression. An unrelated change of print or a missing probe fails.
+    for name, frames in REPRODUCE.items():
+        expected = [n for n in frames if n in pieces]
+        require(set(expected).issubset(prior_failures.get(name, ())),
+                f"Did not reproduce {name} at {expected}")
+    require(not failures, f"Inspect the following w18 readings {failures}")
+    print(sum(map(len, visits.values())), "readings on", len(targets), "frames")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--earlier", type=Path, required=True, help="Earlier prints folder")
+    parser.add_argument("--packet", type=Path, required=True, help="Original w18 packet")
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("--current", type=Path, help="Revised prints folder")
+    target.add_argument("--pilot", type=Path, help="Short runs named start-stop.mp4")
+    check(**vars(parser.parse_args()))

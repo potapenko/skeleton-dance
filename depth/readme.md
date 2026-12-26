@@ -208,6 +208,39 @@ needs the arc visible in the adjoining drawing above a cropped chord.
 Use its projected outline at the present phase. Keep the other knots,
 hands and joints in the pose chosen by the performers.
 
+#### Follow the four dancers through the turn
+
+The [circle](retakes/w18.hpp) uses sixteen drawings for four places.
+The performers change places on each quarter turn. Follow an individual
+from hip to knee, ankle and toes. On the raised foot the tips turn with
+their ankle even where the measured ends change order. At the central
+crossing the rear ankle shares part of an outline with the near thigh.
+Move the two sides of the thigh with its knee. Expose only the returning
+wedge of the ankle below the pelvis. Inspect the dark gap above the lawn.
+
+Follow the upper clasp through the nearer arm. The three finger ends
+emerge together. Keep the ink at the lower wrist and the small curl on
+the opposite side. On the release the rising hand carries its own end
+while its partner drops. Compare the reverse visits at their measured
+fractions. Their exposure lengths can differ.
+
+Set `RING_PACKET` to the original w18 assignment and `ROUND_CROWNS`
+to the previous registered depth prints, including the corrected jump.
+Run the [turn comparison](check-feet-18.py) on both complete prints.
+
+```sh
+check_depth_picture depth/check-feet-18.py --packet "$RING_PACKET" \
+  --earlier "$ROUND_CROWNS" --current "$R/prints"
+```
+
+This compares 169 readings on 96 frames. Check the same seams, tips
+and toes on the decoded film, especially 10949–10957, 10963–10965,
+11074, 11077, 11248 and 11262–11263. Keep the first jump comparisons
+on their original pair. Repeat the aperture and [local checks](../films/skeleton-dance/windows/w18/readme.md#local-checks)
+on the new print with both neighbours.
+
+#### Check the lit stone behind the figure
+
 At the ring the [reclining tablet](retakes/tablet.hpp) has a bright
 bevel behind the thumb, head and elbow. Restore that surface on the roll
 at each of its returns. The dark inset and the toe of the pedestal remain
