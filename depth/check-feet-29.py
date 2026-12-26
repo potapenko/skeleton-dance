@@ -286,6 +286,182 @@ def evaluate(path, origin, count, offsets, start, stop, *, earlier=False):
     return failures
 
 
+# Each key gives one photographed pose or its departing half-step.
+# The numbers are in the 488 by 360 camera. Test the shared length
+# of the crests, then the two longer ones where the third has ended.
+FLIGHT_SPANS = {
+    18956: ((400, 176, 447, 199, 2), (458, 274, 474, 295, 3)),
+    18960: ((451, 248, 470, 269, 3), (475, 244, 488, 255, 2)),
+    18961: ((438, 216, 460, 237, 2), (463, 218, 487, 232, 3)),
+    18965: ((431, 191, 452, 211, 2), (455, 193, 478, 207, 3)),
+    18966: ((424, 164, 446, 187, 3), (450, 171, 472, 191, 3)),
+    18970: ((414, 146, 437, 164, 3), (439, 150, 465, 168, 3)),
+    18971: ((412, 115, 435, 132, 2), (436, 127, 458, 141, 3)),
+    18975: ((402, 95, 427, 112, 2), (428, 107, 449, 120, 3)),
+    18976: ((381, 72, 410, 90, 3), (410, 80, 438, 97, 3)),
+    18980: ((368, 54, 397, 70, 3), (380, 72, 397, 74, 2), (398, 62, 424, 77, 3)),
+    18981: ((349, 36, 378, 43, 3), (378, 39, 413, 53, 2)),
+    18985: ((320, 24, 353, 29, 3), (354, 26, 388, 36, 2)),
+}
+
+SOURCE_ROWS = (
+    (7575, 185, (412, 431), (420,)),
+    (7575, 282, (461, 466, 470), (464, 468)),
+    (7577, 222, (445, 450), (448,)),
+    (7577, 224, (468, 473, 479), (470, 476)),
+    (7579, 178, (432, 437, 441), (434, 439)),
+    (7579, 178, (455, 459, 465), (457, 462)),
+    (7581, 126, (424, 429), (426,)),
+    (7581, 130, (441, 445, 450), (443, 448)),
+    (7583, 81, (393, 399, 405), (396, 403)),
+    (7583, 81, (414, 420, 425), (417, 423)),
+    (7585, 38, (357, 363, 371), (360, 367)),
+    (7585, 41, (383, 397), (389,)),
+)
+
+
+def release_photos(packet):
+    # The packet includes twelve earlier drawings. Read the actual
+    # exposure index, not a local frame number of the final movie.
+    with within(packet, "timeline.csv").open() as source:
+        rows = {int(q["source_drawing"]): q for q in csv.DictReader(source)}
+    start = int(rows[7575]["clip_drawing"])
+    require(all(int(rows[n]["film_start"]) == STOP + 5*j
+                and int(rows[n+1]["film_start"]) == STOP + 5*j+3
+                for j, n in enumerate(range(7575, 7587, 2)))
+            and int(rows[7587]["film_start"]) == 18986, "Different release cadence")
+    command = CPU + LOCAL + [within(packet, "original.mkv"), "-map", "0:v:0", "-an",
+        "-vf", f"trim=start_frame={start}:end_frame={start+12},format=gray",
+        "-fps_mode", "passthrough", "-threads:v", "1", "-f", "rawvideo", "pipe:1"]
+    raw = sp.check_output(command, timeout=40)
+    pictures = dict(enumerate(np.frombuffer(raw, "u1").reshape(12, 360, 488), 7575))
+    # Read each return on the other side of the moving tree or fence.
+    # The weak second line over the hook has less light than its mate.
+    for n, y, crests, troughs in SOURCE_ROWS:
+        for code in (n, n+1):
+            row = pictures[code][y].astype(int)
+            for x, a, b in zip(troughs, crests, crests[1:]):
+                require(min(row[a], row[b]) >= row[x]+35,
+                        f"Check the negative at {code}, column {x}, row {y}")
+    for n in (7577, 7578):
+        require(int(pictures[n][242:247, 456:460].min()) < 45,
+                f"Missing the short ink hook on {n}")
+
+
+def flight_views(path):
+    # Both comparison inputs have already passed the stream and clock
+    # checks. Decode the two complete blocks in presentation order.
+    command = CPU + ["-ss", "14"] + LOCAL + [path, "-an", "-map", "0:v:0",
+        "-vf", "extractplanes=y", "-frames:v", "38", "-fps_mode", "passthrough",
+        "-threads:v", "1", "-f", "rawvideo", "pipe:1"]
+    with sp.Popen(command, stdout=sp.PIPE) as proc:
+        try:
+            for frame in range(18951, 18989):
+                data = proc.stdout.read(2928*2160)
+                require(len(data) == 2928*2160, f"Missing flight frame {frame}")
+                yield frame, np.frombuffer(data, "u1").reshape(2160, 2928)
+            require(not proc.stdout.read(1) and proc.wait(timeout=15) == 0,
+                    "Incomplete flight decode")
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+                proc.wait(timeout=5)
+
+
+def check_flight(first, last):
+    # Follow both the cast and the objects moving behind it. At 18971
+    # a piece of the fence used to ride above the moving rail.
+    ground = {18956: ((420, 185), (425, 191), (476, 276)),
+              18960: ((472, 248),), 18961: ((398, 134),),
+              18966: ((389, 97), (413, 168)), 18971: ((402, 122), (426, 104)),
+              18981: ((277, 7),)}
+    returns = {18976: (393, 81), 18981: (312, 30)}
+    bookends = {}
+    for earlier, path in ((True, first), (False, last)):
+        failures = []
+        observations = 0
+        for n, line in flight_views(path):
+            if n < STOP or n >= 18986:
+                if earlier:
+                    bookends[n] = line
+                else:
+                    delta = cv.absdiff(bookends[n], line)
+                    require(float(delta.mean()) < 1 and float((delta > 18).mean()) < .005,
+                            f"Moved the support or the held splice at {n}")
+                continue
+            first_of_pair = n - (n-STOP) % 5
+            key = n if n == first_of_pair+4 else first_of_pair
+            for x, y, r, b, count in FLIGHT_SPANS[key]:
+                found = spanning(line[y*6:b*6, x*6:r*6], -count)
+                observations += 1
+                if count != found:
+                    failures.append((n, x, count, found))
+
+            for x, y in ground.get(n, ()):
+                value = float(line[y*6+1:y*6+5, x*6+1:x*6+5].mean())
+                require(value > 165 if earlier else value < 145,
+                        f"Check the open ground or the fence on {n} at {x}, {y}")
+            if n in returns:
+                x, y = returns[n]
+                value = float(line[y*6+1:y*6+5, x*6+1:x*6+5].mean())
+                require(value < 105 if earlier else value > 155,
+                        f"Check the returning foot at {n}, {x}, {y}")
+
+            if n == 18960:
+                # The far heel is clipped here. The long inner end
+                # has swung free and must stay separated from it.
+                side = int((line[207*6:266*6, -6:] > 145).any(axis=1).sum())
+                print(n, "far heel at the right edge", side)
+                require(side == 0 if earlier else side >= 12*6,
+                        "The closing edge followed the ankle")
+            if 18961 <= n <= 18965:
+                x, y = (448, 216) if n == 18965 else (456, 241)
+                hook = line[y*6:(y+6)*6, x*6:(x+4)*6]
+                require(int((hook < 52).sum()) >= 45 and float(hook.max()) < 145,
+                        f"Lost the short ink hook or continued the light past it at {n}")
+        print("First" if earlier else "Revised", observations, "flight sections,",
+              len(failures), "failures")
+        require(observations == 61, "Missing flight observations")
+        if earlier:
+            missed = {(n, x) for n, x, count, found in failures}
+            required = {(18956, 400), (18960, 475), (18961, 438), (18966, 424),
+                        (18971, 436), (18976, 381), (18976, 410), (18980, 368)}
+            require(required <= missed, f"Missing flight counterexamples {required - missed}")
+        else:
+            require(not failures, f"Read the airborne toes and shins again {failures}")
+
+
+def flight_pair(first, record, root, offsets):
+    # The negative control is the actual gallop print. Its original
+    # packet comparison above remains against the second screening.
+    require(record["candidate"] == "c397abcc9893e27171f6744a48766d28f97bd0fd80eab47cae689bbd88d74fbc"
+            and record["program"] == "82664fc18b21eeefdaa4828b559e4398f2727be624e73b37712ba4fec366712c",
+            "Use the registered gallop and push-off for the first comparison")
+    last, after = registered(outside(root))
+    require(after["program"] != record["program"] and after["candidate"] != record["candidate"]
+            and all(after[k] == record[k] for k in
+                    ("before", "colour", "assignment", "intervals", "block")),
+            "Use the same source, timing, colour and production settings for the flight")
+
+    # Between those two prints the contact can only affect the final
+    # two coding groups. The last three frames within the second group
+    # share a drawing with w30 and are read separately after decoding.
+    stable = [n-18111 for a, b in after["intervals"] if b <= STOP
+              for n in range(a, b)]
+    require(len(stable) == 840, "Unexpected flight coding boundaries")
+    old, new = [sorted(packets(movie, "v:0"), key=lambda p: int(p["pts"]))
+                for movie in (first, last)]
+    require(len(old) == len(new) == 878, "Missing packets in the flight comparison")
+    for n in stable:
+        require(old[n]["data_hash"] == new[n]["data_hash"],
+                f"Changed a protected packet before the flight at {18111+n}")
+    print(len(stable), "unchanged packets before the two flight groups")
+    errors = evaluate(last, 18111, 878, offsets, FIRST, STOP)
+    require(not errors, f"Gallop or push-off changed on the flight print {errors[:5]}")
+    check_flight(first, last)
+    print("Registered flight", after["candidate"])
+
+
 def main(args):
     earlier, before = registered(outside(args.earlier))
     require(before["candidate"] == EARLIER and before["program"] == PROGRAM
@@ -318,6 +494,10 @@ def main(args):
     for case in errors[:20]:
         print("inspect", *case)
     require(not errors, "Broken shaft, filled gap or missing tip")
+    if args.flight:
+        require(args.current, "The flight needs the complete first gallop print")
+        release_photos(outside(args.packet))
+        flight_pair(trial, now, args.flight, offsets)
     print("W29 measurements complete")
 
 
@@ -325,9 +505,10 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--earlier", type=Path, required=True, help="Previous prints root")
     p.add_argument("--packet", type=Path, required=True, help="Original w29 packet")
+    p.add_argument("--flight", type=Path,
+                   help="Additional print including the airborne feet, following --current")
     group = p.add_mutually_exclusive_group(required=True)
     group.add_argument("--current", type=Path, help="Revised prints root")
     group.add_argument("--sample", type=Path, nargs=2, metavar=("GALLOP", "PUSH"),
                        help="Native pilot clips [18801, 18821) and [18931, 18956)")
     main(p.parse_args())
-

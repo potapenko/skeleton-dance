@@ -376,6 +376,35 @@ For the unlit study compile the inspection player with
 for the isolated rail comparison. Recheck the actual cut from w28
 and the held chest and first moving profile in w30.
 
+#### Follow both feet into the dive
+
+After the last push, the grass, tree and fence cross the space
+between the trailing legs. The far heel meets the right edge at
+18960. Its inner toe can turn independently of that edge. Keep the
+short hook of ink at the end of the dimmer foot on 18961–18965.
+The two visible ridges on that foot and three on its neighbour
+change order and length as the feet swing up. Follow the low rail
+on 18971 through the opening behind the heels. On 18980 the shortest
+of the three lines ends above the other two. The folded foot passes
+behind a continuous horizontal bone on the last turn.
+
+Keep `GALLOP` on the complete first correction at `37bb2a0`.
+Set `FLIGHT` to the new prints directory. The two comparisons share
+the same signed drawing, colour, calibration and exposure table.
+
+```sh
+check_depth_picture depth/check-feet-29.py --packet "$RUN_HOME" \
+  --earlier "$SECOND_SCREEN" --current "$GALLOP" --flight "$FLIGHT"
+```
+
+The first comparison still protects 662 packets against the earlier
+screening. The second protects 840 against the gallop print and repeats
+the 340 sections on the new picture. The flight contributes 61 sections
+on 30 frames. Read both original exposures of each position. Include the
+half-step before the feet change order and keep the three held pictures
+at 18986–18988 with the incoming drawing. Compare the actual join, the
+unlit shapes, the separate set and the decoded neighbours at both sizes.
+
 #### The inside of the cage and the closing grave
 
 The [inside of the cage](retakes/rib-shadow.hpp) travels with the

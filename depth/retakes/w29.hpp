@@ -604,9 +604,122 @@ class Gallop {
         lift({0,10,11,13,14,15,16,18,20});
         taper({448.1,324.4,.59},{438.8,325.3,.62},{429.4,327.4,.42});
     }
+    void trailAtRight(bool returning){
+        // 7575–76. The second knee is higher than the first. Remove
+        // the false light between the shins and beside the heel.
+        // The same field moves past both openings.
+        clearInk(400,154,482,294);
+        lift({0,1,2,3,4,5,6,7,8,9,10,11,12,17,20,25});
+
+        // Two heel plates, a low crosspiece, then three nearly
+        // vertical crests. The last one curls back into the middle.
+        joint({{462.6,241.9},{461.1,243.3},{461.9,249.1},{463.4,252.3},
+               {465.4,252.1},{466.3,249.9},{465.5,244.5},{464.2,242.3}});
+        joint({{461.8,253.5},{461.3,257.5},{461.9,263.},{464.2,262.4},
+               {468.7,263.8},{469.,260.6},{467.8,257.5},{464.8,254.7}});
+        joint({{460.,266.},{459.4,268.8},{462.2,270.1},{469.8,270.5},
+               {471.,269.6},{470.1,265.2},{467.4,265.9},{462.4,265.}});
+        taper({461.9,272.,1.45},{462.2,284.,1.6},{463.,296.2,1.16});
+        taper({466.1,272.5,1.1},{466.6,285.2,1.08},{466.,298.7,1.1});
+        taper({470.1,271.6,1.1},{470.8,285.1,1.54},{468.4,298.9,.94});
+
+        // The edge cuts the second heel and its shorter outer mark.
+        // The part beyond the photographed boundary is unresolved.
+        joint({{482.9,235.3},{480.3,238.8},{482.9,242.5},{483.4,248.3},
+               {488.,248.},{488.,241.8},{485.9,237.6}});
+        joint({{483.2,249.8},{481.8,254.5},{481.5,257.6},{488.,257.},
+               {488.,251.6},{486.1,250.4}});
+        joint({{481.6,259.6},{480.7,262.6},{481.6,265.8},{488.,266.},
+               {488.,260.4},{485.9,260.0}});
+        // The second ridge comes into view on the half-step. Use
+        // the width of the entering toe on 7577 and let the exposed
+        // toe swing free. Stretching the first one to the gate would
+        // close the ink channel before the next drawing.
+        if(returning){
+            taper({483.6,267.8,1.04},{485.3,282.,1.36},{487.7,291.1,.72});
+            joint({{486.8,267.8},{488.,276.},{489.4,284.3},{491.2,293.},
+                   {493.5,294.1},{494.,289.6},{492.2,281.2},{491.1,271.},
+                   {489.4,267.8}});
+            return;
+        }
+        joint({{482.2,267.8},{482.5,273.9},{484.,284.},{485.5,289.8},
+               {488.,292.3},{488.,287.6},{486.6,279.4},{484.6,268.8}});
+        joint({{486.5,267.9},{487.,273.7},{488.,277.},{488.,267.8}});
+    }
+    void turnDown(){
+        // 7577–78. The exposed stone slides behind the legs. The
+        // dimmer of the two near lines stops above a black hook.
+        // Keep the hook and the strip of original ink inside the foot.
+        clearInk(378,108,476,240);
+        lift({0,1,2,3,5,6,7,9,18,23});
+        joint({{442.7,184.5},{441.1,186.4},{443.,193.5},{442.5,201.6},
+               {444.9,204.1},{448.2,205.6},{448.,202.8},{445.1,200.8},
+               {446.,193.8},{444.2,187.}});
+        joint({{440.6,206.6},{441.5,211.5},{445.,213.2},{449.3,211.7},
+               {449.8,207.6},{448.7,206.6},{446.5,208.6},{443.2,207.9}});
+        taper({443.9,214.5,1.04},{447.1,227.,1.01},{449.5,239.4,.45});
+        taper({449.,213.5,1.4},{452.2,225.9,.42},{455.3,238.9,.32});
+
+        // The pale link crossing the far instep belongs to the ankle.
+        // At its outer end the light turns down into three uneven tips.
+        joint({{465.,211.5},{466.2,214.1},{469.5,214.4},{474.7,212.1},
+               {477.1,210.6},{475.,205.9},{473.3,206.1},{471.,208.7}});
+        taper({466.8,215.7,.81},{469.,225.3,.92},{470.5,235.2,.41});
+        taper({472.2,215.4,1.73},{474.5,229.,1.92},{477.5,241.1,1.43});
+        taper({476.7,213.2,1.25},{480.7,226.5,2.24},{481.3,240.,1.41});
+    }
+    void passTheTree(){
+        // 7579–80. The tree passes through the opening. It must not
+        // form a black web between the ankles, or a third leg above.
+        clearInk(360,72,462,198);
+        lift({5,7,8,9,13,21,26,28,34,43,68});
+        mend(20,17,38,{{460.,167.5},{462.,167.3}});
+        taper({429.2,162.9,1.53},{432.3,177.3,1.7},{437.2,190.4,1.08});
+        taper({433.8,161.1,1.05},{437.,176.6,1.14},{440.2,190.2,1.22});
+        taper({436.1,158.2,1.04},{441.,174.4,1.34},{442.4,188.7,.82});
+        taper({453.9,168.5,.87},{455.6,181.1,.87},{459.,193.,.72});
+        taper({458.,168.6,1.11},{460.3,182.1,1.24},{463.3,195.5,1.03});
+        taper({462.6,169.2,1.43},{466.4,181.8,2.03},{467.8,193.3,1.6});
+    }
+    void clearTheRail(){
+        // 7581–82. The short bright bar at the left of the toes
+        // remains on the rail. The two visible lines below the first
+        // ankle differ in length. The other foot still shows three.
+        clearInk(353,41,458,163);
+        lift({19,20,23,24,26,28,32,33,34,42,43,47,48,54});
+        taper({415.8,114.8,.54},{423.7,126.7,1.79},{431.,141.9,.83});
+        taper({419.9,110.7,.74},{426.7,122.,1.22},{431.8,134.3,.51});
+        joint({{436.6,114.1},{436.7,117.3},{438.6,120.3},{441.8,121.},
+               {444.7,121.5},{447.3,121.3},{448.3,119.5},{447.,117.2},
+               {444.6,116.},{441.9,115.5},{438.6,114.1}});
+        taper({439.6,122.6,1.21},{444.8,135.7,1.08},{448.1,143.2,.58});
+        taper({443.6,123.,.54},{449.,137.1,1.16},{454.4,152.4,.98});
+        taper({448.4,122.4,.95},{453.,135.,1.84},{456.9,144.9,.85});
+    }
+    void crossInAir(){
+        // 7583–84. The near shin crosses the heel. Both groups
+        // fan out below it, but the inner group ends much sooner.
+        clearInk(305,8,422,96);
+        lift({44,46,51,53,72,82});
+        joint({{381.3,66.2},{383.5,68.7},{387.2,68.4},{391.4,68.1},
+               {395.6,67.9},{393.1,65.7},{387.7,64.3},{383.4,65.}});
+        taper({385.7,69.7,1.14},{394.,81.1,1.28},{403.4,95.2,1.15});
+        taper({391.6,70.,1.47},{399.8,81.5,2.28},{407.2,94.5,1.69});
+        taper({396.8,69.4,1.04},{405.1,81.,1.27},{409.1,91.4,.74});
+        taper({411.9,78.9,1.4},{419.9,89.5,1.7},{428.,104.3,1.61});
+        taper({416.5,76.2,1.3},{424.8,88.3,1.58},{432.2,103.3,1.51});
+        taper({419.3,70.1,1.44},{428.1,84.7,1.52},{436.,99.4,.91});
+    }
+    void foldBehind(){
+        // 7585–86. Only the horizontal shaft is visible across
+        // the folded toes. Keep the original contours at both ends.
+        clearInk(274,5,388,49);
+        lift({119});
+        mend(121,21,31,{{308.7,32.9},{315.5,32.1},{319.3,30.2}});
+    }
 public:
     explicit Gallop(Pose& drawing):pose(drawing),bones(pose.bone){}
-    void restore(){
+    void restore(bool returning){
         switch(pose.key){
             case 7497: firstStride();break;
             case 7498: passingHeel();break;
@@ -624,6 +737,12 @@ public:
             case 7571: foldFront();break;
             case 7572: bendToSpring();break;
             case 7573: spring();break;
+            case 7575: trailAtRight(returning);break;
+            case 7577: turnDown();break;
+            case 7579: passTheTree();break;
+            case 7581: clearTheRail();break;
+            case 7583: crossInAir();break;
+            case 7585: foldBehind();break;
         }
     }
 };
@@ -644,6 +763,7 @@ class Passing {
     }
     Point project(Point p)const{
         Point q=body.point(p);
+        if(exposed && combined.key==7575 && p.y>=267.)return q;
         return exposed?frame.expose(p,q+shift())-shift():q;
     }
     void receive(const Book& score,Cue cue){
@@ -675,14 +795,23 @@ public:
         const int pose=body.key().key;
         bool cycle=pose>=7497 && pose<=7504;
         bool push=pose>=7566 && pose<=7573;
-        if(n>=7497 && n<7575 && (cycle||push)){
+        bool flight=n>=7575 && n<7587 && pose>=7575 && pose<7587;
+        if((n>=7497 && n<7575 && (cycle||push)) || flight){
             striding=true;
             combined=body.key();
-            Gallop(combined).restore();
-            return;
+            Gallop(combined).restore(n==7576 && cue.step!=0);
+            if(!flight)return;
         }
         if(!cue.step || book.pose(n).key==book.pose(n+1).key)return;
         bool crossing=n>=7341 && n<7392;
+        // The far heel is closed by the right gate on the last
+        // half-step before the toes swing entirely into view.
+        if(flight && pose==7575){
+            exposed=true;
+            for(const auto& curve:combined.bone)
+                frame.observe(curve.knots,Aperture::Right,.18,1.8,5.);
+            return;
+        }
         bool leap=n>=7581 && n<7587;
         if(!crossing && !leap)return;
         exposed=true;
@@ -715,4 +844,3 @@ public:
 #include "../../films/skeleton-dance/windows/w29/program.hpp"
 #undef Handoff
 #undef Gesture
-
