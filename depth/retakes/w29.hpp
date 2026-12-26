@@ -1,6 +1,7 @@
 #pragma once
 #include "cropped-path.hpp"
 #include "rib-shadow.hpp"
+#include "shared-step.hpp"
 #include "../../films/skeleton-dance/windows/w29/book.hpp"
 #include "../../films/skeleton-dance/windows/w29/handoff.hpp"
 
@@ -9,7 +10,13 @@ struct HeldChest : Handoff {
     using Handoff::Handoff;
     void stack(const Lines& body){
         relief::ribShadow(*this,7588,[](Point p){return p;},outline());
-        Handoff::stack(body);
+        relief::StepPaths loops;
+        for(const auto& curve:body)loops.push_back(curve.knots);
+        relief::sharedStep(loops);
+        Lines corrected;
+        for(auto& loop:loops)
+            if(!loop.empty())corrected.push_back({0,false,std::move(loop)});
+        Handoff::stack(corrected);
     }
 };
 

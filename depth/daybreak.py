@@ -17,6 +17,7 @@ def inputs(header, plan, calibration):
     return dict(driver=sha(Path(__file__)), performance=sha(header),
                 neighbour=plan.fingerprint(unit, projection=True), books=books,
                 aperture=sha(header.with_name("cropped-path.hpp")),
+                shared_step=sha(header.with_name("shared-step.hpp")),
                 chest=sha(header.with_name("rib-shadow.hpp")), fence=sha(RAIL))
 
 

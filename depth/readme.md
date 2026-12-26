@@ -457,6 +457,43 @@ half-step before the feet change order and keep the three held pictures
 at 18986–18988 with the incoming drawing. Compare the actual join, the
 unlit shapes, the separate set and the decoded neighbours at both sizes.
 
+#### The shared step over the top of the frame
+
+On 7587 and 7588 the same drawing passes from the run to the descent.
+The two books contain the same 78 paths. The [shared step](retakes/shared-step.hpp)
+finishes the visible parts in those drawing coordinates before either
+player applies the stage light. Its identity belongs to w29 and w30.
+The two photographed exposures show three lights across the hanging
+foot at y48 and three through x358. At x361 the shortest has already
+ended. Follow the diagonal from the raised ankle, the narrow dark
+spaces and the lower group of three, including its unequal lengths.
+At the upper aperture check where the oblique bone actually touches
+the frame. A moving cut on that bone would leave a strip of sky.
+
+Keep 18986–18989 together. At 18990 the far leg continues up as the
+body drops. The crossing foot turns through a smaller angle. Read
+18991 against the next drawing and check the hand, ribs and grave
+through the descent. The thin shafts must survive the length of the
+movement as well as a section across their ends.
+
+Keep `FLIGHT` on the run at `740d7fd` and `SECOND_SCREEN` on the
+complete screening at `d4caeb8`. The original flight and fall checks
+protect different sides of the hold. Repeat those checks on their
+matched pairs, then pass the new print directory as `SHARED` to the
+[join comparison](check-shared-step.py). The remaining names below
+are defined in the closing grave section.
+
+```sh
+check_depth_picture depth/check-shared-step.py --packet "$LAST_BONE" \
+  --run "$FLIGHT" --dive "$SECOND_SCREEN" --current "$SHARED" \
+  --screen "$FIRST_SCREEN" --lit "$LIT_ROLL" --cover "$FIRST_RETURN"
+```
+
+Compare every packet before the three outgoing positions and from
+19013 on. In the first group of the descent, check the decoded body
+outside the upper motion and the whole image from 18991. Repeat the
+earlier hand, fixed rail, rib and cover readings on this print.
+
 #### The inside of the cage and the closing grave
 
 The [inside of the cage](retakes/rib-shadow.hpp) travels with the
@@ -559,7 +596,7 @@ check_depth_picture depth/check-strokes.py --earlier "$LIT_ROLL" \
   --before-cover "$FIRST_RETURN" --current "$FIRST_SCREEN"
 check_depth_picture depth/check-fall.py --packet "$LAST_BONE" \
   --lit "$LIT_ROLL" --before-cover "$FIRST_RETURN" \
-  --earlier "$FIRST_SCREEN" --current "$R/prints"
+  --earlier "$FIRST_SCREEN" --current "$SECOND_SCREEN"
 ```
 
 Retain the [last stroke](../films/skeleton-dance/windows/w28/readme.md),

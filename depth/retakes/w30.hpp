@@ -2,6 +2,7 @@
 #include "clock.hpp"
 #include "cropped-path.hpp"
 #include "rib-shadow.hpp"
+#include "shared-step.hpp"
 #include "../../films/skeleton-dance/windows/w30/profiles.hpp"
 #include "../../films/skeleton-dance/windows/w30/stride.hpp"
 #include "../../films/skeleton-dance/windows/w30/title.hpp"
@@ -333,25 +334,48 @@ inline Point turningHand(const Cue& cue,int pose,Place move,Point p){
     return mix(q,p+travel,weight);
 }
 
+// At the first release the body drops while the far foot still
+// rises. Its bend is at (276,24) on the common drawing and (241,23)
+// at the next exposure. The crossing joint below follows the shorter
+// turn towards the three tips visible on 7589.
+inline Point releasingStep(Point p,Point body,double phase){
+    if(!phase || p.x<217. || p.y>56.)return body;
+    auto pivot=[&](Point from,Point to,double angle){
+        Point v=p-from;
+        double c=std::cos(phase*angle),s=std::sin(phase*angle);
+        return mix(from,to,phase)+Point{c*v.x-s*v.y,s*v.x+c*v.y};
+    };
+    Point ankle=pivot({227.6,30.5},{211.2,34.4},-.51);
+    Point q=mix(body,ankle,range(p.x,217.,227.)*range(p.y,11.,29.));
+    Point bend=pivot({276.,24.},{241.,23.},-.53*range(p.x,274.,297.));
+    double high=range(p.x,228.,260.)*(1.-range(p.y,29.,34.));
+    return mix(q,bend,high);
+}
+
 struct Descent : Drawings {
     using Drawings::trace;
     template<class Position>
     void fallingPaths(const Cue& cue,FallingInk& pen,int id,Position position)const{
-        auto move=[&](Point p){return turningHand(cue,id,position,p);};
+        auto move=[&](Point p){
+            Point q=turningHand(cue,id,position,p);
+            return id==7588?releasingStep(p,q,cue.phase()):q;
+        };
         relief::ribShadow(pen,id,move,pen.inkColour());
+        relief::StepPaths held;
+        if(id==7588){held=(*this)[id];relief::sharedStep(held);}
+        const auto& paths=id==7588?held:(*this)[id];
         relief::CroppedPath frame;
         if(id==7588 || id==7589 || id==7591)
-            for(const auto& path:(*this)[id])
+            for(const auto& path:paths)
                 frame.observe(path,relief::CroppedPath::Top,.13,1.8,id==7588?17.:38.);
-        if((id>=7589 && id<=7611) || id==17767){
+        if((id>=7588 && id<=7611) || id==17767){
             auto inside=[&](Point p){return frame.expose(p,move(p));};
-            pen.strands(id,inside);
+            if(id!=7588)pen.strands(id,inside);
             // Apply the same tangent and wrapping as the signed book.
             // Keep each entire counter with its surrounding shape.
-            const auto& paths=(*this)[id];
             Ring path;
             for(std::size_t j=0;j<paths.size();++j){
-                if(detached(id,j))continue;
+                if(paths[j].empty() || detached(id,j))continue;
                 path.clear();
                 const auto& ink=paths[j];
                 for(std::size_t k=0;k<ink.size();++k){
