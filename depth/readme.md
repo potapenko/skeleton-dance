@@ -196,6 +196,178 @@ The fade under the dancers and the change of light at dawn belong to
 the final projection. Check the actual dark interval, its first return
 and the changing light on a stationary morning support in the print.
 
+### Preserve the aperture during motion
+
+A cut made by the camera does not belong to a limb. In an in-between,
+the [frame edge](retakes/frame-edge.hpp) identifies straight runs on the
+photographed border, keeps their motion along the border and allows the
+body to leave the picture. An ordinary curved end must clear the border
+on its original trajectory. Apply this to the solo, high steps, side
+exits and repeated reversals of the balancing pair. The [four-way leap](retakes/w18.hpp)
+needs the arc visible in the adjoining drawing above a cropped chord.
+Use its projected outline at the present phase. Keep the other knots,
+hands and joints in the pose chosen by the performers.
+
+At the ring the [reclining tablet](retakes/tablet.hpp) has a bright
+bevel behind the thumb, head and elbow. Restore that surface on the roll
+at each of its returns. The dark inset and the toe of the pedestal remain
+distinct. The near tree overlaps the far eye on the march. Check both
+the eye and the opening of sky. The [material pass](retakes/performer-light.hpp)
+uses real actor coverage to protect the landing head, the two rims of a
+toe and the ankle crossing. It leaves the openings on the set.
+
+Keep the earlier cropped depth movies in `FIRST_EDGES`. Compare the
+actual prints at full height and on the camera grid. The original tests
+for the contact and the landing light remain in force.
+
+```sh
+for ID in w11 w18 w19 w20 w21
+do
+  check_depth_picture depth/check-aperture.py "$ID" --earlier "$FIRST_EDGES" \
+    --current "$R/prints"
+done
+```
+
+Also run the [registered replay](../docs/editorial.md#recheck-the-actual-projection)
+on each earlier failure and its revision. Use the same measured levels.
+Inspect every reported edge on the real negative and projection. A
+closing hand can have a visible, moving edge. An amputated shape that
+returns inside the picture with a flat end is a failure.
+
+### Read the exposed profile
+
+On the return at 10869 the width of the original cut is a poor
+estimate of the full crown. Join each neighbouring arc at its two
+exposed temples. Follow the actual shape down to the sockets.
+The [aperture check](check-aperture.py) reads the width three camera
+units below the four individual crests against 10868 and 10870.
+On the first return the domes narrowed to steep points. When comparing
+against that return, the check also requires every packet outside
+10869 to match.
+
+In [the high steps](retakes/w19.hpp) a sharp end of the upper cut
+can introduce a corner at the temple. Distribute the change in
+velocity along the outline. Height alone can select part of the eye
+inside that outline. A separate check protects the unbroken sky
+beside the right head on 4600. In [the acrobats](retakes/w20.hpp)
+the original unlit study still draws the moved closure. Check the
+first movie with its own study, expose the mismatch against the
+repaired movie, then compile the study with the same aperture as
+the new movie. [The balance check](check-balance.py) uses the
+performer's original point, wrist and movement tests in all three
+comparisons. Inspect any remaining mismatch on the actual picture.
+
+Use the first solo correction in `TEMPLE`, the earlier short crowns
+in `NARROW`, the first high-step correction in `STEPS` and the w20
+reference packet in `BALANCE`. These earlier depth registers remain
+separate from the colour pass. On 6467 the top used to meet the
+frame, but a recess developed just inside it. Check the side against
+its own chord and protect the socket below.
+
+```sh
+check_depth_picture depth/check-exits.py w11 --earlier "$TEMPLE" --current "$R/prints"
+check_depth_picture depth/check-aperture.py w18 --earlier "$FIRST_EDGES" \
+  --current "$R/prints" --pointed "$NARROW"
+check_depth_picture depth/check-exits.py w19 --earlier "$STEPS" --current "$R/prints"
+check_depth_picture depth/check-balance.py --source "$SOURCE" --calibration "$CALIBRATION" \
+  --packet "$BALANCE" --earlier "$FIRST_EDGES" --current "$R/prints"
+```
+
+### The laugh and the turn under the bow
+
+On the two approaches and withdrawals in [the laugh](retakes/w24.hpp),
+the crown crosses the upper border at an angle. Carry both sides
+through the first row along their measured tangents. At a change of
+drawing, compare the two projected sides at the same height before
+joining the visible temples. Keep the light field, sockets and teeth
+on their original registrations. The [laugh check](check-laugh.py)
+compares both sides on twelve photographs and their intermediate
+positions. For the compression test, the uncompressed reference
+includes the same air and night lighting as the movie. The marks
+test still reads the unlit shapes.
+
+On [the bow](retakes/w25.hpp) the light behind the two front paws is
+fixed to the grass. One dark point turns down from the rear pad below
+the pale claw on drawing 6299. The pad rolls behind the other leg.
+Carry the point on the pad's own curve until the overlap hides it.
+The [paw check](check-paw.py) follows both tips, replays the four
+original isolation sweeps and checks the unchanged encoder blocks.
+
+Use the earlier depth register with the broad dome and the rounded
+pad in `BEFORE_TURN`, the original w24 artist study in `LAUGH`, its
+assigned first colour movie in `FIRST_LAUGH` and the w25 packet in
+`BOW`. Also run the original [laugh](../films/skeleton-dance/windows/w24/readme.md)
+and [bow](../films/skeleton-dance/windows/w25/readme.md) controls.
+
+```sh
+check_depth_picture depth/check-laugh.py --source "$SOURCE" --calibration "$CALIBRATION" \
+  --earlier "$BEFORE_TURN" --prints "$R/prints" --study "$LAUGH" --baseline "$FIRST_LAUGH"
+check_depth_picture depth/check-paw.py --source "$SOURCE" --calibration "$CALIBRATION" \
+  --earlier "$BEFORE_TURN" --current "$R/prints" --packet "$BOW"
+```
+
+### The lift and the last run
+
+The [last lift](retakes/w28.hpp) crops the pelvis and upper ribs.
+The next pose shows the tips of the releasing hand. Keep their
+freedom to turn. The head should clear the top before the ribs. Follow
+its side tangents as the dome comes into view. The [open hands](retakes/open-hand.hpp)
+are behind the moving ankles. A bright stone can erase the low side
+of a finger in a threshold survey. Follow all four ends from the palm
+through the turn. On 17744 the leg also reveals the striker's own
+forehead. Inspect both sides of the socket as the leg passes.
+
+At dawn keep the lower and left cuts on the gate. The rising wing,
+toes and first narrow curl have different trajectories. The small
+lobe above the far eye travels with the comb. The branch behind the
+bill stays with the distant hedge.
+
+The [morning scramble](retakes/w29.hpp) has exposed
+runs at opposite sides of the sheet. The same right profile returns
+on different registrations. Resolve the contact after both the head
+and the body have moved. On three exact half-steps the left player
+returns from outside the frame. A stroke can contain both the near
+shoulder and part of the rear player's wrist. Use the neighbouring
+drawing with the complete socket for that pair and reverse the
+corresponding motion controls. Preserve the separate finger groups,
+both long toe ends, holes and ink. The two players at screen right
+keep their original drawing and the background has one continuing
+camera. In [the descent](retakes/w30.hpp) the
+arched spine and the raised limbs pass through the top independently
+of the head entering the grave. The [common calculation](retakes/cropped-path.hpp)
+uses the actual closure on each sheet and preserves motion along
+its edge. Check the measured positions, their neighbours and the
+separate change of ownership as the hand opens.
+
+The [inside of the cage](retakes/rib-shadow.hpp) travels with the
+white arcs. The dark material is visible before, during and after
+the hold across 18988–18989. The thin returns lie behind the bright
+arms. Keep the real opening to the right of the ribs clear. During
+the dive the cage ends at the moving lip. Use the earlier three depth
+prints with the missing fingers, forearm and interior in `FIRST_FALL`.
+Compare the original, those earlier prints, the new projections and
+the unlit actors. Keep the rolling background unchanged.
+
+```sh
+for ID in w28 w29
+do
+  check_depth_picture depth/check-exits.py "$ID" --earlier "$COLOUR" \
+    --first-depth "$FIRST_FALL" --current "$R/prints"
+done
+check_depth_picture depth/check-exits.py w30 --earlier "$COLOUR" --current "$R/prints"
+check_depth_picture depth/check-dive.py --source "$SOURCE" \
+  --earlier "$FIRST_FALL" --current "$R/prints"
+```
+
+Retain the [last stroke](../films/skeleton-dance/windows/w28/readme.md),
+[four dancers](../films/skeleton-dance/windows/w29/readme.md) and
+[last bone](../films/skeleton-dance/windows/w30/readme.md) checks. To
+view the revised unlit release, compile the w28 probe with
+`-Iengine -include depth/retakes/w28.hpp`. Supply the same private
+curves, shots and reference movies. The two chest bindings include
+the shared drawing. Recheck the three-frame hold and the subsequent
+descent together after any change to it.
+
 ### Light on the travelling stone
 
 The obelisk has a long diagonal on its front and an almost uniform
