@@ -53,7 +53,7 @@ def views(path, slots, source=False):
             for frame in data.reshape(len(slots), 244, 128, 3)]
 
 
-def compare(source, earlier, current):
+def compare(source, earlier, current, before_rail=None):
     plan = select_windows(Plan(DEFAULT, source))
     original = dict(zip(RECESS, views(plan.source, RECESS, True)))
     pairs = {}
@@ -66,8 +66,15 @@ def compare(source, earlier, current):
                 "The chest comparison needs the two matched depth prints")
         if name == "w30":
             # The last back edge is already out of sight at 7601.
+            # Isolate the moving body from the subsequent rail light.
+            # Its comparison uses complete packets in the same lighting.
             stop = next(r for l, r in after["intervals"] if l <= plan.anchors[7601] < r)
-            a, b = [packets(movie, "v:0") for movie in (old, now)]
+            proof, note = checked(before_rail, unit) if before_rail else (now, after)
+            if before_rail:
+                require(note["program"] not in (before["program"], after["program"]) and
+                        all(note[k] == after[k] for k in ("before", "colour", "intervals")),
+                        "Use the complete intermediate at the same grade")
+            a, b = [packets(movie, "v:0") for movie in (old, proof)]
             require(len(a) == len(b) == unit.length and all(
                 x["data_hash"] == y["data_hash"] for x, y in
                 zip(a[stop-unit.start:], b[stop-unit.start:])),
@@ -114,5 +121,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for option in ("source", "earlier", "current"):
         parser.add_argument("--" + option, required=True, type=Path)
+    parser.add_argument("--before-rail", type=Path)
     opts = parser.parse_args()
-    compare(opts.source, outside(opts.earlier), outside(opts.current))
+    compare(opts.source, outside(opts.earlier), outside(opts.current),
+            outside(opts.before_rail) if opts.before_rail else None)

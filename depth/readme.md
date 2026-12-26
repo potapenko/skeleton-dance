@@ -316,6 +316,10 @@ are behind the moving ankles. A bright stone can erase the low side
 of a finger in a threshold survey. Follow all four ends from the palm
 through the turn. On 17744 the leg also reveals the striker's own
 forehead. Inspect both sides of the socket as the leg passes.
+The spot of bone between the dark openings near the far cheek follows
+the skull. Check that it disappears behind the ankle without leaving
+a chip in the eye or against the sky. On the last sweep, follow the
+thin strip above the shin. It too carries the dark colour of the eye.
 
 At dawn keep the lower and left cuts on the gate. The rising wing,
 toes and first narrow curl have different trajectories. The small
@@ -346,17 +350,40 @@ arms. Keep the real opening to the right of the ribs clear. During
 the dive the cage ends at the moving lip. Use the earlier three depth
 prints with the missing fingers, forearm and interior in `FIRST_FALL`.
 Compare the original, those earlier prints, the new projections and
-the unlit actors. Keep the rolling background unchanged.
+the unlit actors. At the bottom of the cage check the thin return
+and the separate channels of ink above and below it. A bright cover
+showing through the ribs can match the brightness of the return.
+
+The [three morning reflections](retakes/dawn-rail.hpp) move on the
+fence. The first rail turns at the post, the next ends in a short
+bright crosspiece against the trunk and the last has two pale ties
+over separate rails. The [two closing windows](daybreak.py) use
+the same paper and the same smooth falloff at each joint. The small
+catch at the very end of the fence keeps its own shape. Inspect the
+travelling junctions, the hold across the splice and the still rail
+behind the knocking hand. No time-varying sparkle is added.
+
+Use the intermediate depth prints from `bebb65f` for the isolated
+comparisons. `FIRST_LIFT` holds w28 with both hands restored.
+`BEFORE_RAIL` holds w29 and w30 with the complete cast on the prior
+light. Compare all unaffected packet hashes at that light. Then
+compare both programmes before compression over the entire last
+run and descent. The [rail comparison](check-rail.py) follows each
+moving reflection using the calibrated roll. Every sample outside
+their optical bounds must match on the camera grid in all three
+YUV planes. The decoded pictures receive another comparison allowing
+for compression. The closed iris and card have no moving set.
 
 ```sh
-for ID in w28 w29
-do
-  check_depth_picture depth/check-exits.py "$ID" --earlier "$COLOUR" \
-    --first-depth "$FIRST_FALL" --current "$R/prints"
-done
+check_depth_picture depth/check-exits.py w28 --earlier "$COLOUR" \
+  --first-depth "$FIRST_FALL" --first-lift "$FIRST_LIFT" --current "$R/prints"
+check_depth_picture depth/check-exits.py w29 --earlier "$COLOUR" \
+  --first-depth "$FIRST_FALL" --before-rail "$BEFORE_RAIL" --current "$R/prints"
 check_depth_picture depth/check-exits.py w30 --earlier "$COLOUR" --current "$R/prints"
 check_depth_picture depth/check-dive.py --source "$SOURCE" \
-  --earlier "$FIRST_FALL" --current "$R/prints"
+  --earlier "$FIRST_FALL" --before-rail "$BEFORE_RAIL" --current "$R/prints"
+check_depth_picture depth/check-rail.py --source "$SOURCE" --calibration "$CALIBRATION" \
+  --earlier "$BEFORE_RAIL" --current "$R/prints"
 ```
 
 Retain the [last stroke](../films/skeleton-dance/windows/w28/readme.md),

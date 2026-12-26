@@ -216,12 +216,53 @@ def wing_contact(prior, movie, first):
             "Inspect wing contact and the feather openings on release")
 
 
-def half_steps(earlier, movie, current):
+def sockets(lift, movie, current):
+    """Keep the returning bridge with the skull and the eye behind the leg."""
+    prior, start = compare_blocks(lift, movie, current, range(17742, 17747))
+    slots = list(range(17741, 17748))
+    a, b = [region(path, start, slots, (168, 42, 232, 97)) for path in (prior, movie)]
+
+    def crop(frame, x, y, w, h):
+        l, t, width, height = (round(6*v) for v in (x-168, y-42, w, h))
+        return frame[t:t+height, l:l+width]
+
+    # On the turn only a narrow band remains visible above the shin.
+    for n, box in ((17742, (208, 80, 9, 3)), (17743, (208, 81, 10, 4)),
+                   (17744, (199, 79, 4, 1)), (17745, (188, 60.5, 4, .5)),
+                   (17746, (187, 60, 4, .5))):
+        light = [float(np.median(crop(f[n], *box))) for f in (a, b)]
+        print(n, "exposed hollow", light)
+        require(light[1] < 39 < light[0], f"Light passing through the cheek at {n}")
+    for n, x, y in ((17742, 207, 75.5), (17743, 207, 76.75)):
+        patch = crop(b[n], x-2., y-1.5, 4., 3.)
+        require((patch > 145).sum() >= 36, "Missing the small bridge under the ankle")
+        for u, v in ((208, 82), (211, 83)):
+            levels = [int(np.median(crop(f[n], u-1, v-1, 3, 3))) for f in (a, b)]
+            print(n, u, v, "far edge", levels)
+            require(levels[1] < 39 < levels[0], "The far socket still exposes the ground")
+    # Its old position lay inside the near eye and then on open sky.
+    for n, x, y in ((17742, 199., 74.5), (17744, 223.5, 85.5)):
+        counts = [int((crop(f[n], x-1., y-1., 2., 2.) > 145).sum()) for f in (a, b)]
+        print(n, "detached light", counts)
+        require(counts[0] > 36 and counts[1] == 0, "Loose bridge on the passing leg")
+    for n in (17741, 17747):
+        require(np.abs(a[n].astype(float)-b[n]).mean() < .45,
+                f"Moved the adjoining cheek at {n}")
+
+
+def half_steps(earlier, movie, current, before_rail):
     """The returning left pair shares the elbow and the two long toe ends."""
     turns = (18457, 18477, 18495)
     # The same take also restores the three held frames of the
     # descending chest, checked across the splice in check-dive.py.
-    prior, first = compare_blocks(earlier, movie, current, (*turns, 18986, 18987, 18988))
+    # Compare packet hashes with the light held fixed. Read the
+    # actual shoulder, hand and foot from the final print below.
+    proof, note = registered(before_rail, "w29") if before_rail else (movie, current)
+    if before_rail:
+        require(note["program"] != current["program"] and
+                all(note[k] == current[k] for k in ("assignment", "before", "colour", "intervals")),
+                "Expected the two matching versions of the returning pair")
+    prior, first = compare_blocks(earlier, proof, note, (*turns, 18986, 18987, 18988))
     slots = [n+j for n in turns for j in (-1, 0, 1)]
     before, after = [region(path, first, slots, (0, 108, 176, 308)) for path in (prior, movie)]
 
@@ -255,7 +296,7 @@ def half_steps(earlier, movie, current):
                     "Check both long tips and the short inner bone")
 
 
-def test(name, earlier, final, first_depth):
+def test(name, earlier, final, first_depth, first_lift, before_rail):
     a, old = registered(earlier, name)
     b, new = registered(final, name)
     require(old["assignment"] == new["assignment"] and old["before"] == new["before"]
@@ -269,8 +310,12 @@ def test(name, earlier, final, first_depth):
         edges((a, b), start, CONTACTS[name])
     if name in ("w28", "w29"):
         require(first_depth is not None, "Include the first depth projection")
-        verify = lifted_profile if name == "w28" else half_steps
-        verify(outside(first_depth), b, new)
+        if name == "w28":
+            lifted_profile(outside(first_depth), b, new)
+            if first_lift:
+                sockets(outside(first_lift), b, new)
+        else:
+            half_steps(outside(first_depth), b, new, outside(before_rail) if before_rail else None)
 
 
 if __name__ == "__main__":
@@ -279,5 +324,8 @@ if __name__ == "__main__":
     cli.add_argument("--earlier", type=Path, required=True)
     cli.add_argument("--current", type=Path, required=True)
     cli.add_argument("--first-depth", type=Path)
+    cli.add_argument("--first-lift", type=Path)
+    cli.add_argument("--before-rail", type=Path)
     args = cli.parse_args()
-    test(args.name, outside(args.earlier), outside(args.current), args.first_depth)
+    test(args.name, outside(args.earlier), outside(args.current), args.first_depth,
+         args.first_lift, args.before_rail)

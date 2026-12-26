@@ -80,11 +80,25 @@ inline void underFoot(cairo_t* c,const Gesture& action,bool lit,const Pose& fron
         drawPaths(c,Gesture(back,back,0.),sockets);
         Brush(c).fill(lit?0x100d25:0x161616);
     };
-    Contour pocket;
-    for(Point p:Contour{{187.,69.},{194.,69.},{201.,71.},{205.,74.},{207.,78.},
-                         {207.,83.},{204.,84.},{199.,84.5},{193.,85.},{188.,80.}})
-        pocket.push_back(action.move(p,player));
-    ink(pocket);
+    auto hollow=[&](const Contour& outline){
+        Contour pocket;
+        for(Point p:outline)pocket.push_back(action.move(p,player));
+        ink(pocket);
+    };
+    if(action.pose().key==7091){
+        // The shin covers the lower edges of both sockets. The
+        // sliver between its upper contour and the far brow is ink.
+        hollow({{180.,56.},{190.,55.5},{199.8,55.},{200.2,62.},
+                {199.6,66.4},{194.2,64.9},{184.4,61.6},{180.,60.5}});
+        return;
+    }
+    hollow({{187.,69.},{194.,69.},{201.,71.},{205.,74.},{207.,78.},
+            {207.,83.},{204.,84.},{199.,84.5},{193.,85.},{188.,80.}});
+    // This second hollow sits below the slant of the moving ankle.
+    // Its low edge turns twice over the two visible high teeth.
+    hollow({{203.,82.},{208.5,74.2},{211.1,74.8},{214.2,77.3},
+            {217.,76.5},{224.1,79.8},{223.3,82.6},{217.,88.7},
+            {213.,91.},{208.1,89.6},{203.3,90.3},{200.8,87.7}});
     if(clear){
         Contour shade;
         for(Point p:front.paths[sockets].at(26))shade.push_back(p+offset);
@@ -128,7 +142,7 @@ inline void lifted(cairo_t* c,const Gesture& action,Material kind,bool behind,bo
         if(behind){
             const auto& front=book[7092];
             Point offset=centre-front.lead.at(6).p;
-            if(paper.key==7090)underFoot(c,action,lit,front,offset,clear);
+            if(paper.key==7090 || paper.key==7091)underFoot(c,action,lit,front,offset,clear);
             if(clear){
                 Pose cranium{};
                 auto& cover=cranium.paths[player].emplace_back();
@@ -150,6 +164,10 @@ inline void lifted(cairo_t* c,const Gesture& action,Material kind,bool behind,bo
                     std::all_of(ring.begin(),ring.end(),[](Point p){
                         return p.x>275. && p.x<279. && p.y>57. && p.y<61.;
                     });
+                // The pale bridge belongs to the lifting skull. On
+                // 7090 it touches the near leg without travelling with it.
+                const bool bridge=paper.key==7090 && kind==partner &&
+                    &ring==&paper.paths[partner].at(29);
                 const bool shared=clear && kind==partner && &ring==&paper.paths[partner].at(35);
                 const bool shin=paper.key==7090 && kind==player &&
                     (&ring==&paper.paths[player].at(23) || &ring==&paper.paths[player].at(19));
@@ -158,7 +176,7 @@ inline void lifted(cairo_t* c,const Gesture& action,Material kind,bool behind,bo
                     // switches layers. Keep the shaft continuous.
                     if(shared && j>=163 && j<=187)continue;
                     Point p=ring[j];
-                    Point q=action.move(p,shin?partner:kind);
+                    Point q=action.move(p,bridge?player:shin?partner:kind);
                     if(wrist)q.x+=5.35*unit((p.y-q.y)/7.);
                     path.push_back(q);
                 }
