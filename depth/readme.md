@@ -397,6 +397,18 @@ hands. It remains in place after they pass. At the heel the little
 chip of the edge stays with the stone. Compare the entering foot,
 the diagonal crossing and the release before watching the iris.
 
+`FIRST_RETURN` is the w30 projection at `0400af0`. Retain that
+intermediate to check the cover separately. At the bend on 7599,
+the original scanned outline contained both the outer elbow and
+a horizontal stretch of the lid. The two edges cross, then separate
+again. The elbow must continue down its own tangent. The little
+rectangle between the rising fingers is on the distant stone.
+Compare each finger with the edge as the contact changes. There
+is a short clearance on 7607. It closes during the next downward
+motion. The leftmost tip is in shadow on 7609. The last three
+small ends reappear before the plate shuts. Check the original
+controls again and compare the unchanged packets after this action.
+
 ```sh
 check_depth_picture depth/check-exits.py w28 --earlier "$COLOUR" \
   --first-depth "$FIRST_FALL" --first-lift "$FIRST_LIFT" --current "$R/prints"
@@ -407,7 +419,8 @@ check_depth_picture depth/check-dive.py --source "$SOURCE" \
   --earlier "$FIRST_FALL" --before-rail "$BEFORE_RAIL" --current "$R/prints"
 check_depth_picture depth/check-rail.py --source "$SOURCE" --calibration "$CALIBRATION" \
   --earlier "$BEFORE_RAIL" --current "$LIT_ROLL"
-check_depth_picture depth/check-strokes.py --earlier "$LIT_ROLL" --current "$R/prints"
+check_depth_picture depth/check-strokes.py --earlier "$LIT_ROLL" \
+  --before-cover "$FIRST_RETURN" --current "$R/prints"
 ```
 
 Retain the [last stroke](../films/skeleton-dance/windows/w28/readme.md),

@@ -158,7 +158,69 @@ def surrounds(prior, movie):
             require(rail[0] < .45, "The rail light changed at the foot of the tree")
 
 
-def check(earlier, current):
+def separate_lid(previous, final, intervals):
+    """Check the translating arm separately from the independently flexing lid."""
+    a, b = [packets(m, "v:0") for m in (previous, final)]
+    touched = {n for l, r in intervals if l <= 19049 and r > 19011 for n in range(l, r)}
+    require(len(a) == len(b) == STOP-START and all(
+            p["data_hash"] == q["data_hash"] for n, (p, q) in enumerate(zip(a, b), START)
+            if n not in touched or n < 19011), "The cover correction changed other blocks")
+
+    # Each tuple follows a sliver of reflected light to a place at
+    # which the old player carried it away from its actual surface.
+    marks = ((19011, 110, 233, 244), (19015, 106, 243, 254),
+             (19016, 154, 239, 246), (19016, 139, 239, 241),
+             (19017, 108, 230, 231), (19020, 154, 257, 264),
+             (19021, 154, 211, 217), (19021, 98, 250, 252),
+             (19025, 97, 233, 244), (19026, 151, 160, 171),
+             (19032, 108, 229, 237), (19037, 134, 231, 235),
+             (19037, 189, 300, 302), (19040, 188, 309, 311),
+             (19041, 165, 289, 294), (19041, 188, 291, 295),
+             (19042, 165, 300, 304), (19042, 188, 301, 304))
+    x0, y0 = 90, 150
+    old, new = [window(m, 19011, 19050, (x0, y0, 197, 329)) for m in (previous, final)]
+    for frame, x, top, bottom in marks:
+        strip = np.s_[(top-y0)*S:(bottom-y0)*S, (x-x0)*S+3]
+        light = [float(np.mean(book[frame][strip] > 166)) for book in (old, new)]
+        require(light[0] > .85 and light[1] < .12,
+                f"Check the displaced highlight at {frame}, {x}, {top}")
+    print(len(marks), "detached highlights caught in the earlier print")
+    for n, top, bottom in ((19016, 260, 266), (19020, 243, 250),
+                           (19021, 224, 234), (19025, 201, 216)):
+        edge = np.s_[(top-y0)*S:(bottom-y0)*S, (154-x0)*S+3]
+        require((new[n][edge] > 166).mean() > .9, f"Missing lit board at {n}")
+
+    # On the brief clearance both trios are visible. The cover then
+    # hides their high ends at different times. A notch splitting one
+    # of the fingers must fail, even when a cross-section shows three.
+    for n in range(19036, 19041):
+        for left, right, top, bottom in (
+                (131, 154, *{19036: (212, 230), 19040: (236, 252)}.get(n, (223, 240))),
+                (159, 184, *{19036: (211, 230), 19040: (238, 254)}.get(n, (224, 243)))):
+            section = np.s_[(top-y0)*S:(bottom-y0)*S, (left-x0)*S:(right-x0)*S]
+            def continuous(pic):
+                mask = np.uint8(pic[section] > 166)
+                _, _, stats, _ = cv.connectedComponentsWithStats(mask, connectivity=8)
+                return int((stats[1:, cv.CC_STAT_HEIGHT] == mask.shape[0]).sum())
+            earlier, actual = [continuous(images[n]) for images in (old, new)]
+            print(n, left, "uprights", earlier, actual)
+            require(earlier < 3 and actual == 3, f"Discontinuous upright at {n}")
+
+    def clearance(book):
+        heights = []
+        for frame, first in ((19039, 215), (19040, 226), (19041, 241), (19042, 256)):
+            zone = book[frame][(first-y0)*S:(first+17-y0)*S, (135-x0)*S:(153-x0)*S]
+            rows = np.flatnonzero((zone > 180).sum(axis=1) > 3)
+            require(len(rows) > 12, f"Missing the lifting end at {frame}")
+            heights.append(first+rows[0]/S)
+        return np.diff(heights)
+    before, after = clearance(old), clearance(new)
+    print("Hand travel beneath the cover", before, after)
+    require(np.ptp(before) > 5 and np.ptp(after) < 2 and min(after) > 11,
+            "Inspect the spacing of the closing fingers at the drawing change")
+
+
+def check(earlier, current, before_cover):
     prior, a = registered(earlier)
     movie, b = registered(current)
     require(a["program"] != b["program"] and
@@ -185,12 +247,24 @@ def check(earlier, current):
     for n in (19434, 19435, 19439, 19440):
         require(cv.absdiff(first[n], last[n]).mean() < .45,
                 f"Changed neighbouring grip or stone at {n}")
-    surrounds(prior, movie)
+    # The matched wrist comparison predates the later intervention
+    # on the elbow. Keep both checks, including the coded surroundings
+    # of the first correction and all unaffected cover packets.
+    matched = movie
+    if before_cover:
+        matched, previous = registered(before_cover)
+        require(previous["program"] not in (a["program"], b["program"]) and
+                all(previous[k] == b[k] for k in ("assignment", "before", "colour", "intervals")),
+                "Use the intermediate with the exposed underside of the root")
+        separate_lid(matched, movie, b["intervals"])
+    surrounds(prior, matched)
 
 
 if __name__ == "__main__":
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--earlier", type=Path, required=True)
     args.add_argument("--current", type=Path, required=True)
+    args.add_argument("--before-cover", type=Path)
     options = args.parse_args()
-    check(outside(options.earlier), outside(options.current))
+    check(outside(options.earlier), outside(options.current),
+          outside(options.before_cover) if options.before_cover else None)

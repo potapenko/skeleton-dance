@@ -6,7 +6,6 @@
 #include "../../films/skeleton-dance/windows/w30/stride.hpp"
 #include "../../films/skeleton-dance/windows/w30/title.hpp"
 
-
 #define PLAYPHRASEME_EMBED
 #include "../../films/skeleton-dance/units/procession/program.hpp"
 #undef PLAYPHRASEME_EMBED
@@ -49,13 +48,24 @@ inline bool detached(int pose,std::size_t ring){
     auto listed=[=](std::initializer_list<unsigned> indices){
         return std::find(indices.begin(),indices.end(),ring)!=indices.end();
     };
+    // These indices belong to the checksum-verified contour book.
+    // A horizontal band can share a boundary with an upright digit.
+    // Follow its contact with the real rising board on either side.
     switch(pose){
         case 7593:return listed({1,2,8,9,11,15,18,22,23,27,29,30,31});
         case 7595:return listed({7,14,15,16,18,19,20});
-        case 7597:return listed({4,7,8,9,10,21});
-        case 7599:return listed({3,4,5,8,9,24,26,38});
-        case 7601:return listed({12,13,36});
-        case 7603:return listed({5,6,15,16,17,38,39});
+        case 7597:return listed({4,7,8,9,10,21,26});
+        case 7599:return listed({3,4,5,8,9,13,21,23,24,26,31,38});
+        case 7601:return listed({10,11,12,13,31,36,43,45,46,48,51,55});
+        // At the lift, the rectangle between the upright fingers
+        // is the face of the distant marker. The small triangular
+        // gaps below it expose the cover.
+        case 7603:return listed({5,6,12,15,16,17,38,39,48,49,53,55,57,58,60,61,62});
+        case 7605:return listed({2,5,12,13,15,39,40});
+        // The long line behind the elbows belongs to the rear
+        // lip. The short rectangle by the near tip is on the root.
+        case 7607:return listed({10,11,12,13,14,21,26,30,33,34,35,38,39,40});
+        case 7609:return listed({7,10,11,12,13});
         case 17767:return ring==1;
         default:return false;
     }
@@ -124,6 +134,24 @@ struct FallingInk : Bone {
                 line({152.7,315.6},{148.5,320.6},{144.9,326.9},{141.2,331.6},1.53);
                 line({156.,316.3},{153.4,321.4},{147.4,328.7},{144.5,333.},2.03);
                 break;
+            case 7607:
+                // The rightmost shaft on each side crosses the
+                // shadow below the cover in one unbroken stroke.
+                line({141.8,221.9},{143.3,227.1},{144.7,235.1},{144.8,240.9},1.83,.91);
+                line({145.7,221.3},{147.4,226.8},{147.7,235.8},{148.4,242.6},1.79,.98);
+                line({170.9,221.6},{174.9,227.5},{176.6,236.4},{177.7,244.9},1.74,.95);
+                break;
+            case 7609:
+                // The outside edge is visible in deep penumbra
+                // before it returns to the light on the final tilt.
+                m(place({140.9,261.7}));
+                b(place({141.4,266.6}),place({141.1,271.5}),place({142.,276.7}));
+                color(inkColour());cairo_set_line_width(c,3.18);cairo_stroke_preserve(c);
+                stroke(1.41,flat?0x656565:0x726355);
+                break;
+            case 7611:
+                line({143.1,304.2},{143.2,305.4},{143.2,306.7},{143.1,308.2},1.46,.93);
+                break;
         }
     }
     template<class Place>
@@ -145,12 +173,33 @@ struct FallingInk : Bone {
     }
 };
 
+// The supporting tips exchange which drawing defines their
+// outline halfway through the drop. Keep their height relative to
+// the cover continuous through that switch. At 7607 a sliver of the
+// field shows above the fingers. It closes on the next downward beat.
+template<class Place>
+inline Point alongCover(const Cue& cue,int pose,Place move,Point p){
+    Point q=move(p);
+    const int n=cue.drawing;
+    if(!cue.step || (n!=7606 && n!=7608 && n!=7610))return q;
+    constexpr Point left[]={{138.8,187.6},{141.8,221.1},{144.6,261.9},{146.6,304.1}};
+    constexpr Point right[]={{165.4,179.6},{166.1,220.6},{174.1,261.7},{174.4,304.}};
+    auto arc=p.x<157.?left:right;
+    int j=(n-7606)/2;
+    Point toe=arc[j+(pose>n)];
+    double rise=lerp(arc[j].y,arc[j+1].y,cue.phase())-move(toe).y;
+    double reach=pose==7611?21.6:pose==7609?15.:25.;
+    q.y+=rise*(1.-range(p.y-toe.y,pose==7611?5.5:1.2,reach));
+    return q;
+}
+
 struct Descent : Drawings {
     using Drawings::trace;
     template<class Position>
-    void trace(FallingInk& pen,int id,Position move)const{
+    void fallingPaths(const Cue& cue,FallingInk& pen,int id,Position position)const{
+        auto move=[&](Point p){return alongCover(cue,id,position,p);};
         relief::ribShadow(pen,id,move,pen.inkColour());
-        if((id>=7593 && id<=7603) || id==17767){
+        if((id>=7593 && id<=7611) || id==17767){
             pen.strands(id,move);
             // Apply the same tangent and wrapping as the signed book.
             // Keep each entire counter with its surrounding shape.
@@ -159,7 +208,14 @@ struct Descent : Drawings {
             for(std::size_t j=0;j<paths.size();++j){
                 if(detached(id,j))continue;
                 path.clear();
-                for(auto p:paths[j])path.push_back(move(p));
+                const auto& ink=paths[j];
+                // One loop contains both the bent elbow and the
+                // bright board behind it. Between the two crossings
+                // continue down the outside of the elbow itself.
+                for(std::size_t k=0;k<ink.size();++k){
+                    if(id==7599 && j==34 && k>=12 && k<=23)continue;
+                    path.push_back(move(ink[k]));
+                }
                 auto n=path.size();
                 auto outgoing=handle(path.back(),path[0],path[1]);
                 pen.m(path[0]);
@@ -188,11 +244,13 @@ struct Descent : Drawings {
 // Scope the extra ink strictly to the falling and returning silhouettes.
 #define Drawings Descent
 #define Bone FallingInk
+#define trace(...) fallingPaths(cue,__VA_ARGS__)
 #define lit(...) survey(key.drawing,__VA_ARGS__)
 #define paintBone(...) finish(key.drawing+shift,place,__VA_ARGS__)
 #include "../../films/skeleton-dance/windows/w30/tumble.hpp"
 #undef paintBone
 #undef lit
+#undef trace
 #define Stage LastMorning
 #include "../../films/skeleton-dance/windows/w30/program.hpp"
 #undef Stage
