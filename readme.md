@@ -1,31 +1,74 @@
-# The Skeleton Dance
+# The Skeleton Dance (1929) · Rebuilt in C++
 
-**A C++17 animation study by PlayPhrase.me, built with FrameRevival.**
+**A FrameRevival project by PlayPhrase.me** · 5 min 31 s · 2928 × 2160 · 60 fps
 
-One cat grins. The other swings its paws. Neither looks down when a pair
-of fingers curls over the stone between them. The timing of that glance
-matters as much as the shape of a skull.
+Watch the cats. They keep staring at each other while two hands appear
+on the stone between them. How long can the audience see the skeleton
+before the cats notice?
 
-This repository follows the 1929 film from its opening card to its final
-chord. Start with [the scene notes](story.md). They describe the action,
-the sound, a possible reading and the details an animator needs to keep.
-Two working C++ studies run for eight seconds each at 60 fps. In the
-second, two huge eyes turn out to belong to a small owl. Watch the
-feathers rise and fold in response to each breath.
+https://github.com/user-attachments/assets/5f8f05d0-6046-49e0-8227-405225b87c0e
+
+*The cats and their visitor, 01:28–01:36. Eight seconds from the film, shown
+without sound at 1464 × 1080 and 60 fps.*
+
+[Film source at `c930cf87`](https://github.com/potapenko/skeleton-dance/tree/c930cf8700728e1fa0147f3a08c574dcd96adcaf) · [Run the two studies](#play-the-studies) · [Read the scene notes](story.md) · [Earlier restoration on YouTube](https://www.youtube.com/watch?v=LheOiBCPY3U)
+
+## What changed
+
+In our first restoration we worked on the photographed frames. We steadied
+the image, cleaned the ink, added colour and built a 13-track GarageBand
+arrangement around the 1929 recording.
+
+For this edition, Eugene Potapenko directed Astra 6.3, the project's AI
+coding agent, in rebuilding the entire film as a C++17 animation. We used
+the black-and-white print to measure poses, silhouettes and timing.
+The C++ players draw the characters and sets with Cairo. You can follow
+the code all the way from the first flash of lightning to the last bone
+dropping into the grave.
+
+A small mistake in the cats' scene explains why we took this approach.
+An early colour pass left a bright patch between a cat's legs. The sky
+should continue through that opening. Giving the cat and the sky separate
+layers lets the paw move while the landscape behind it stays put.
+
+## How the film moves
+
+- **Timing.** We placed 7,936 source frames on a 60 fps timeline. The
+  renderer draws the intervening movements, holds a pose when the original
+  holds it and respects the cuts. The result has 19,861 frames.
+- **Depth.** The church, tree, fence and distant ground occupy different
+  planes. Gentle parallax separates them. A foot planted on a gravestone
+  moves with that stone. Colour, light, depth and the movement between
+  photographed poses are our interpretation of the drawings.
+- **Review.** We divided the film into 30 passages and checked the joins
+  on one clock. A half-opacity overlay reveals a shifted eye. A difference
+  map can flag a missing toe. Playing the adjacent poses tells us whether
+  another leg was supposed to hide it.
+- **Sound.** We rebuilt the full orchestral performance and sound effects
+  in Logic Pro. The project has 183 instrument parts and 115 effects
+  across 14 sections. The film uses the Full Orchestra R04 mix, which
+  contains no audio from the 1929 recording.
+
+The source link above points to the exact revision used for this film.
+The default branch also includes a later lighting study.
+The two examples below run from this repository. Rendering the complete
+film also requires private measurements and production files.
 
 | Explore | Start here |
 | --- | --- |
-| Why the smile disappears | [The eight beats](story.md#eight-second-study) |
-| How the cats move | [Paws and expressions](films/skeleton-dance/cat.hpp) and [the repeated arch](films/skeleton-dance/spring.hpp) |
-| What happens between two drawings | [Exposure clock](engine/clock.hpp) and [motion curves](engine/scene.hpp) |
-| How to check a missing ear | [Comparison method](engine/readme.md) and [regression tests](tests/test-editorial.py) |
-| How the owl calls | [The owl](films/skeleton-dance/units/owl/readme.md) and [facial construction](docs/form.md) |
-| How to work on one passage | [All thirty assignments](docs/first-wave.md) and [window rules](docs/specs/windows.md) |
+| The exact moment the cats react | [Eight acting beats](story.md#eight-second-study) · [Paws and expressions](films/skeleton-dance/cat.hpp) |
+| The owl's breath and feathers | [Owl study](films/skeleton-dance/units/owl/readme.md) · [Facial construction](docs/form.md) |
+| What happens between two drawings | [Exposure clock](engine/clock.hpp) · [Motion curves](engine/scene.hpp) |
+| How the cemetery gains depth | [Camera](depth/camera.hpp) · [Planes](depth/planes.hpp) · [Depth projection](depth/readme.md) |
+| How we test a missing detail | [Shot review](docs/editorial.md) · [Stroke checks](tests/strokes.py) |
+| How we divided the film | [The 31 sections](docs/depth-scenes.md) · [All 30 assignments](docs/first-wave.md) |
 
 ## Play the studies
 
-The two cats, visitor, wind, stone, trees, light and choreography run
-entirely from C++ source. No reference video is needed for this part.
+Build the cats and the owl as two standalone, silent eight-second
+studies. Neither needs the reference film, calibration data or an audio
+session. The preview above comes from the full production with its
+final colour and depth. These exercises show the underlying animation.
 
 On a Unix-like machine with C++17, make, pkg-config and Cairo installed,
 start in this directory. The optional movie step needs Python 3.11 or
@@ -63,7 +106,10 @@ For the automated camera comparisons install the versions in
 Comparison with the historical film requires the exact privately supplied
 source. In this project `.local/source.webm` is the default input. Other
 production steps can also require previous prints and an audio reference.
-A full-film plan or an assignment is not a completed animation.
+The historical source is the [black-and-white copy on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Skeleton_Dance_%281929%29.webm).
+
+<details>
+<summary><strong>Production workflow for contributors with the private materials</strong></summary>
 
 ## Rebuilding the opening in production
 
@@ -252,9 +298,19 @@ of sound at 48 kHz. Leave the final fraction silent. See
 To switch editions, use the other agreed configuration on the same
 silent print and choose a new file name. Each file has one soundtrack.
 
+</details>
+
+## Credits
+
+*The Skeleton Dance* (1929) was directed by Walt Disney. The opening
+titles credit Ub Iwerks for the drawings and Carl W. Stalling for the
+music. This independent reconstruction was directed by Eugene Potapenko
+for FrameRevival at [PlayPhrase.me](https://playphrase.me/).
+
 ## Scope of the package
 
-This repository contains source and documentation. It excludes reference footage,
+Git tracks the source and documentation. GitHub hosts the short silent
+preview separately. The repository excludes reference footage,
 recordings, prior renders, sessions, generated drawing data, personal paths,
 other films and the production workspace history. No license has been
 selected for this project. The film, recording and project have separate
