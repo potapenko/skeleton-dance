@@ -164,6 +164,57 @@ the observed difference and any remaining uncertainty in the private
 review. This diagnostic cannot sign a take or validate the edition
 against the current projection code. Keep the edition and motion checks.
 
+### Trace a thin line through a crossing
+
+Use [the stroke review](../tests/strokes.py) to find a bright stroke
+that disappears or a dark space that fills in. Start with a small region
+around one moving subject. Keep the same rectangle on both versions.
+Use absolute frame numbers and the original camera grid. The stop frame,
+right edge and lower edge are exclusive. Set `PACKETS` to the directory
+with the supplied window packets and `CHECK` to a fresh private directory
+outside the project. The tool acquires the film queue.
+
+```sh
+timeout 1550 "$P" -B tests/strokes.py w29 --source "$SOURCE" --wait 900 \
+  --packet "$PACKETS/w29-run-home" --print "$PRINTS/w29" \
+  --frames 18804 18816 --box 60 290 451 348 --sheet "$CHECK/gallop.png"
+```
+
+Read the photograph, the projected frame and the registered half overlay.
+The last panel marks missing light in orange and filled ink in cyan.
+The camera looks for contrast on *both* sides in four directions, allowing
+one camera pixel for antialiasing. Check the two toes on 18809 near
+(271, 315) and the upper edge of the sole on 18811 near (109, 322).
+Follow each stroke through all returns. A break behind a nearer toe
+belongs to the drawing. Extending the far shin over it would lose depth.
+
+Run the second command separately. An intact pair of key drawings can
+still produce a broken joint when the wrong leg owns half of a contour.
+
+```sh
+timeout 1550 "$P" -B tests/strokes.py w18 --source "$SOURCE" --wait 900 \
+  --packet "$PACKETS/w18-the-ring" --print "$PRINTS/w18" --motion \
+  --frames 10949 10953 --box 87 215 272 263 --sheet "$CHECK/ring.png"
+```
+
+Motion mode shows three actual frames of the print. They are the preceding
+anchor, an intermediate and the following anchor. Orange marks light
+present at both ends and absent in the middle. Cyan marks space between
+two dark endpoints briefly filled by light. The earlier print joined
+two knees on 10949 and separated the front thigh on 10950. Inspect each
+side of the next crossing and the reverse turn too. A real moving limb
+can pass through an otherwise empty area. The map cannot assign anatomy.
+The test never compares across a cut or infers a missing neighbour at a
+window boundary. Check those contacts on the assembled picture.
+
+Exit 3 asks for a reading. Exit 1 indicates an invalid input or a failed
+check. Exit 0 means no candidates in this particular pass. A sheet is
+written only for candidates, up to four regions per class. Use `--limit 0`
+for the full text list. The limit does not change the counts or exit
+status. The camera thresholds here suit ivory on a dark field. Use the
+original material and separate local controls to resolve each question.
+Never repair from the map alone.
+
 ## 5. Hand off
 
 Use the [technical workflow](../engine/readme.md). The local check verifies
