@@ -11,7 +11,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "engine"), str(ROOT / "films/skeleton-dance/windows/w18")]
-from media import CPU, LOCAL, sha, streams
+from media import CPU, LOCAL, packets, sha, streams
 from units import outside, read, require, within
 from survey import align, contrast, pose, read_source
 
@@ -347,6 +347,86 @@ def check(earlier, current, pilot, packet):
     print(sum(map(len, visits.values())), "readings on", len(targets), "frames")
 
 
+# The end of the rear arm appears as the nearer wrist moves on.
+# The sheet in use, its partner and the travelled fraction determine
+# which light edges meet on either side of the dark seam.
+ARM_SITES = {
+    (4369, 4368, Fraction(1, 2)): ((139, 138), (152, 126)),
+    (4369, 4368, Fraction(1, 3)): ((139, 136), (152, 124)),
+    (4369, 4368, Fraction(2, 3)): ((139, 139), (151, 127)),
+    (4369, 4370, Fraction(1, 3)): ((143, 132), (152, 123)),
+    (4369, 4370, Fraction(1, 2)): ((145, 133), (153, 122)),
+    (4370, 4369, Fraction(1, 3)): ((150, 132), (139, 142)),
+    (4370, 4371, Fraction(1, 2)): ((151, 137), (165, 125)),
+    (4370, 4371, Fraction(1, 3)): ((151, 135), (163, 125)),
+    (4371, 4370, Fraction(1, 2)): ((144, 140), (137, 153)),
+    (4371, 4370, Fraction(1, 3)): ((144, 144), (138, 154)),
+    (4371, 4372, Fraction(1, 3)): ((144, 157), (154, 144)),
+    (4371, 4372, Fraction(1, 2)): ((143, 159), (155, 145)),
+}
+
+
+def arm_key(left, t):
+    a, b = pose(left), pose(left+1)
+    if not t or min(a, b) < 4368 or max(a, b) > 4372:
+        return None
+    entering = (t > .5 or (a, b) == (4368, 4369)) and (a, b) != (4369, 4368)
+    key = (b, a, 1-t) if entering else (a, b, t)
+    return key if 4369 <= key[0] <= 4371 else None
+
+
+def check_arms(before_arm, current, packet):
+    prior, original = registered(before_arm)
+    movie, revised = registered(current)
+    require(original["candidate"] == "2d0d72785d1035defff0a53d690cd71ebc9e31039bde0d6510a8ee8ea5436b68"
+            and original["program"] == "9db7880d5107a095b1f55eebab1047a7a54a4f1ab0146b9d7451702f100676d7",
+            "The first high step supplies the arm counterexample")
+    require(all(original[k] == revised[k] for k in ("assignment", "before", "colour", "intervals"))
+            and original["block"] == revised["block"] == 24, "Different turn or coding groups")
+
+    targets = [(f, n, t, arm_key(n, t)) for f, n, t, _ in timeline(packet) if arm_key(n, t)]
+    require(len(targets) == 42 and {k for _, _, _, k in targets} == set(ARM_SITES),
+            "Missing a crossing or a reverse phase")
+    slots = {p[0] for p in targets}
+    old, new = [sorted(packets(path, "v:0"), key=lambda row: int(row["pts"]))
+                for path in (prior, movie)]
+    require(len(old) == len(new) == END-FIRST, "Incomplete arm prints")
+    protected = 0
+    for a, b in original["intervals"]:
+        if slots.isdisjoint(range(a, b)):
+            for f in range(a, b):
+                require(old[f-FIRST]["data_hash"] == new[f-FIRST]["data_hash"],
+                        f"Changed an unrelated packet at {f}")
+                protected += 1
+    print(protected, "protected arm packets")
+
+    # Register from the negative, then measure the minimum distance
+    # between the actual lit surfaces and test the ink in that gap.
+    pieces = {f: (movie, FIRST) for f in slots}
+    frame = (107, 90, 195, 180)
+    cache, misses, results = {}, [], []
+    with read_source(packet) as negative:
+        for group in groups(targets, pieces):
+            start = group[0][0]
+            count = group[-1][0]+1-start
+            pair = [read_luma(path, start-FIRST, count, frame) for path in (prior, movie)]
+            for f, n, t, key in group:
+                transform = projection(negative, n, t, cache)
+                ends = [(x-117, y-100) for x, y in ARM_SITES[key]]
+                test = contact(*ends, .55, 1.9, ink=True)
+                before, after = [test(patch(im[f-start], (117, 100, 185, 170),
+                                            frame[:2], transform)) for im in pair]
+                if before[0] or not after[0]:
+                    misses.append((f, before, after))
+                else:
+                    results.append(after[1])
+                if f in (10932, 10937, 10939, 11275):
+                    print("Crossed arms", f, before[1], after[1])
+    require(not misses, f"Inspect the rear arm behind the passing wrist {misses}")
+    print(len(results), "reproduced breaks and restored seams, highest ink level",
+          max(level for gap, level in results))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--earlier", type=Path, required=True, help="Earlier prints folder")
@@ -354,4 +434,11 @@ if __name__ == "__main__":
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--current", type=Path, help="Revised prints folder")
     target.add_argument("--pilot", type=Path, help="Short runs named start-stop.mp4")
-    check(**vars(parser.parse_args()))
+    parser.add_argument("--before-arm", type=Path,
+                        help="Also check the arm crossing against the first high step")
+    args = parser.parse_args()
+    if args.before_arm and not args.current:
+        parser.error("--before-arm requires --current")
+    check(args.earlier, args.current, args.pilot, args.packet)
+    if args.before_arm:
+        check_arms(args.before_arm, args.current, outside(args.packet))

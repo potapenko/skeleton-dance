@@ -239,6 +239,25 @@ and toes on the decoded film, especially 10949–10957, 10963–10965,
 on their original pair. Repeat the aperture and [local checks](../films/skeleton-dance/windows/w18/readme.md#local-checks)
 on the new print with both neighbours.
 
+The rear arm at the left crossing comes into view in stages. Both
+ends appear at the edges of the passing arm. Between exposures the
+near wrist changes its angle and uncovers a different length of the
+far forearm. Keep the near outline unbroken and the two lights apart
+by the actual ink width. Check the descent from the shoulder, the
+oblique stroke from the hand and the position where each meets the
+nearer bone. Use the same grip when the turn reverses.
+
+Keep the first high step at `1318ef9` in `FIRST_RING`. With the
+subsequent arm repair run the same checks plus the 42 registered
+intermediate contacts. Include 10932–10939, the one-third phases
+at 11017 and 11018, the two intervals at 11052 and 11053, and the
+reverse turn at 11273–11280. Use both preceding prints as controls.
+
+```sh
+check_depth_picture depth/check-feet-18.py --packet "$RING_PACKET" \
+  --earlier "$ROUND_CROWNS" --current "$R/prints" --before-arm "$FIRST_RING"
+```
+
 #### Check the lit stone behind the figure
 
 At the ring the [reclining tablet](retakes/tablet.hpp) has a bright

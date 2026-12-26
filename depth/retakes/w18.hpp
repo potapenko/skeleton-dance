@@ -182,10 +182,17 @@ class HighStep : public Dancers {
         const Exposure& page;
         int pose, neighbour, slot;
         Motion move;
+        Point lower{};
         Step(const Book& book,int key,int other,int role,double t)
             : page(book[key]),pose(sheet(book,key)),neighbour(sheet(book,other)),
               slot(role),move(book,key,other,identity(role,page),t) {
             if (!t) return;
+            // The short return of the far arm ends against the near
+            // ribs. Its exposed end follows that moving boundary.
+            if (slot==1 && pose==4369) {
+                Motion near(book,key,other,identity(0,page),t);
+                lower=near(page.camera({136.6,137.6}));
+            }
             int mate=(identity(slot,page)+book[other].quarter)%4;
             feet(move.from,pose,slot,page);
             feet(move.to,neighbour,mate,book[other]);
@@ -401,6 +408,36 @@ class HighStep : public Dancers {
                         return inside(loop.knots,l,t,r,b);
                     };
                     if (heel(loop)) continue;
+                    // The return at the old crossing is part of the same
+                    // exposed edge. Do not carry it out as a separate fleck.
+                    if (move.amount && pose==4370 && actor==0 &&
+                        piece(150.6,135.,153.,137.)) continue;
+                    if (move.amount && pose==4370 && actor==1 &&
+                        piece(130.,134.,152.,152.5)) {
+                        if (slot==1) {
+                            Outline wrist{{155.1,123.9},{148.9,130.8},{144.5,136.1}};
+                            for (Point p:loop.knots) if (p.x<145.) wrist.push_back(p);
+                            wrist.insert(wrist.end(),{{148.5,136.8},{155.1,129.5},
+                                                       {158.3,125.9},{157.4,123.4}});
+                            contour(pen,wrist);
+                        }
+                        continue;
+                    }
+                    if (move.amount && pose==4369 && actor==1 &&
+                        piece(141.,110.,173.,131.)) {
+                        if (slot==1) {
+                            // The original shoulder stays on the chest.
+                            // Use the two moving ends instead of the old
+                            // elbow pick in the shadow behind the jaw.
+                            Outline shoulder;
+                            for (Point p:loop.knots) if (p.y<117.6) shoulder.push_back(p);
+                            contour(pen,shoulder);
+                            Point upper=at({161.35,114.75});
+                            pen.band(lower,mix(lower,upper,.31),mix(lower,upper,.72),upper,
+                                     1.12,1.67,2.28,1.69);
+                        }
+                        continue;
+                    }
                     // The light patches outside the toes continue into
                     // the lawn in the returning negatives. Leave them open.
                     if ((pose==4366 && ((actor==1 && (piece(145.,282.,151.,288.) ||
@@ -709,6 +746,7 @@ class HighStep : public Dancers {
                     arc({367.7,284.9},{369.5,287.5},{373,288.1},{375.1,287.8},
                         .39,1.05,.73,.41);
                 } else if (slot==1 && move.amount) {
+                    link({140.,154.9},{150.7,143.5},1.06,1.43);
                     rim({253,215.8},{249.6,226.6},{248.4,233.2},1.13,1.03);
                 }
                 break;
